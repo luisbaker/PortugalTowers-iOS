@@ -1,0 +1,276 @@
+import SwiftUI
+import MapKit
+
+struct SitesMapView: View {
+    @Binding var showSettings: Bool
+    @State private var model = SitesMapModel()
+    @State private var position: MapCameraPosition = .userLocation(fallback: .region(.portugal))
+    @State private var selection: Site?
+    @AppStorage("mapStyle") private var style: MapStyleChoice = .hybrid
+    @Namespace private var mapScope
+
+    var body: some View {
+        NavigationStack {
+            Map(position: $position, selection: $selection, scope: mapScope) {
+                UserAnnotation()
+                ForEach(model.visibleSites) { site in
+                    Annotation("", coordinate: site.coordinate, anchor: .center) {
+                        SitePin(site: site, selected: selection == site, compact: model.isCompact && selection != site)
+                    }
+                    .tag(site)
+                    .annotationTitles(.hidden)
+                }
+            }
+            .mapStyle(style.mapStyle)
+            .mapControls {
+                MapCompass(scope: mapScope)
+                MapScaleView(scope: mapScope)
+            }
+            .onMapCameraChange(frequency: .onEnd) { context in
+                model.regionChanged(context.region)
+            }
+            .safeAreaInset(edge: .top) { filterBar }
+            .overlay(alignment: .topTrailing) { sideControls }
+            .overlay(alignment: .bottom) { statusBanner }
+            .mapScope(mapScope)
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $selection) { site in
+                NavigationStack {
+                    SiteDetailView(site: site, showsMap: false)
+                }
+                .presentationDetents([.fraction(0.4), .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.4)))
+            }
+        }
+    }
+
+    // MARK: Filtros (inspirado no GeoRadio: operador + tecnologia sempre à mão)
+
+    private var filterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            GlassEffectContainer(spacing: 8) {
+                HStack(spacing: 8) {
+                    ForEach(Operator.allCases) { op in
+                        FilterChip(title: op.rawValue, color: op.color, isOn: model.operators.contains(op)) {
+                            model.operators.formSymmetricDifference([op])
+                        }
+                    }
+                    ForEach(["4g", "5g"], id: \.self) { tech in
+                        FilterChip(title: tech.uppercased(), color: Palette.accent, isOn: model.technologies.contains(tech)) {
+                            model.technologies.formSymmetricDifference([tech])
+                        }
+                    }
+                    FilterChip(title: "Partilhadas", color: Operator.sharedColor, isOn: model.sharedOnly) {
+                        model.sharedOnly.toggle()
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var sideControls: some View {
+        GlassEffectContainer(spacing: 10) {
+            VStack(spacing: 10) {
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape").frame(width: 22, height: 22)
+                }
+                .buttonStyle(.glass)
+                .accessibilityLabel("Definições")
+
+                MapUserLocationButton(scope: mapScope)
+                    .buttonBorderShape(.circle)
+
+                Menu {
+                    Picker("Tipo de mapa", selection: $style) {
+                        ForEach(MapStyleChoice.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
+                    }
+                } label: {
+                    Image(systemName: "square.3.layers.3d").frame(width: 22, height: 22)
+                }
+                .buttonStyle(.glass)
+                .accessibilityLabel("Tipo de mapa")
+            }
+        }
+        .padding(.trailing, 16)
+        .padding(.top, 64)
+    }
+
+    @ViewBuilder
+    private var statusBanner: some View {
+        let text: String? = if model.tooFarOut {
+            "Aproxima o mapa para veres as antenas"
+        } else if let error = model.error {
+            error
+        } else if model.isLoading {
+            "A carregar antenas…"
+        } else {
+            nil
+        }
+        if let text {
+            Text(text)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .glassEffect(.regular, in: .capsule)
+                .padding(.bottom, 24)
+                .transition(.opacity)
+        }
+    }
+}
+
+private struct FilterChip: View {
+    let title: String
+    let color: Color
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Circle().fill(color).frame(width: 8, height: 8)
+                Text(title).font(.subheadline.weight(.medium))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(isOn ? .regular.tint(color.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Marcador de antena: disco claro com uma torre e um anel grosso na cor do operador,
+/// dividido em arcos iguais nas antenas partilhadas.
+struct SitePin: View {
+    let site: Site
+    var selected = false
+    var compact = false
+
+    var body: some View {
+        if compact { dot } else { full }
+    }
+
+    /// Versão pequena para o mapa afastado: só as cores do operador.
+    private var dot: some View {
+        let ops = site.knownOperators
+        return ZStack {
+            if ops.count <= 1 {
+                Circle().fill(ops.first?.color ?? .gray)
+            } else {
+                ForEach(Array(ops.enumerated()), id: \.offset) { index, op in
+                    Circle()
+                        .trim(from: CGFloat(index) / CGFloat(ops.count), to: CGFloat(index + 1) / CGFloat(ops.count))
+                        .stroke(op.color, lineWidth: 6)
+                        .rotationEffect(.degrees(-90))
+                        .padding(3)
+                }
+            }
+        }
+        .frame(width: 12, height: 12)
+        .overlay(Circle().stroke(.white, lineWidth: 1.5))
+        .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
+    }
+
+    private var full: some View {
+        let ops = site.knownOperators
+        let size: CGFloat = selected ? 44 : 32
+        let ring: CGFloat = selected ? 5 : 4
+        return ZStack {
+            // Anel por operador
+            if ops.isEmpty {
+                Circle().stroke(Color.gray, lineWidth: ring)
+            } else {
+                ForEach(Array(ops.enumerated()), id: \.offset) { index, op in
+                    Circle()
+                        .trim(from: CGFloat(index) / CGFloat(ops.count), to: CGFloat(index + 1) / CGFloat(ops.count))
+                        .stroke(op.color, style: StrokeStyle(lineWidth: ring, lineCap: .butt))
+                        .rotationEffect(.degrees(-90))
+                }
+            }
+            // Disco interior
+            Circle()
+                .fill(RadialGradient(colors: [.white, Color(white: 0.84)], center: .init(x: 0.4, y: 0.35),
+                                     startRadius: 0, endRadius: size * 0.5))
+                .padding(ring / 2)
+            TowerGlyph()
+                .stroke(Color(white: 0.32), style: StrokeStyle(lineWidth: selected ? 1.4 : 1.1, lineCap: .round, lineJoin: .round))
+                .padding(size * 0.24)
+        }
+        .frame(width: size, height: size)
+        .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(-ring / 2 - 0.75))
+        .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+        .animation(.snappy, value: selected)
+        .accessibilityLabel("Antena " + (ops.isEmpty ? "" : ops.map(\.rawValue).joined(separator: ", ")))
+    }
+}
+
+/// Torre treliçada com ondas de rádio, desenhada à mão (não existe símbolo SF equivalente).
+struct TowerGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let w = rect.width, h = rect.height
+        let top = CGPoint(x: rect.midX, y: rect.minY + h * 0.30)
+        let left = CGPoint(x: rect.midX - w * 0.20, y: rect.maxY)
+        let right = CGPoint(x: rect.midX + w * 0.20, y: rect.maxY)
+        // Pernas
+        p.move(to: left); p.addLine(to: top); p.addLine(to: right)
+        // Travessas e diagonais
+        func point(_ t: CGFloat, _ from: CGPoint) -> CGPoint {
+            CGPoint(x: top.x + (from.x - top.x) * t, y: top.y + (from.y - top.y) * t)
+        }
+        for t in [0.45, 0.75] as [CGFloat] {
+            p.move(to: point(t, left)); p.addLine(to: point(t, right))
+        }
+        p.move(to: point(0.45, left)); p.addLine(to: point(0.75, right))
+        p.move(to: point(0.45, right)); p.addLine(to: point(0.75, left))
+        // Antena no topo
+        p.addEllipse(in: CGRect(x: top.x - w * 0.05, y: top.y - h * 0.10, width: w * 0.10, height: w * 0.10))
+        // Ondas
+        let c = CGPoint(x: top.x, y: top.y - h * 0.05)
+        for (r, span) in [(w * 0.22, 40.0), (w * 0.38, 38.0)] {
+            p.move(to: CGPoint(x: c.x + r * cos(Angle.degrees(-span).radians), y: c.y + r * sin(Angle.degrees(-span).radians)))
+            p.addArc(center: c, radius: r, startAngle: .degrees(-span), endAngle: .degrees(span), clockwise: false)
+            p.move(to: CGPoint(x: c.x + r * cos(Angle.degrees(180 - span).radians), y: c.y + r * sin(Angle.degrees(180 - span).radians)))
+            p.addArc(center: c, radius: r, startAngle: .degrees(180 - span), endAngle: .degrees(180 + span), clockwise: false)
+        }
+        return p
+    }
+}
+
+enum MapStyleChoice: String, CaseIterable, Identifiable {
+    case standard, hybrid, imagery
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .standard: "Mapa"
+        case .hybrid: "Híbrido"
+        case .imagery: "Satélite"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .standard: "map"
+        case .hybrid: "map.fill"
+        case .imagery: "globe.europe.africa.fill"
+        }
+    }
+
+    var mapStyle: MapStyle {
+        switch self {
+        case .standard: .standard(elevation: .realistic, emphasis: .muted, pointsOfInterest: .excludingAll, showsTraffic: false)
+        case .hybrid: .hybrid(elevation: .realistic, pointsOfInterest: .excludingAll, showsTraffic: false)
+        case .imagery: .imagery(elevation: .realistic)
+        }
+    }
+}
+
+extension MKCoordinateRegion {
+    static let portugal = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 39.5, longitude: -8.0),
+        span: MKCoordinateSpan(latitudeDelta: 6.0, longitudeDelta: 4.5)
+    )
+}

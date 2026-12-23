@@ -1,0 +1,3 @@
+// Configuração partilhada. O segredo HMAC fica em Secrets.xcconfig (fora do git).
+PT_APP_SECRET =
+#include? "Secrets.xcconfig"

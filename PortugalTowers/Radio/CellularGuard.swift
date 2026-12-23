@@ -1,0 +1,58 @@
+import Foundation
+import Network
+import os
+
+/// Vigia a ligação durante um teste de velocidade, como o `DefaultNetworkWatcher` do Android:
+/// um teste que começa na rede móvel tem de acabar na rede móvel, senão a velocidade do Wi-Fi seria
+/// atribuída ao operador. O motor do teste chama `checkpoint()` entre amostras e em cada bloco
+/// transferido; se a ligação saiu da rede móvel (Wi-Fi, VPN, sem rede), lança `SpeedTestAborted`.
+///
+/// `SpeedTestAborted` **não** é um `URLError` de propósito: o motor salta amostras que falham com
+/// erros de rede e tenta outro servidor, e um teste abortado não deve fazer nenhuma das duas coisas.
+nonisolated final class CellularGuard: Sendable {
+    enum Reason: String, Sendable {
+        case switchedToWiFi = "A ligação passou para Wi-Fi a meio do teste."
+        case vpn = "Há uma VPN ativa, por isso não dá para saber por que rede passou o teste."
+        case lostConnection = "A ligação caiu a meio do teste."
+        case notCellular = "O teste só conta na rede móvel."
+        case stopped = "Paraste o teste."
+    }
+
+    private let monitor = NWPathMonitor()
+    private let state = OSAllocatedUnfairLock<Reason?>(initialState: nil)
+
+    /// Começa a vigiar. Devolve logo o motivo se a ligação atual já não serve.
+    @discardableResult
+    func start() -> Reason? {
+        monitor.pathUpdateHandler = { [state] path in
+            guard let reason = Self.problem(with: path) else { return }
+            // Fica com o primeiro problema: voltar à rede móvel depois não salva o teste.
+            state.withLock { current in if current == nil { current = reason } }
+        }
+        monitor.start(queue: DispatchQueue(label: "CellularGuard"))
+        let current = Self.problem(with: monitor.currentPath)
+        if let current { state.withLock { $0 = current } }
+        return current
+    }
+
+    func stop() { monitor.cancel() }
+
+    var abortReason: Reason? { state.withLock { $0 } }
+
+    func checkpoint() throws {
+        if let reason = abortReason { throw SpeedTestAborted(reason: reason) }
+    }
+
+    static func problem(with path: NWPath) -> Reason? {
+        guard path.status == .satisfied else { return .lostConnection }
+        if path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet) { return .switchedToWiFi }
+        // Uma VPN aparece como interface "other" (utun/ipsec) por cima da celular.
+        if path.usesInterfaceType(.other) { return .vpn }
+        guard path.usesInterfaceType(.cellular) else { return .notCellular }
+        return nil
+    }
+}
+
+nonisolated struct SpeedTestAborted: Error, Sendable {
+    let reason: CellularGuard.Reason
+}

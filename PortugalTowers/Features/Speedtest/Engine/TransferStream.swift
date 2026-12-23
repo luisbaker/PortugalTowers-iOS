@@ -1,0 +1,145 @@
+import Foundation
+import os
+
+/// Uma ligação do teste: uma URLSession só sua (uma ligação TCP própria, com a sua janela de
+/// congestão) e o delegate que conta os bytes à medida que chegam.
+///
+/// - Descarga: cada bloco recebido soma ao contador agregado logo que chega; uma resposta de erro
+///   (≠ 200/206) é cancelada **antes** de se ler o corpo, para uma página de erro não contar como débito.
+/// - Envio: devolve só se o servidor aceitou o POST inteiro; quem chama é que soma os bytes.
+/// - Quando a janela fecha (`shouldContinue` falso) o pedido é cancelado a meio.
+nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    let counter: AtomicInt64
+    private let firstByte: FirstByteLatch
+    private let shouldContinue: @Sendable () -> Bool
+    private let lock = OSAllocatedUnfairLock(initialState: State())
+    private var session: URLSession!
+
+    /// Tamanho do próximo POST desta ligação (adapta-se ao débito confirmado).
+    var nextUploadBytes: Int64 {
+        get { lock.withLock { $0.nextUploadBytes } }
+        set { lock.withLock { $0.nextUploadBytes = newValue } }
+    }
+
+    private struct State {
+        var invalidated = false
+        var countsDownload = false
+        var status = 0
+        var continuation: CheckedContinuation<Bool, Error>?
+        var nextUploadBytes = SpeedTestTuning.minUploadChunkBytes
+    }
+
+    init(counter: AtomicInt64, firstByte: FirstByteLatch, shouldContinue: @escaping @Sendable () -> Bool) {
+        self.counter = counter
+        self.firstByte = firstByte
+        self.shouldContinue = shouldContinue
+        super.init()
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        queue.qualityOfService = .userInitiated
+        session = URLSession(configuration: SpeedTestEngine.sessionConfiguration(), delegate: self, delegateQueue: queue)
+    }
+
+    func invalidate() {
+        let alreadyInvalidated = lock.withLock { state -> Bool in
+            defer { state.invalidated = true }
+            return state.invalidated
+        }
+        if !alreadyInvalidated { session.invalidateAndCancel() }
+    }
+
+    /// Descarrega até o servidor acabar a resposta ou a janela fechar. true = o servidor serviu.
+    func download(_ url: URL) async throws -> Bool {
+        var request = URLRequest(url: url)
+        SpeedTestEngine.noCache(&request)
+        let finalRequest = request
+        return try await run(countsDownload: true) { $0.dataTask(with: finalRequest) }
+    }
+
+    /// Envia `body` num POST. true = o servidor aceitou-o inteiro.
+    func upload(_ url: URL, body: Data) async throws -> Bool {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        SpeedTestEngine.noCache(&request)
+        request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+        let finalRequest = request
+        return try await run(countsDownload: false) { $0.uploadTask(with: finalRequest, from: body) }
+    }
+
+    private func run(countsDownload: Bool, makeTask: @escaping @Sendable (URLSession) -> URLSessionTask) async throws -> Bool {
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+                let task: URLSessionTask? = lock.withLock { state in
+                    // Criar uma tarefa numa sessão já invalidada faz o URLSession abortar a app.
+                    guard !state.invalidated, shouldContinue() else { return nil }
+                    state.countsDownload = countsDownload
+                    state.status = 0
+                    state.continuation = continuation
+                    return makeTask(session)
+                }
+                guard let task else {
+                    continuation.resume(returning: false)
+                    return
+                }
+                task.resume()
+            }
+        } onCancel: {
+            self.invalidate()
+        }
+    }
+
+    // MARK: URLSessionDataDelegate
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let countsDownload = lock.withLock { state -> Bool in
+            state.status = status
+            return state.countsDownload
+        }
+        if countsDownload, !(200..<300).contains(status) {
+            completionHandler(.cancel)
+        } else {
+            completionHandler(.allow)
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard lock.withLock({ $0.countsDownload }) else { return }
+        firstByte.mark()
+        counter.add(Int64(data.count))
+        if !shouldContinue() { dataTask.cancel() }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                    totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        firstByte.mark()
+        if !shouldContinue() { task.cancel() }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        let (continuation, status, countsDownload) = lock.withLock { state in
+            defer { state.continuation = nil }
+            return (state.continuation, state.status, state.countsDownload)
+        }
+        guard let continuation else { return }
+        let ok = (200..<300).contains(status)
+        if countsDownload {
+            // Cancelada por a janela ter fechado: os bytes já contaram, o servidor serviu.
+            if let urlError = error as? URLError, urlError.code == .cancelled {
+                continuation.resume(returning: ok)
+            } else if let error {
+                continuation.resume(throwing: error)
+            } else {
+                continuation.resume(returning: ok)
+            }
+        } else {
+            // Envio: só conta se completou sem erro e foi aceite.
+            if let error, (error as? URLError)?.code != .cancelled {
+                continuation.resume(throwing: error)
+            } else {
+                continuation.resume(returning: error == nil && ok)
+            }
+        }
+    }
+}
