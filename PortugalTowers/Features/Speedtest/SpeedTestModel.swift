@@ -92,7 +92,8 @@ final class SpeedTestModel {
         runTask = Task {
             defer { cellularGuard?.stop() }
             let completed = await runServerAttempts(operatorName: onWiFi ? nil : op?.rawValue,
-                                                    chosen: SpeedTestServers.server(host: settings.speedTestServerHost),
+                                                    chosen: SpeedTestServers.chosen(tag: settings.speedTestServerHost,
+                                                                                    manualText: settings.speedTestManualServer),
                                                     onWiFi: onWiFi, abortReason: abortReason)
             guard completed, let download, let upload else { return }
             finishedAt = .now
