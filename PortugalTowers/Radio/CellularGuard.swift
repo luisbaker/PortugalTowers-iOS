@@ -21,18 +21,18 @@ nonisolated final class CellularGuard: Sendable {
     private let monitor = NWPathMonitor()
     private let state = OSAllocatedUnfairLock<Reason?>(initialState: nil)
 
-    /// Começa a vigiar. Devolve logo o motivo se a ligação atual já não serve.
-    @discardableResult
-    func start() -> Reason? {
+    /// Começa a vigiar. O estado inicial chega pelo `pathUpdateHandler` logo a seguir.
+    ///
+    /// Não se pode ler `monitor.currentPath` aqui: logo depois do `start()` o monitor ainda não
+    /// recebeu o primeiro caminho e devolve um caminho vazio, `unsatisfied`. Lê-lo cancelava todos
+    /// os testes na rede móvel com "A ligação caiu" antes do primeiro byte.
+    func start() {
         monitor.pathUpdateHandler = { [state] path in
             guard let reason = Self.problem(with: path) else { return }
             // Fica com o primeiro problema: voltar à rede móvel depois não salva o teste.
             state.withLock { current in if current == nil { current = reason } }
         }
         monitor.start(queue: DispatchQueue(label: "CellularGuard"))
-        let current = Self.problem(with: monitor.currentPath)
-        if let current { state.withLock { $0 = current } }
-        return current
     }
 
     func stop() { monitor.cancel() }

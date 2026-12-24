@@ -81,11 +81,7 @@ final class SpeedTestModel {
 
         // Só na rede móvel há algo a proteger: começa a vigiar antes do primeiro byte.
         let cellularGuard: CellularGuard? = onWiFi ? nil : CellularGuard()
-        if let cellularGuard, let reason = cellularGuard.start() {
-            cellularGuard.stop()
-            phase = .aborted(reason.rawValue)
-            return
-        }
+        cellularGuard?.start()
         let stopFlag = self.stopFlag
         let abortReason: @Sendable () -> CellularGuard.Reason? = {
             if stopFlag.isSet { return .stopped }
@@ -96,6 +92,7 @@ final class SpeedTestModel {
         runTask = Task {
             defer { cellularGuard?.stop() }
             let completed = await runServerAttempts(operatorName: onWiFi ? nil : op?.rawValue,
+                                                    chosen: SpeedTestServers.server(host: settings.speedTestServerHost),
                                                     onWiFi: onWiFi, abortReason: abortReason)
             guard completed, let download, let upload else { return }
             finishedAt = .now
@@ -128,16 +125,22 @@ final class SpeedTestModel {
 
     /// Latência → descarga → envio em cada candidato, por ordem, até um completar tudo.
     /// O servidor de referência vai primeiro; os seguintes servem de extras para espalhar as ligações.
-    private func runServerAttempts(operatorName: String?, onWiFi: Bool,
+    /// Com um servidor escolhido pelo utilizador, testa só esse: sem extras nem alternativas.
+    private func runServerAttempts(operatorName: String?, chosen: SpeedTestServer?, onWiFi: Bool,
                                    abortReason: @escaping @Sendable () -> CellularGuard.Reason?) async -> Bool {
-        var seen = Set<URL>()
-        let ranked = ([SpeedTestServers.preferred] + (await SpeedTestServers.ranked(for: operatorName)))
-            .filter { seen.insert($0.downloadURL).inserted }
-            .prefix(Self.maxServerAttempts)
-        let candidates = Array(ranked)
+        let candidates: [SpeedTestServer]
+        if let chosen {
+            candidates = [chosen]
+        } else {
+            var seen = Set<URL>()
+            candidates = Array(([SpeedTestServers.preferred] + (await SpeedTestServers.ranked(for: operatorName)))
+                .filter { seen.insert($0.downloadURL).inserted }
+                .prefix(Self.maxServerAttempts))
+        }
+        var lastError: String?
 
         for (index, server) in candidates.enumerated() {
-            let extras = Array(candidates.dropFirst(index + 1))
+            let extras = chosen == nil ? Array(candidates.dropFirst(index + 1)) : []
             let config = SpeedTestConfig.forSeconds(durationSeconds, server: server, extras: extras)
             let engine = SpeedTestEngine(config: config, onWiFi: onWiFi, abortReason: abortReason)
             serverLabel = extras.isEmpty ? server.label : "\(server.label) +\(extras.count)"
@@ -173,11 +176,33 @@ final class SpeedTestModel {
                 return false
             } catch {
                 Self.log.error("servidor \(server.label, privacy: .public) falhou: \(String(describing: error), privacy: .public)")
+                lastError = Self.describe(error)
                 continue
             }
         }
-        phase = .failed("Nenhum servidor respondeu. Tenta outra vez daqui a pouco.")
+        let detail = lastError.map { " (\($0))" } ?? ""
+        if let chosen {
+            phase = .failed("O servidor \(chosen.label) não respondeu\(detail). Escolhe outro servidor ou o modo automático.")
+        } else {
+            phase = .failed("Nenhum servidor respondeu\(detail). Tenta outra vez daqui a pouco.")
+        }
         return false
+    }
+
+    /// Motivo curto da falha, para aparecer no ecrã e quem testa o poder dizer.
+    private static func describe(_ error: Error) -> String {
+        if let failure = error as? SpeedTestFailure { return failure.message }
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .timedOut: return "sem resposta a tempo"
+            case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: return "não foi possível ligar ao servidor"
+            case .notConnectedToInternet, .networkConnectionLost: return "sem ligação à internet"
+            case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
+                 .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot: return "falha na ligação segura (TLS)"
+            default: return urlError.localizedDescription
+            }
+        }
+        return error.localizedDescription
     }
 
     private func progressHandler(for expected: Phase) -> @Sendable (Double) -> Void {

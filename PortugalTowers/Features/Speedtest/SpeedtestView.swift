@@ -25,6 +25,7 @@ struct SpeedtestView: View {
                                startTitle: model.phase == .idle ? "Iniciar" : "Repetir",
                                startDisabled: radio.dataPath == .none,
                                onStart: requestStart)
+                    serverPicker
                     if model.phase != .idle {
                         PhaseSteps(phase: model.phase, progress: model.phaseProgress)
                     }
@@ -88,6 +89,36 @@ struct SpeedtestView: View {
     private func start() {
         shareImage = nil
         model.start(radio: radio, settings: settings, location: location)
+    }
+
+    // MARK: Servidor
+
+    /// Automático (o servidor de referência e os do operador, pela latência) ou um servidor fixo.
+    private var serverPicker: some View {
+        @Bindable var settings = settings
+        let chosen = SpeedTestServers.server(host: settings.speedTestServerHost)
+        let operators = SpeedTestServers.all.reduce(into: [String]()) { names, server in
+            if !names.contains(server.operatorName) { names.append(server.operatorName) }
+        }
+        return Menu {
+            Picker("Servidor", selection: $settings.speedTestServerHost) {
+                Label("Automático", systemImage: "wand.and.stars").tag("")
+                ForEach(operators, id: \.self) { name in
+                    Section(name) {
+                        ForEach(SpeedTestServers.all.filter { $0.operatorName == name }, id: \.host) { server in
+                            Text(server.city).tag(server.host)
+                        }
+                    }
+                }
+            }
+        } label: {
+            Label(chosen?.label ?? "Servidor automático", systemImage: "server.rack")
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+        }
+        .buttonStyle(.glass)
+        .disabled(model.phase.isRunning)
+        .accessibilityHint("Escolhe o servidor do teste de velocidade")
     }
 
     // MARK: Métricas

@@ -6,6 +6,7 @@ import os
 nonisolated struct SpeedTestServer: Hashable, Sendable {
     let operatorName: String
     let city: String
+    let host: String
     let downloadURL: URL
     let uploadURL: URL
     var pingURL: URL { downloadURL }
@@ -15,6 +16,7 @@ nonisolated struct SpeedTestServer: Hashable, Sendable {
     init(_ operatorName: String, _ city: String, host: String, downloadSize: Int = 25_000_000) {
         self.operatorName = operatorName
         self.city = city
+        self.host = host
         downloadURL = URL(string: "https://\(host):8080/download?size=\(downloadSize)")!
         uploadURL = URL(string: "https://\(host):8080/upload")!
     }
@@ -51,6 +53,11 @@ nonisolated enum SpeedTestServers {
         SpeedTestServer("NOS", "Angra", host: "terceira.speedtest.nos-acores.pt"),
         SpeedTestServer("NOS", "Horta", host: "terceira2.speedtest.nos-acores.pt"),
     ]
+
+    /// O servidor com este `host`, se estiver na lista.
+    static func server(host: String) -> SpeedTestServer? {
+        host.isEmpty ? nil : all.first { $0.host == host }
+    }
 
     /// Servidores do operador (ou todos, se não houver nenhum dele), ordenados pela latência
     /// de um handshake TCP — o mesmo critério do cliente da Ookla. Os que não respondem vão para o fim.

@@ -31,6 +31,8 @@ final class AppSettings {
     /// Operador detetado pelo IP da rede móvel (`OperatorDetector`), por posição do SIM.
     /// A escolha manual tem sempre prioridade sobre isto.
     private var detectedOperatorRaw: [String: String] { didSet { defaults.set(detectedOperatorRaw, forKey: "detectedOperators") } }
+    /// Servidor do teste de velocidade escolhido pelo utilizador (o `host`); vazio = automático.
+    var speedTestServerHost: String { didSet { defaults.set(speedTestServerHost, forKey: "speedTestServerHost") } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -38,6 +40,7 @@ final class AppSettings {
         appearance = Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .automatic
         simOperatorRaw = (defaults.dictionary(forKey: "simOperators") as? [String: String]) ?? [:]
         detectedOperatorRaw = (defaults.dictionary(forKey: "detectedOperators") as? [String: String]) ?? [:]
+        speedTestServerHost = defaults.string(forKey: "speedTestServerHost") ?? ""
     }
 
     /// Operador escolhido para o SIM na posição `slot` (1 ou 2).
