@@ -1,0 +1,41 @@
+# Changelog — Portugal Towers iOS
+
+## 0.1.0 (build 2) — dezembro de 2026
+
+### Novidades (texto para o campo "Novidades nesta versão" da App Store)
+
+- Novo Modo carro: mapa a seguir o carro, com o trajeto e as antenas à volta. Mostra a antena provável
+  do teu operador, com a distância e a direção, a tecnologia da rede em grande e cada troca entre
+  5G SA, 5G NSA e 4G.
+- Dynamic Island e ecrã bloqueado: no Modo carro, a tecnologia, a última troca de rede, a antena
+  provável e o teste de velocidade ao vivo aparecem na Dynamic Island, também com o ecrã bloqueado.
+- Testes de velocidade em série no Modo carro, com intervalo à escolha.
+- Teste de velocidade: agora podes escolher o servidor (automático ou um servidor da lista, agrupada
+  por operador).
+- Correção: o teste de velocidade era cancelado logo no início na rede móvel.
+- Correção: vários servidores de teste falhavam por causa do certificado; a lista é agora a mesma da
+  app Android.
+- Quando o teste falha, a mensagem diz o motivo.
+
+### Notas para a revisão da Apple (App Review Information › Notes)
+
+> The app uses the "location" background mode only in Car Mode (Network tab › car button), and only while
+> Car Mode is on. It holds a CLBackgroundActivitySession with When-In-Use authorization so that, with
+> the screen locked, the Live Activity keeps showing the nearest mobile-network tower of the user's
+> operator (distance and direction) and the current network technology (4G / 5G NSA / 5G SA). Leaving
+> Car Mode ends the session, the location updates and the Live Activity. No location is collected in
+> the background otherwise. A speed test result (with the phone's position) is sent to
+> portugaltowers.eu only for tests on 4G/5G, to build the community coverage and regional rankings.
+
+### Para quem compila
+
+- Escolher a Team nos **dois** alvos: `PortugalTowers` e `PortugalTowersWidgets` (nova extensão da
+  Live Activity, Bundle ID `com.bakertelekom.portugaltowers.widgets`).
+- Nova capacidade: Background Modes › Location updates (já está no `Config/Info.plist`).
+- `Config/Secrets.xcconfig` com `PT_APP_SECRET`: sem ele a app compila, mas os testes de velocidade
+  não são enviados para o site (erro 401).
+- Antes de cada novo envio para a App Store, subir o Build (`CURRENT_PROJECT_VERSION`) nos dois alvos.
+
+## 0.1.0 (build 1)
+
+- Primeira versão: antenas próximas, mapa, ficha de cada antena, comunidade, teste de velocidade.
