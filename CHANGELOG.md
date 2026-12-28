@@ -1,6 +1,6 @@
 # Changelog — Portugal Towers iOS
 
-## 0.1.0 (build 2) — dezembro de 2026
+## 0.2.0 (build 2) — dezembro de 2026
 
 ### Novidades (texto para o campo "Novidades nesta versão" da App Store)
 
