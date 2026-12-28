@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import Observation
 import os
@@ -67,7 +68,9 @@ final class SpeedTestModel {
 
     func stop() { stopFlag.set() }
 
-    func start(radio: RadioStatus, settings: AppSettings, location: LocationService) {
+    /// `locate` dá a posição no fim do teste, para o envio: o separador Velocidade passa a do
+    /// `LocationService`; o modo carro passa a sua, que continua a atualizar com o ecrã bloqueado.
+    func start(radio: RadioStatus, settings: AppSettings, locate: @escaping @MainActor () -> CLLocation?) {
         guard !phase.isRunning else { return }
         reset()
         stopFlag.reset()
@@ -92,8 +95,7 @@ final class SpeedTestModel {
         runTask = Task {
             defer { cellularGuard?.stop() }
             let completed = await runServerAttempts(operatorName: onWiFi ? nil : op?.rawValue,
-                                                    chosen: SpeedTestServers.chosen(tag: settings.speedTestServerHost,
-                                                                                    manualText: settings.speedTestManualServer),
+                                                    chosen: SpeedTestServers.server(host: settings.speedTestServerHost),
                                                     onWiFi: onWiFi, abortReason: abortReason)
             guard completed, let download, let upload else { return }
             finishedAt = .now
@@ -106,7 +108,7 @@ final class SpeedTestModel {
                 return
             }
             await submit(download: download, upload: upload, technology: dataSim?.technology,
-                         op: op, settings: settings, location: location)
+                         op: op, settings: settings, locate: locate)
         }
     }
 
@@ -229,7 +231,7 @@ final class SpeedTestModel {
     // MARK: Envio para a comunidade
 
     private func submit(download: SpeedTestResult, upload: SpeedTestResult, technology: RadioStatus.Technology?,
-                        op: Operator?, settings: AppSettings, location: LocationService) async {
+                        op: Operator?, settings: AppSettings, locate: @MainActor () -> CLLocation?) async {
         // Um resultado a 0 é um teste falhado, não uma medição.
         guard download.megabitsPerSecond > 0, upload.megabitsPerSecond > 0 else {
             submission = .skipped("O resultado ficou a zero e não foi enviado.")
@@ -247,7 +249,7 @@ final class SpeedTestModel {
             submission = .skipped("Escolhe o operador do cartão nas Definições para o teste ir para a comunidade.")
             return
         }
-        guard let fix = location.location else {
+        guard let fix = locate() else {
             submission = .skipped("Sem localização, o teste não foi enviado.")
             return
         }

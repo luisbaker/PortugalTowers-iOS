@@ -13,6 +13,7 @@ struct NetworkView: View {
     @State private var nearby = NearbySitesModel()
     @State private var filter: Operator?
     @State private var showExplanation = false
+    @State private var showCarMode = false
 
     private static let previewCount = 5
 
@@ -31,9 +32,13 @@ struct NetworkView: View {
                     Button("Porque é que a antena é provável?", systemImage: "info.circle") { showExplanation = true }
                         .labelStyle(.iconOnly)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Modo carro", systemImage: "car.fill") { showCarMode = true }
+                }
                 SettingsToolbar(showSettings: $showSettings)
             }
             .sheet(isPresented: $showExplanation) { ExplanationSheet() }
+            .fullScreenCover(isPresented: $showCarMode) { CarModeView() }
             .navigationDestination(for: Site.self) { SiteDetailView(site: $0) }
             .navigationDestination(for: NearbyListRoute.self) { _ in
                 NearbyListView(nearby: nearby, filter: $filter, subtitle: subtitle)

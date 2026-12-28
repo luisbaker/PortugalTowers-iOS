@@ -20,32 +20,6 @@ nonisolated struct SpeedTestServer: Hashable, Sendable {
         downloadURL = URL(string: "https://\(host):8080/download?size=\(downloadSize)")!
         uploadURL = URL(string: "https://\(host):8080/upload")!
     }
-
-    /// Servidor escrito à mão (o "URL manual" do Android). Aceita só o nome (`speedtest.meo.pt`,
-    /// assume https e a porta 8080 da Ookla), `nome:porta` ou um URL completo; o caminho, se houver,
-    /// é ignorado e usam-se o `/download` e o `/upload` do protocolo Ookla.
-    init?(custom text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        let withScheme = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
-        guard let parsed = URLComponents(string: withScheme), let host = parsed.host, !host.isEmpty,
-              let scheme = parsed.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
-        var base = URLComponents()
-        base.scheme = scheme
-        base.host = host
-        base.port = parsed.port ?? (trimmed.contains("://") ? nil : 8080)
-        base.path = "/download"
-        base.queryItems = [URLQueryItem(name: "size", value: "25000000")]
-        guard let download = base.url else { return nil }
-        base.path = "/upload"
-        base.queryItems = nil
-        guard let upload = base.url else { return nil }
-        operatorName = "Manual"
-        city = host
-        self.host = host
-        downloadURL = download
-        uploadURL = upload
-    }
 }
 
 /// Os mesmos servidores do `PortugalSpeedTestServers.kt`, pela mesma ordem.
@@ -90,13 +64,10 @@ nonisolated enum SpeedTestServers {
         SpeedTestServer("OTNETVTEL", "Vila Nova de Paiva", host: "speedtest.netvtel.pt.prod.hosts.ooklaserver.net"),
     ]
 
-    /// Valor guardado nas definições quando o utilizador escolhe "URL manual".
-    static let manualTag = "manual"
-
-    /// O servidor escolhido: nil = automático; `manualTag` = o URL escrito à mão; senão, o da lista.
-    static func chosen(tag: String, manualText: String) -> SpeedTestServer? {
-        if tag == manualTag { return SpeedTestServer(custom: manualText) }
-        return tag.isEmpty ? nil : all.first { $0.host == tag }
+    /// O servidor escolhido pelo `host` guardado: nil = automático. Só servidores desta lista,
+    /// nunca um endereço escrito à mão (dava testes contra 127.0.0.1 com 0 ms).
+    static func server(host: String) -> SpeedTestServer? {
+        host.isEmpty ? nil : all.first { $0.host == host }
     }
 
     /// Servidores do operador (ou todos, se não houver nenhum dele), ordenados pela latência

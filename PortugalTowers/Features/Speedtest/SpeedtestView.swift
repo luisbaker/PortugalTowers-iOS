@@ -12,8 +12,6 @@ struct SpeedtestView: View {
     @State private var history = SpeedTestHistory.shared
     @State private var confirmWiFi = false
     @State private var shareImage: ShareCardImage?
-    @State private var showManualServer = false
-    @State private var manualDraft = ""
 
     static let downloadTint = Palette.accent
     static let uploadTint = Color(light: 0x5B4BC4, dark: 0x9D90FF)
@@ -90,34 +88,21 @@ struct SpeedtestView: View {
 
     private func start() {
         shareImage = nil
-        model.start(radio: radio, settings: settings, location: location)
+        model.start(radio: radio, settings: settings, locate: { location.location })
     }
 
     // MARK: Servidor
 
-    /// Como no Android: automático (o servidor de referência e os do operador, pela latência),
-    /// um servidor da lista, ou um URL escrito à mão.
+    /// Automático (o servidor de referência e os do operador, pela latência) ou um servidor da lista.
     private var serverPicker: some View {
-        let chosen = SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        @Bindable var settings = settings
+        let chosen = SpeedTestServers.server(host: settings.speedTestServerHost)
         let operators = SpeedTestServers.all.reduce(into: [String]()) { names, server in
             if !names.contains(server.operatorName) { names.append(server.operatorName) }
         }
-        // Escolher "URL manual…" abre o campo de texto; só fica escolhido quando o URL é válido.
-        let selection = Binding<String>(
-            get: { settings.speedTestServerHost },
-            set: { tag in
-                if tag == SpeedTestServers.manualTag {
-                    manualDraft = settings.speedTestManualServer
-                    showManualServer = true
-                } else {
-                    settings.speedTestServerHost = tag
-                }
-            }
-        )
         return Menu {
-            Picker("Servidor", selection: selection) {
+            Picker("Servidor", selection: $settings.speedTestServerHost) {
                 Label("Automático", systemImage: "wand.and.stars").tag("")
-                Label("URL manual…", systemImage: "keyboard").tag(SpeedTestServers.manualTag)
                 ForEach(operators, id: \.self) { name in
                     Section(name) {
                         ForEach(SpeedTestServers.all.filter { $0.operatorName == name }, id: \.host) { server in
@@ -134,21 +119,6 @@ struct SpeedtestView: View {
         .buttonStyle(.glass)
         .disabled(model.phase.isRunning)
         .accessibilityHint("Escolhe o servidor do teste de velocidade")
-        .alert("URL do servidor", isPresented: $showManualServer) {
-            TextField("speedtest.exemplo.pt:8080", text: $manualDraft)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.URL)
-            Button("Usar") {
-                if SpeedTestServer(custom: manualDraft) != nil {
-                    settings.speedTestManualServer = manualDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                    settings.speedTestServerHost = SpeedTestServers.manualTag
-                }
-            }
-            Button("Cancelar", role: .cancel) {}
-        } message: {
-            Text("Um servidor com o protocolo da Ookla. Basta o nome: usa-se https e a porta 8080.")
-        }
     }
 
     // MARK: Métricas

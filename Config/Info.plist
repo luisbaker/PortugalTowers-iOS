@@ -4,5 +4,12 @@
 <dict>
 	<key>PTAppSecret</key>
 	<string>$(PT_APP_SECRET)</string>
+	<!-- Só o modo carro usa a localização em segundo plano (CLBackgroundActivitySession), e só
+	     enquanto está ligado: com o ecrã bloqueado continua a seguir a antena mais próxima e a
+	     tecnologia da rede, e mostra-as na Dynamic Island. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 </dict>
 </plist>

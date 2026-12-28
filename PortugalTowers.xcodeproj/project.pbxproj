@@ -6,11 +6,41 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7A9000000000000000000001 /* PortugalTowersWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7A1000000000000000000005 /* PortugalTowersWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7A9000000000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7A6000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A5000000000000000000002;
+			remoteInfo = PortugalTowersWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7A3000000000000000000007 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7A9000000000000000000001 /* PortugalTowersWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		7A1000000000000000000001 /* PortugalTowers.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PortugalTowers.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A1000000000000000000002 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		7A1000000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7A1000000000000000000004 /* Secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Secrets.xcconfig.example; sourceTree = "<group>"; };
+		7A1000000000000000000005 /* PortugalTowersWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PortugalTowersWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A1000000000000000000006 /* Widgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widgets-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -19,10 +49,27 @@
 			path = PortugalTowers;
 			sourceTree = "<group>";
 		};
+		7A2000000000000000000002 /* PortugalTowersWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PortugalTowersWidgets;
+			sourceTree = "<group>";
+		};
+		7A2000000000000000000003 /* LiveActivityShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LiveActivityShared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		7A3000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A3000000000000000000005 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -36,6 +83,8 @@
 			isa = PBXGroup;
 			children = (
 				7A2000000000000000000001 /* PortugalTowers */,
+				7A2000000000000000000002 /* PortugalTowersWidgets */,
+				7A2000000000000000000003 /* LiveActivityShared */,
 				7A4000000000000000000003 /* Config */,
 				7A4000000000000000000002 /* Products */,
 			);
@@ -45,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				7A1000000000000000000001 /* PortugalTowers.app */,
+				7A1000000000000000000005 /* PortugalTowersWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,6 +105,7 @@
 				7A1000000000000000000002 /* Base.xcconfig */,
 				7A1000000000000000000003 /* Info.plist */,
 				7A1000000000000000000004 /* Secrets.xcconfig.example */,
+				7A1000000000000000000006 /* Widgets-Info.plist */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -69,13 +120,16 @@
 				7A3000000000000000000001 /* Sources */,
 				7A3000000000000000000002 /* Frameworks */,
 				7A3000000000000000000003 /* Resources */,
+				7A3000000000000000000007 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7A9000000000000000000003 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				7A2000000000000000000001 /* PortugalTowers */,
+				7A2000000000000000000003 /* LiveActivityShared */,
 			);
 			name = PortugalTowers;
 			packageProductDependencies = (
@@ -83,6 +137,29 @@
 			productName = PortugalTowers;
 			productReference = 7A1000000000000000000001 /* PortugalTowers.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7A5000000000000000000002 /* PortugalTowersWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A8000000000000000000003 /* Build configuration list for PBXNativeTarget "PortugalTowersWidgets" */;
+			buildPhases = (
+				7A3000000000000000000004 /* Sources */,
+				7A3000000000000000000005 /* Frameworks */,
+				7A3000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7A2000000000000000000002 /* PortugalTowersWidgets */,
+				7A2000000000000000000003 /* LiveActivityShared */,
+			);
+			name = PortugalTowersWidgets;
+			packageProductDependencies = (
+			);
+			productName = PortugalTowersWidgets;
+			productReference = 7A1000000000000000000005 /* PortugalTowersWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -95,6 +172,9 @@
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
 					7A5000000000000000000001 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+					7A5000000000000000000002 = {
 						CreatedOnToolsVersion = 26.3;
 					};
 				};
@@ -114,12 +194,20 @@
 			projectRoot = "";
 			targets = (
 				7A5000000000000000000001 /* PortugalTowers */,
+				7A5000000000000000000002 /* PortugalTowersWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		7A3000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A3000000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -136,7 +224,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7A3000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A9000000000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A5000000000000000000002 /* PortugalTowersWidgets */;
+			targetProxy = 7A9000000000000000000002 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7A7000000000000000000001 /* Debug */ = {
@@ -214,6 +317,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a foto com a comunidade.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Para mostrar as antenas perto de ti e a direção de cada uma.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -251,6 +355,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a foto com a comunidade.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Para mostrar as antenas perto de ti e a direção de cada uma.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -264,6 +369,60 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7A7000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7A7000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -289,6 +448,15 @@
 			buildConfigurations = (
 				7A7000000000000000000003 /* Debug */,
 				7A7000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A8000000000000000000003 /* Build configuration list for PBXNativeTarget "PortugalTowersWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A7000000000000000000005 /* Debug */,
+				7A7000000000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
