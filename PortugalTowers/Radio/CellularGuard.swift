@@ -43,12 +43,18 @@ nonisolated final class CellularGuard: Sendable {
         if let reason = abortReason { throw SpeedTestAborted(reason: reason) }
     }
 
+    /// Só a passagem para Wi-Fi (ou cabo) cancela o teste, como o `DefaultNetworkWatcher` do Android,
+    /// que só reage a `TRANSPORT_WIFI`.
+    ///
+    /// Esta função era mais estrita e cancelava testes bons na rede móvel:
+    /// - um caminho `unsatisfied` aparece por instantes numa passagem 5G ↔ 4G; se a ligação cair
+    ///   mesmo, as transferências falham sozinhas;
+    /// - o iPhone mostra interfaces "other" (ipsec do VoWiFi/IMS, Private Relay) sem haver VPN.
+    ///   Uma VPN a sério não precisa de ser apanhada aqui: o servidor vê o IP e responde
+    ///   `ip_not_mobile`, e o teste não conta para o ranking.
     static func problem(with path: NWPath) -> Reason? {
-        guard path.status == .satisfied else { return .lostConnection }
+        guard path.status == .satisfied else { return nil }
         if path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet) { return .switchedToWiFi }
-        // Uma VPN aparece como interface "other" (utun/ipsec) por cima da celular.
-        if path.usesInterfaceType(.other) { return .vpn }
-        guard path.usesInterfaceType(.cellular) else { return .notCellular }
         return nil
     }
 }
