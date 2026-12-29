@@ -30,18 +30,11 @@ final class CarModeModel {
     private(set) var share5G = 0.0
     private(set) var startedAt: Date?
     private(set) var testsDone = 0
-    private(set) var nextAutoTestAt: Date?
-
     let nearby = NearbySitesModel()
-    let speedTest = SpeedTestModel()
-
-    /// Testes em série: um novo `autoTestInterval` segundos depois de o anterior acabar.
-    var autoTest = false {
-        didSet { nextAutoTestAt = autoTest ? .now : nil }
-    }
-    var autoTestInterval = 60
-
-    static let intervals = [0, 30, 60, 120, 300]
+    let speedTest = AppServices.speedTest
+    private var ownedRunID: UUID?
+    var ownsTest: Bool { ownedRunID == speedTest.runID }
+    private var lastTestPhase: SpeedTestModel.Phase = .idle
 
     @ObservationIgnored private var techTime: [RadioStatus.Technology: TimeInterval] = [:]
     @ObservationIgnored private var lastTechSample: Date?
@@ -50,7 +43,6 @@ final class CarModeModel {
     @ObservationIgnored private var locationTask: Task<Void, Never>?
     @ObservationIgnored private var tickTask: Task<Void, Never>?
     @ObservationIgnored private var lastTrailPoint: CLLocation?
-    @ObservationIgnored private var wasTesting = false
     @ObservationIgnored private let activity = CarModeActivityController()
     @ObservationIgnored private weak var radio: RadioStatus?
     @ObservationIgnored private weak var settings: AppSettings?
@@ -102,8 +94,7 @@ final class CarModeModel {
     func stop() {
         guard isRunning else { return }
         isRunning = false
-        autoTest = false
-        if speedTest.phase.isRunning { speedTest.stop() }
+        stopSpeedTest()
         locationTask?.cancel(); locationTask = nil
         tickTask?.cancel(); tickTask = nil
         backgroundSession?.invalidate(); backgroundSession = nil
@@ -111,15 +102,28 @@ final class CarModeModel {
         activity.end()
     }
 
-    func runSpeedTest() {
-        guard let radio, let settings, !speedTest.phase.isRunning else { return }
-        speedTest.start(radio: radio, settings: settings, locate: { [weak self] in self?.location })
+    func runSpeedTest(_ plan: SpeedTestPlan = .single) {
+        guard isRunning, let radio, let settings, radio.dataPath != .none, !speedTest.isBusy else { return }
+        speedTest.start(radio: radio, settings: settings, location: AppServices.location, plan: plan,
+                        carLocation: { [weak self] in self?.location },
+                        onResult: { [weak self] in self?.testsDone += 1 }) { [weak self] _, _ in
+            guard let self, self.isRunning else { return }
+            self.activity.update(self.activityState(), force: self.speedTest.secondsUntilNext == nil ||
+                                 self.speedTest.secondsUntilNext == plan.interval)
+        }
+        ownedRunID = speedTest.runID
+        activity.update(activityState(), force: true)
+    }
+
+    func stopSpeedTest() {
+        guard ownsTest, speedTest.isBusy else { return }
+        speedTest.stop()
     }
 
     // MARK: Estado derivado
 
     var currentOperator: Operator? {
-        guard let radio, let settings, let sim = radio.sims.first(where: \.carriesData) else { return nil }
+        guard let radio, let settings, let sim = radio.sims.first(where: \.carriesData) ?? radio.sims.first else { return nil }
         return settings.operatorFor(slot: sim.slot)
     }
 
@@ -130,9 +134,15 @@ final class CarModeModel {
         return kmh < 3 ? 0 : Int(kmh.rounded())
     }
 
+    var operatorSites: [NearbySitesModel.Nearby] {
+        guard let op = currentOperator else { return [] }
+        return nearby.sites.filter { $0.site.knownOperators.contains(op) }
+    }
+
     var likelyTower: NearbySitesModel.Nearby? {
-        guard let op = currentOperator else { return nearby.sites.first }
-        return nearby.likelyServing(for: op, technology: technology)
+        guard let op = currentOperator else { return nil }
+        return NearbySitesModel.selection(in: nearby.sites, for: op, technology: technology.apiFilter,
+                                          catalog: SiteDirectory.shared.info).primary
     }
 
     /// Rumo da antena relativo ao sentido de marcha (a andar) ou à bússola (parado). nil = relativo ao norte.
@@ -151,6 +161,10 @@ final class CarModeModel {
             if trail.count > 3000 { trail.removeFirst(trail.count - 3000) }
         }
         await nearby.update(for: fix)
+        guard isRunning, !Task.isCancelled else { return }
+        if let counts = WidgetSiteCounts.nearby(in: nearby, location: fix, operator: currentOperator) {
+            WidgetUpdates.shared.nearby(counts)
+        }
     }
 
     /// Uma vez por segundo: tecnologia, tempo em 5G, testes automáticos e a Live Activity.
@@ -172,26 +186,19 @@ final class CarModeModel {
         let total = techTime.values.reduce(0, +)
         share5G = total > 0 ? ((techTime[.nr] ?? 0) + (techTime[.nrNSA] ?? 0)) / total : 0
 
-        // Testes em série: conta o intervalo a partir do fim do anterior.
-        let testing = speedTest.phase.isRunning
-        if wasTesting != testing { force = true }
-        if wasTesting && !testing {
-            if speedTest.phase == .done { testsDone += 1 }
-            if autoTest { nextAutoTestAt = now.addingTimeInterval(TimeInterval(autoTestInterval)) }
+        if lastTestPhase != speedTest.phase {
+            lastTestPhase = speedTest.phase
+            force = true
         }
-        wasTesting = testing
-        if autoTest, !testing, let due = nextAutoTestAt, now >= due {
-            nextAutoTestAt = nil
-            runSpeedTest()
-        }
-
         activity.update(activityState(), force: force)
     }
 
     private func activityState() -> CarModeActivityAttributes.ContentState {
         let tower = likelyTower
         let reference = referenceHeading
-        let bearing = tower.map { reference.map { r in ($0.bearing - r + 360).truncatingRemainder(dividingBy: 360) } ?? $0.bearing }
+        let bearing = tower.map { site in
+            reference.map { r in (site.bearing - r + 360).truncatingRemainder(dividingBy: 360) } ?? site.bearing
+        }
         return .init(
             technology: technology.rawValue,
             previousTechnology: changes.first?.from.rawValue,
@@ -208,6 +215,7 @@ final class CarModeModel {
 
     private func speedTestState() -> CarModeActivityAttributes.SpeedTest? {
         let model = speedTest
+        guard ownsTest else { return nil }
         let phase: CarModeActivityAttributes.SpeedTest.Phase
         switch model.phase {
         case .idle: return nil
@@ -217,8 +225,13 @@ final class CarModeModel {
         case .done: phase = .done
         case .aborted, .failed: phase = .failed
         }
+        let interrupted: Bool
+        if case .aborted = model.phase { interrupted = true } else { interrupted = model.stoppedAfterResult != nil }
         return .init(phase: phase, liveMbps: model.phase == .upload ? model.uploadMbps : model.downloadMbps,
-                     downloadMbps: model.downloadMbps, uploadMbps: model.uploadMbps, pingMs: model.pingMs)
+                     downloadMbps: model.downloadMbps, uploadMbps: model.uploadMbps, pingMs: model.pingMs,
+                     test: model.currentTest, count: model.plan.count,
+                     nextAt: model.nextTestAt,
+                     interrupted: interrupted)
     }
 
     /// Tecnologia do cartão de dados (no Wi-Fi o rádio continua ligado à rede móvel e conta na mesma).

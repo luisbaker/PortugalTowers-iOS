@@ -33,6 +33,8 @@ final class AppSettings {
     private var detectedOperatorRaw: [String: String] { didSet { defaults.set(detectedOperatorRaw, forKey: "detectedOperators") } }
     /// Servidor do teste de velocidade escolhido pelo utilizador (o `host`); vazio = automático.
     var speedTestServerHost: String { didSet { defaults.set(speedTestServerHost, forKey: "speedTestServerHost") } }
+    /// O URL ou nome escrito no modo "URL manual" do teste de velocidade.
+    var speedTestManualServer: String { didSet { defaults.set(speedTestManualServer, forKey: "speedTestManualServer") } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -41,6 +43,7 @@ final class AppSettings {
         simOperatorRaw = (defaults.dictionary(forKey: "simOperators") as? [String: String]) ?? [:]
         detectedOperatorRaw = (defaults.dictionary(forKey: "detectedOperators") as? [String: String]) ?? [:]
         speedTestServerHost = defaults.string(forKey: "speedTestServerHost") ?? ""
+        speedTestManualServer = defaults.string(forKey: "speedTestManualServer") ?? ""
     }
 
     /// Operador escolhido para o SIM na posição `slot` (1 ou 2).

@@ -8,13 +8,17 @@ struct RootView: View {
     @Environment(RadioStatus.self) private var radio
     @Environment(AppSettings.self) private var settings
     @Environment(OperatorDetector.self) private var operatorDetector
+    @Environment(SiteDirectory.self) private var directory
+    @Environment(SpeedTestModel.self) private var speedTest
+    @State private var needsDirectoryCheck = true
+    @State private var nearby = NearbySitesModel()
     @State private var tab: AppTab = .network
     @State private var showSettings = false
 
     var body: some View {
         TabView(selection: $tab) {
             Tab("Rede", systemImage: "antenna.radiowaves.left.and.right", value: .network) {
-                NetworkView(showSettings: $showSettings, onOpenMap: { tab = .map })
+                NetworkView(showSettings: $showSettings, onOpenMap: { tab = .map }, nearby: nearby)
             }
             Tab("Mapa", systemImage: "map", value: .map) {
                 SitesMapView(showSettings: $showSettings)
@@ -30,8 +34,58 @@ struct RootView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
+        .onOpenURL { url in
+            guard url.scheme == "portugaltowers" else { return }
+            switch url.host {
+            case "speedtest": tab = .speedtest
+            case "towers": tab = .community
+            case "nearby": tab = .network
+            default: return
+            }
+            showSettings = false
+        }
+        .task { WidgetUpdates.shared.speed(SpeedTestHistory.shared.records.first) }
+        .onChange(of: directory.updatedAt, initial: true) { _, _ in WidgetUpdates.shared.mapped(directory) }
+        .onChange(of: directory.checkedAt) { _, _ in WidgetUpdates.shared.mapped(directory) }
+        .task(id: scenePhase == .active && !speedTest.isBusy) {
+            if scenePhase == .active && !speedTest.isBusy { await WidgetUpdates.shared.national() }
+        }
+        .task(id: nearbyTrigger) {
+            let trigger = nearbyTrigger
+            guard trigger.active else { return }
+            WidgetUpdates.shared.select(trigger.network, denied: trigger.denied)
+            guard !trigger.denied else { return }
+            for await fix in Observations({ location.location }) {
+                guard !Task.isCancelled else { return }
+                if let fix {
+                    await nearby.update(for: fix)
+                    guard !Task.isCancelled else { return }
+                    if let counts = WidgetSiteCounts.nearby(in: nearby, location: fix, operator: trigger.network) {
+                        WidgetUpdates.shared.nearby(counts)
+                    }
+                }
+            }
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            phase == .active ? location.start() : location.stop()
+            if phase == .active {
+                location.start()
+                if needsDirectoryCheck && !speedTest.isBusy {
+                    needsDirectoryCheck = false
+                    directory.load()
+                }
+            } else {
+                location.stop()
+                if phase == .background {
+                    needsDirectoryCheck = true
+                    speedTest.enteredBackground()
+                }
+            }
+        }
+        .onChange(of: speedTest.isBusy) { _, busy in
+            if !busy && scenePhase == .active && needsDirectoryCheck {
+                needsDirectoryCheck = false
+                directory.load()
+            }
         }
         // Volta a detetar o operador quando o cartão de dados muda ou a app regressa ao primeiro plano.
         .task(id: DetectionTrigger(dataSlot: radio.sims.first(where: \.carriesData)?.slot, active: scenePhase == .active)) {
@@ -39,6 +93,18 @@ struct RootView: View {
             await operatorDetector.detect(radio: radio, settings: settings)
         }
     }
+
+    private var nearbyTrigger: NearbyTrigger {
+        let line = radio.sims.first(where: \.carriesData) ?? radio.sims.first
+        return NearbyTrigger(active: scenePhase == .active && !speedTest.isBusy, denied: location.isDenied,
+                             network: line.flatMap { settings.operatorFor(slot: $0.slot) })
+    }
+}
+
+private struct NearbyTrigger: Equatable {
+    let active: Bool
+    let denied: Bool
+    let network: Operator?
 }
 
 private struct DetectionTrigger: Equatable {

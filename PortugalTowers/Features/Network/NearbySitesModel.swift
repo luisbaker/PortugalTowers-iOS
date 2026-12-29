@@ -1,67 +1,94 @@
 import CoreLocation
 import Observation
 
-/// Antenas à volta da posição atual, vindas de `GET /api/sites`.
-/// Só volta a pedir quando a posição muda mais de 250 m.
+/// A área descarregada tem margem para atualizar a ordem por GPS entre pedidos.
 @Observable
 final class NearbySitesModel {
-    struct Nearby: Identifiable, Hashable {
+    nonisolated struct Nearby: Identifiable, Hashable, Sendable {
         let site: Site
         let distance: CLLocationDistance
         let bearing: Double
         var id: Int { site.id }
+
+        /// Uma torre partilhada pode ter tecnologias diferentes para cada operador.
+        func technologies(for op: Operator, catalog: [Int: SiteInfo]) -> [String] {
+            let cells = catalog[site.id]?.cells.filter { $0.mcc == 268 && $0.mnc == op.mnc } ?? []
+            let names = cells.isEmpty && !site.isShared ? site.technologies : cells.map(\.technology)
+            return Set(names.map { $0.uppercased() }).sorted()
+        }
+
+        func subtitle(for op: Operator, catalog: [Int: SiteInfo]) -> String {
+            var parts = [op.rawValue]
+            let tech = technologies(for: op, catalog: catalog)
+            if !tech.isEmpty { parts.append(tech.joined(separator: "/")) }
+            let bands = Set(catalog[site.id]?.cells.compactMap { cell -> Int? in
+                guard cell.mcc == 268, cell.mnc == op.mnc, let band = cell.bandMHz, band > 0 else { return nil }
+                return band
+            } ?? [])
+            if !bands.isEmpty { parts.append(bands.sorted().map(String.init).joined(separator: ", ") + " MHz") }
+            return parts.joined(separator: " · ")
+        }
+    }
+
+    nonisolated struct Selection {
+        let primary: Nearby?
+        let neighbors: [Nearby]
+        let withinOneKm: [Nearby]
     }
 
     private(set) var sites: [Nearby] = []
-    /// Todas as antenas a menos de 1 km (a lista `sites` fica pelas 40 mais próximas).
-    private(set) var withinOneKm: [Site] = []
     private(set) var isLoading = false
     private(set) var error: String?
+    private(set) var hasLoaded = false
 
     @ObservationIgnored private var lastFetchCenter: CLLocation?
     @ObservationIgnored private var all: [Site] = []
-    @ObservationIgnored private let radius: CLLocationDistance = 4000
+    private nonisolated static let radius: CLLocationDistance = 4000
+    private let reloadDistance: CLLocationDistance = 250
 
     func update(for location: CLLocation?, force: Bool = false) async {
-        guard let location else { return }
-        if !force, let last = lastFetchCenter, last.distance(from: location) < 250 {
-            resort(from: location)
-            return
-        }
+        guard let location, location.horizontalAccuracy >= 0 else { return }
+        sites = Self.ranked(all, from: location)
+        if !force, let last = lastFetchCenter, last.distance(from: location) < reloadDistance { return }
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         do {
-            all = try await APIClient.shared.sites(in: BoundingBox(center: location.coordinate, radius: radius))
+            let box = BoundingBox(center: location.coordinate, radius: Self.radius + reloadDistance)
+            let result = try await APIClient.shared.sites(in: box)
+            try Task.checkCancellation()
+            all = result
+            sites = Self.ranked(result, from: location)
             lastFetchCenter = location
+            hasLoaded = true
             error = nil
         } catch {
-            self.error = error.localizedDescription
+            if !Task.isCancelled { self.error = error.localizedDescription }
         }
-        resort(from: location)
     }
 
-    private func resort(from location: CLLocation) {
+    static func ranked(_ sites: [Site], from location: CLLocation) -> [Nearby] {
         let here = location.coordinate
-        let fresh = all
-            .map { Nearby(site: $0, distance: here.distance(to: $0.coordinate), bearing: here.bearing(to: $0.coordinate)) }
-            .sorted { $0.distance < $1.distance }
-            .prefix(40)
-        // Arredondar evita redesenhar a lista por diferenças de centímetros.
-        let rounded = fresh.map { Nearby(site: $0.site, distance: ($0.distance / 5).rounded() * 5, bearing: $0.bearing.rounded()) }
-        if rounded != sites { sites = Array(rounded) }
-        let close = all.filter { here.distance(to: $0.coordinate) <= 1000 }
-        if close != withinOneKm { withinOneKm = close }
+        guard CLLocationCoordinate2DIsValid(here), location.horizontalAccuracy >= 0 else { return [] }
+        var seen = Set<Int>()
+        return sites.compactMap { site -> Nearby? in
+            guard CLLocationCoordinate2DIsValid(site.coordinate) else { return nil }
+            let meters = here.distance(to: site.coordinate)
+            guard meters <= radius, seen.insert(site.id).inserted else { return nil }
+            return Nearby(site: site, distance: meters, bearing: here.bearing(to: site.coordinate))
+        }.sorted { ($0.distance, $0.id) < ($1.distance, $1.id) }
     }
 
-    /// A antena mais próxima do operador (e da tecnologia, se conhecida).
-    /// É uma estimativa: o iOS não diz a que célula o telemóvel está ligado.
-    func likelyServing(for op: Operator, technology: RadioStatus.Technology) -> Nearby? {
-        let ofOperator = sites.filter { $0.site.knownOperators.contains(op) }
-        if let tech = technology.apiFilter,
-           let match = ofOperator.first(where: { $0.site.technologies.contains(tech) }) {
-            return match
+    /// A tecnologia influencia apenas a escolha da antena provável.
+    /// Todas as outras antenas do operador mantêm a ordem de distância.
+    nonisolated static func selection(in ranked: [Nearby], for op: Operator, technology: String?,
+                                       catalog: [Int: SiteInfo]) -> Selection {
+        let matching = ranked.filter { $0.site.knownOperators.contains(op) }
+        let preferred = technology.flatMap { tech in
+            matching.first { $0.technologies(for: op, catalog: catalog).contains(tech.uppercased()) }
         }
-        return ofOperator.first
+        let primary = preferred ?? matching.first
+        return Selection(primary: primary, neighbors: matching.filter { $0.id != primary?.id },
+                         withinOneKm: matching.filter { $0.distance <= 1000 })
     }
 }

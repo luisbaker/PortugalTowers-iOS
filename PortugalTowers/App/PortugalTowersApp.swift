@@ -2,11 +2,12 @@ import SwiftUI
 
 @main
 struct PortugalTowersApp: App {
-    @State private var settings = AppSettings()
-    @State private var location = LocationService()
-    @State private var radio = RadioStatus()
+    @State private var settings = AppServices.settings
+    @State private var location = AppServices.location
+    @State private var radio = AppServices.radio
     @State private var operatorDetector = OperatorDetector()
     @State private var directory = SiteDirectory.shared
+    @State private var speedTest = AppServices.speedTest
 
     var body: some Scene {
         WindowGroup {
@@ -16,9 +17,18 @@ struct PortugalTowersApp: App {
                 .environment(radio)
                 .environment(operatorDetector)
                 .environment(directory)
-                .task { directory.load() }
-                .preferredColorScheme(settings.appearance.colorScheme)
+                .environment(speedTest)
+                .background { WindowAppearance(colorScheme: settings.appearance.colorScheme) }
                 .tint(Palette.accent)
         }
     }
+}
+
+/// A ação iniciada pelo widget e as vistas usam sempre o mesmo motor, mesmo num arranque a frio.
+@MainActor
+enum AppServices {
+    static let settings = AppSettings()
+    static let radio = RadioStatus()
+    static let speedTest = SpeedTestModel()
+    static let location = LocationService()
 }

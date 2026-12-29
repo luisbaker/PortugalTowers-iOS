@@ -12,6 +12,8 @@ nonisolated struct SpeedTestRecord: Codable, Identifiable, Hashable, Sendable {
     let technology: String?
     let onWiFi: Bool
     let server: String?
+    var jitterMs: Double? = nil
+    var peakDownloadMbps: Double? = nil
 
     var op: Operator? { operatorName.flatMap(Operator.init(apiName:)) }
 }
@@ -49,6 +51,7 @@ final class SpeedTestHistory {
     }
 
     private func save() {
+        WidgetUpdates.shared.speed(records.first)
         if let data = try? JSONEncoder().encode(records) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }

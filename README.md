@@ -1,25 +1,23 @@
-# Portugal Towers — iOS
+# Portugal Towers para iOS
 
-App nativa para iPhone (SwiftUI, iOS 26, Liquid Glass), irmã da app Android na raiz deste repositório.
-Usa o mesmo backend: https://portugaltowers.eu (ver a secção "Portugal Towers API" no `CLAUDE.md` da raiz).
+Versão 0.2.0 (14). Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 e 14 por Gustavo Encarnação.
 
 ## Abrir e compilar
 
-1. Abrir `ios/PortugalTowers.xcodeproj` no Xcode 26 (num Mac com macOS 15.6 ou mais recente).
-2. Signing & Capabilities › Team: escolher a conta Apple **nos dois alvos**, `PortugalTowers` (a app) e
-   `PortugalTowersWidgets` (a Live Activity do modo carro). Uma conta gratuita chega para instalar no
-   próprio iPhone. Se `com.bakertelekom.portugaltowers` já estiver ocupado noutra equipa, mudar o Bundle
-   Identifier da app para um próprio e o da extensão para o mesmo seguido de `.widgets`.
-3. (Opcional) Copiar `Config/Secrets.xcconfig.example` para `Config/Secrets.xcconfig` e preencher `PT_APP_SECRET`
-   com o mesmo valor de `pt.appSecret` do Android. Sem ele a app compila, mas os envios assinados dão 401.
-4. Escolher um iPhone (Simulador ou ligado por cabo, com iOS 26) e carregar em ▶︎.
+1. Abrir `PortugalTowers.xcodeproj` no Xcode 27 com o SDK do iOS 27. O destino mínimo é iOS 26.
+2. Em Signing & Capabilities, confirmar a equipa da app e da extensão `PortugalTowersWidgets`. Os dois alvos usam o mesmo App Group `group.com.bakertelekom.portugaltowers`.
+3. Para os envios assinados, usar o ficheiro local `Config/Secrets.xcconfig` conforme o exemplo. Nunca incluir esse ficheiro no Git.
+4. Selecionar o iPhone ou o simulador e executar.
 
-O `project.pbxproj` foi refeito à mão em dezembro de 2026 (o original perdeu-se), com as definições lidas
-da build `build-ios/PortugalTowers.ipa`: iOS 26.0, iPhone e iPad, versão 0.1.0 (1), Swift com isolamento
-`MainActor` por omissão.
+## Verificar a versão no iPhone
 
-Os ficheiros da pasta `PortugalTowers/` são incluídos automaticamente (grupo sincronizado do Xcode 16+):
-basta criar o ficheiro na pasta certa, sem mexer no projeto.
+- Em Rede, confirmar o operador de cada SIM. Abrir o carro para ver as torres do operador de dados, as mudanças de tecnologia, o percurso e a atividade em direto. Sair termina a sessão GPS e as medições iniciadas na viagem.
+- No Mapa e no Modo carro, abrir a Legenda na vertical e na horizontal. No Mapa as torres partilhadas têm várias cores. No Modo carro aparecem a roxo e o contorno verde indica uma estimativa.
+- No carro e em Velocidade, escolher um servidor ou usar o automático. Em série, selecionar 2 a 50 medições com pausa até 5 minutos. Parar durante a pausa conserva os resultados completos. Um servidor manual ou uma medição Wi-Fi só produz um registo local.
+- Em Definições, verificar o tema e a atualização da base offline. A app verifica a base quando regressa ao primeiro plano e evita transferências concorrentes durante uma medição.
+- Os três widgets partilham resumos com a app. Em Velocidade, no iOS 27, manter premido e escolher Editar widget para configurar a série. Confirmar no widget antes de começar uma série ou um teste Wi-Fi. O iOS 26 usa medições rápidas, de uma ou duas repetições. O sistema pode interromper a execução em segundo plano.
+- No widget de proximidade, autorizar a localização para os widgets e tocar em Atualizar. O tamanho grande mostra até cinco torres por distância. A extensão guarda identificadores das torres e distâncias, sem guardar coordenadas do iPhone. A hora da leitura permite distinguir dados recentes de uma consulta falhada.
+- Para executar os oito testes locais no Mac, correr `bash Tests/verificar.sh` na raiz do projeto. Estes testes não enviam resultados para a comunidade.
 
 ## O que o iOS não permite
 
@@ -28,7 +26,7 @@ e o nome do operador deixou de ser fiável desde o iOS 16. O que há:
 
 | Android | iOS |
 |---|---|
-| Célula servidora real (NetMonster) | Antena **provável**: a mais próxima do operador escolhido para o SIM |
+| Célula servidora real (NetMonster) | Antena **provável** do operador escolhido para o SIM, dando prioridade à tecnologia atual e à distância |
 | Sinal em dBm | Tecnologia por SIM (4G / 5G NSA / 5G SA) via `CTTelephonyNetworkInfo` |
 | Operador lido do SIM | Escolhido pelo utilizador nas Definições |
 | Registo de células em segundo plano | Não é possível |
@@ -51,14 +49,7 @@ PortugalTowers/
   Location/   posição (CLLocationUpdate) e bússola
   Radio/      tecnologia por SIM e tipo de ligação (Wi-Fi / rede móvel)
   Features/   Rede, Mapa, Antena, Comunidade, Velocidade, Modo carro, Definições
-PortugalTowersWidgets/   extensão: a Live Activity do modo carro (Dynamic Island e ecrã bloqueado)
-LiveActivityShared/      compilado nos dois alvos: os dados que a app envia para a Live Activity
+PortugalTowersWidgets/   widgets, atualização de antenas e atividades em direto
+WidgetShared/            modelos e ações comuns à app e à extensão
+Tests/                   verificações de rede, servidor, GPS, base offline, séries e widgets
 ```
-
-Concorrência: Swift 6 com isolamento por omissão no `MainActor`; modelos e cliente da API são `nonisolated`.
-
-## Próximos passos
-
-- Base de dados offline `GET /database/268.pto` (SwiftData) para pesquisa por CID/eNB.
-- Fotografar com a câmara (hoje só galeria).
-- Live Activity também no separador Velocidade e no envio de fotografias.

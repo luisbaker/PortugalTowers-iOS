@@ -10,8 +10,7 @@ struct NetworkView: View {
     @Environment(RadioStatus.self) private var radio
     @Environment(AppSettings.self) private var settings
     @Environment(SiteDirectory.self) private var directory
-    @State private var nearby = NearbySitesModel()
-    @State private var filter: Operator?
+    let nearby: NearbySitesModel
     @State private var showExplanation = false
     @State private var showCarMode = false
 
@@ -37,162 +36,136 @@ struct NetworkView: View {
                 }
                 SettingsToolbar(showSettings: $showSettings)
             }
-            .sheet(isPresented: $showExplanation) { ExplanationSheet() }
             .fullScreenCover(isPresented: $showCarMode) { CarModeView() }
+            .sheet(isPresented: $showExplanation) { ExplanationSheet() }
             .navigationDestination(for: Site.self) { SiteDetailView(site: $0) }
-            .navigationDestination(for: NearbyListRoute.self) { _ in
-                NearbyListView(nearby: nearby, filter: $filter, subtitle: subtitle)
-            }
-            .task(id: location.location.map { Int($0.coordinate.latitude * 400) * 100_000 + Int($0.coordinate.longitude * 400) }) {
-                await nearby.update(for: location.location)
+            .navigationDestination(for: NearbyListRoute.self) { route in
+                NearbyListView(nearby: nearby, slot: route.slot)
             }
         }
     }
 
     private var list: some View {
         List {
-            heroSection
-            surroundingsSection
-            nearestSection
+            if !nearby.hasLoaded {
+                loadingSection
+            } else if radio.sims.isEmpty {
+                Section {
+                    Label("Sem dados de SIM", systemImage: "simcard")
+                    Text("É preciso um cartão com operador identificado para ver as antenas vizinhas.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+            } else {
+                ForEach(radio.sims) { sim in
+                    let op = settings.operatorFor(slot: sim.slot)
+                    let selection = op.map {
+                        NearbySitesModel.selection(in: nearby.sites, for: $0, technology: sim.technology.apiFilter,
+                                                   catalog: directory.info)
+                    }
+                    heroSection(sim: sim, op: op, primary: selection?.primary)
+                    if let op, let selection, selection.primary != nil {
+                        surroundingsSection(op: op, close: selection.withinOneKm)
+                        nearestSection(op: op, items: selection.neighbors, slot: sim.slot)
+                    }
+                }
+            }
         }
         .listSectionSpacing(.compact)
         .refreshable {
             radio.refresh()
-            await nearby.update(for: location.location)
+            await nearby.update(for: location.location, force: true)
         }
     }
 
-    // MARK: Destaque: a antena provável (ou a mais próxima, sem SIM)
-
-    @ViewBuilder
-    private var heroSection: some View {
-        if nearby.sites.isEmpty {
-            Section {
-                if let error = nearby.error {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.warning)
-                        Button("Tentar novamente") { Task { await nearby.update(for: location.location, force: true) } }
-                    }
-                    .padding(.vertical, 4)
-                } else {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text(location.location == nil ? "À espera da tua localização…" : "A procurar antenas à tua volta…")
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 8)
+    private var loadingSection: some View {
+        Section {
+            if let error = nearby.error {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.warning)
+                    Button("Tentar novamente") { Task { await nearby.update(for: location.location, force: true) } }
                 }
-            }
-        } else if radio.sims.isEmpty {
-            if let first = nearby.sites.first {
-                Section {
-                    NavigationLink(value: first.site) {
-                        HeroCard(title: "Antena mais próxima", item: first, heading: location.heading,
-                                 detail: subtitle(first.site))
-                    }
-                    .siteContextMenu(first.site, address: directory.address(for: first.site.id))
-                } footer: {
-                    Label(dataPathText + " · sem cartão SIM", systemImage: dataPathSymbol)
+                .padding(.vertical, 4)
+            } else {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text(location.location == nil ? "À espera da tua localização…" : "A procurar antenas à tua volta…")
+                        .foregroundStyle(.secondary)
                 }
-            }
-        } else {
-            ForEach(radio.sims) { sim in
-                let op = settings.operatorFor(slot: sim.slot)
-                Section {
-                    SimHeader(sim: sim, op: op, onPick: { settings.setOperator($0, slot: sim.slot) })
-                    if let op, let likely = nearby.likelyServing(for: op, technology: sim.technology) {
-                        NavigationLink(value: likely.site) {
-                            HeroCard(title: "Antena provável", item: likely, heading: location.heading,
-                                     detail: subtitle(likely.site))
-                        }
-                        .siteContextMenu(likely.site, address: directory.address(for: likely.site.id))
-                    } else if op == nil {
-                        Text("Escolhe o operador deste cartão para veres a que antena deves estar ligado.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Não há antenas deste operador num raio de 4 km.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                } footer: {
-                    if sim.carriesData || radio.sims.count == 1 {
-                        Label(dataPathText, systemImage: dataPathSymbol)
-                    }
-                }
+                .padding(.vertical, 8)
             }
         }
     }
 
-    // MARK: À tua volta
-
-    @ViewBuilder
-    private var surroundingsSection: some View {
-        let close = nearby.withinOneKm
-        if !nearby.sites.isEmpty {
-            Section {
-                Button(action: onOpenMap) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(close.count == 1 ? "1 antena" : "\(close.count) antenas")
-                                .font(.title2.weight(.bold))
-                                .monospacedDigit()
-                            Text("a menos de 1 km").foregroundStyle(.secondary)
-                            Spacer()
-                            Image(systemName: "map")
-                                .foregroundStyle(Palette.accent)
-                                .accessibilityHidden(true)
-                        }
-                        OperatorCounts(sites: close)
-                        let with5G = close.filter { site in
-                            site.technologies.contains { $0.uppercased() == "5G" } || (directory.info[site.id]?.technologies.contains("5G") ?? false)
-                        }.count
-                        Text(with5G == 0 ? "Nenhuma tem 5G confirmado." : with5G == 1 ? "Uma delas tem 5G." : "\(with5G) delas têm 5G.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 4)
+    private func heroSection(sim: RadioStatus.SimLine, op: Operator?, primary: NearbySitesModel.Nearby?) -> some View {
+        Section {
+            SimHeader(sim: sim, op: op, onPick: { settings.setOperator($0, slot: sim.slot) })
+            if let op, let likely = primary {
+                NavigationLink(value: likely.site) {
+                    HeroCard(title: "Antena provável", item: likely, heading: location.heading,
+                             detail: likely.subtitle(for: op, catalog: directory.info))
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Abre o mapa")
-            } header: {
-                Text("À tua volta")
+                .siteContextMenu(likely.site, address: directory.address(for: likely.site.id))
+            } else if op == nil {
+                Text("Escolhe o operador deste cartão para veres as antenas por perto.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                Text("Não há antenas deste operador num raio de 4 km.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        } footer: {
+            if sim.carriesData || radio.sims.count == 1 {
+                Label(dataPathText, systemImage: dataPathSymbol)
+            }
+            if nearby.error != nil {
+                Text("Não foi possível atualizar as antenas. Puxa para baixo para repetir.")
             }
         }
     }
 
-    // MARK: Mais perto
-
-    @ViewBuilder
-    private var nearestSection: some View {
-        let items = filtered
-        if !nearby.sites.isEmpty {
-            Section {
-                if items.isEmpty {
-                    Text("Não há antenas da \(filter?.rawValue ?? "") por perto.").foregroundStyle(.secondary)
-                }
-                ForEach(items.prefix(Self.previewCount)) { item in
-                    NavigationLink(value: item.site) {
-                        NearbyRow(item: item, heading: location.heading, subtitle: subtitle(item.site))
+    private func surroundingsSection(op: Operator, close: [NearbySitesModel.Nearby]) -> some View {
+        Section {
+            Button(action: onOpenMap) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(close.count == 1 ? "1 antena" : "\(close.count) antenas")
+                            .font(.title2.weight(.bold)).monospacedDigit()
+                        Text("a menos de 1 km").foregroundStyle(.secondary)
+                        Spacer()
+                        Image(systemName: "map").foregroundStyle(Palette.accent).accessibilityHidden(true)
                     }
-                    .siteContextMenu(item.site, address: directory.address(for: item.site.id))
-                }
-                if items.count > Self.previewCount {
-                    NavigationLink("Ver as \(items.count) antenas", value: NearbyListRoute())
-                }
-            } header: {
-                HStack {
-                    Text("Mais perto")
-                    Spacer()
-                    OperatorFilterMenu(filter: $filter)
-                }
+                    let with5G = close.filter {
+                        $0.technologies(for: op, catalog: directory.info).contains("5G")
+                    }.count
+                    HStack(spacing: 8) {
+                        OperatorBadge(op: op, size: 22)
+                        Text(op.rawValue).fontWeight(.semibold)
+                        Text("·  \(with5G) com 5G confirmado").foregroundStyle(.secondary)
+                    }.font(.subheadline)
+                }.padding(.vertical, 4)
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Abre o mapa")
+        } header: {
+            Text("À tua volta")
         }
     }
 
-    private var filtered: [NearbySitesModel.Nearby] {
-        guard let filter else { return nearby.sites }
-        return nearby.sites.filter { $0.site.knownOperators.contains(filter) }
+    private func nearestSection(op: Operator, items: [NearbySitesModel.Nearby], slot: Int) -> some View {
+        Section {
+            if items.isEmpty {
+                Text("Sem outras antenas da \(op.rawValue) num raio de 4 km.").foregroundStyle(.secondary)
+            }
+            ForEach(items.prefix(Self.previewCount)) { item in
+                NeighborLink(item: item, op: op)
+            }
+            if items.count > Self.previewCount {
+                NavigationLink("Ver as \(items.count) vizinhas", value: NearbyListRoute(slot: slot))
+            }
+        } header: {
+            Text("Vizinhas por GPS · \(op.rawValue)")
+        } footer: {
+            Text("Por distância à tua posição. O GPS não confirma a receção do sinal.")
+        }
     }
 
     // MARK: Sem localização
@@ -229,22 +202,9 @@ struct NetworkView: View {
         case .none: "Sem ligação à internet"
         }
     }
-
-    /// "MEO e DIGI · 4G/5G · 800, 1800 MHz"
-    private func subtitle(_ site: Site) -> String {
-        var parts: [String] = []
-        let ops = site.knownOperators.map(\.rawValue)
-        parts.append(ops.isEmpty ? "Operador desconhecido" : ops.formatted(.list(type: .and, width: .standard)))
-        let techs = site.technologies.isEmpty ? (directory.info[site.id]?.technologies ?? []).sorted() : site.technologies.map { $0.uppercased() }
-        if !techs.isEmpty { parts.append(techs.joined(separator: "/")) }
-        if let bands = directory.info[site.id]?.bands, !bands.isEmpty {
-            parts.append(bands.map(String.init).joined(separator: ", ") + " MHz")
-        }
-        return parts.joined(separator: " · ")
-    }
 }
 
-struct NearbyListRoute: Hashable {}
+private struct NearbyListRoute: Hashable { let slot: Int }
 
 // MARK: - Destaque
 
@@ -356,7 +316,7 @@ private struct SimHeader: View {
         HStack(spacing: 12) {
             Menu {
                 Picker("Operador", selection: Binding(get: { op }, set: onPick)) {
-                    Text("Não sei").tag(Operator?.none)
+                    Text("Automático").tag(Operator?.none)
                     ForEach(Operator.allCases) { Text($0.rawValue).tag(Optional($0)) }
                 }
             } label: {
@@ -384,48 +344,6 @@ private struct SimHeader: View {
     }
 }
 
-/// "MEO 4 · NOS 3 · Vodafone 2 · DIGI 5" com os logótipos.
-private struct OperatorCounts: View {
-    let sites: [Site]
-
-    var body: some View {
-        HStack(spacing: 14) {
-            ForEach(Operator.allCases) { op in
-                let count = sites.filter { $0.knownOperators.contains(op) }.count
-                HStack(spacing: 5) {
-                    OperatorBadge(op: op, size: 22).accessibilityHidden(true)
-                    Text("\(count)")
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(count == 0 ? .secondary : .primary)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(op.rawValue): \(count)")
-            }
-        }
-    }
-}
-
-private struct OperatorFilterMenu: View {
-    @Binding var filter: Operator?
-
-    var body: some View {
-        Menu {
-            Picker("Operador", selection: $filter) {
-                Text("Todos os operadores").tag(Operator?.none)
-                ForEach(Operator.allCases) { Text($0.rawValue).tag(Optional($0)) }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(filter?.rawValue ?? "Todos")
-                Image(systemName: "line.3.horizontal.decrease.circle")
-            }
-            .font(.subheadline)
-            .textCase(nil)
-        }
-        .accessibilityLabel("Filtrar por operador")
-    }
-}
-
 private struct ExplanationSheet: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -433,9 +351,9 @@ private struct ExplanationSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("O iOS não deixa as apps ler os dados de rádio do telemóvel: intensidade do sinal (RSRP), PCI ou eNB/gNB da célula a que estás ligado.")
-                    Text("Por isso, a antena provável é a mais próxima do operador que escolheste para cada cartão, segundo a base de dados da comunidade. Na maior parte dos casos é essa, mas o telemóvel pode estar ligado a outra mais afastada com melhor sinal.")
-                    Text("No Android, a app Portugal Towers mostra a célula exata e envia as medições para o mapa.")
+                    Text("O iOS não indica à app a que antena estás ligado. A antena provável é a mais próxima do operador do cartão que tenha a tecnologia atual, quando essa informação está disponível.")
+                    Text("As vizinhas são as outras antenas desse operador num raio de 4 km, ordenadas por distância GPS. O relevo e os edifícios podem fazer com que o iPhone se ligue a uma antena mais afastada.")
+                    Text("Podes mudar o operador tocando no nome junto ao cartão SIM.")
                         .foregroundStyle(.secondary)
                 }
                 .padding()
@@ -456,48 +374,53 @@ private struct ExplanationSheet: View {
 
 private struct NearbyListView: View {
     let nearby: NearbySitesModel
-    @Binding var filter: Operator?
-    let subtitle: (Site) -> String
-    @Environment(LocationService.self) private var location
+    let slot: Int
+    @Environment(RadioStatus.self) private var radio
+    @Environment(AppSettings.self) private var settings
     @Environment(SiteDirectory.self) private var directory
+    @Environment(LocationService.self) private var location
 
     var body: some View {
-        let items = filter.map { op in nearby.sites.filter { $0.site.knownOperators.contains(op) } } ?? nearby.sites
-        List(items) { item in
-            NavigationLink(value: item.site) {
-                NearbyRow(item: item, heading: location.heading, subtitle: subtitle(item.site))
+        if let sim = radio.sims.first(where: { $0.slot == slot }),
+           let op = settings.operatorFor(slot: slot), !location.isDenied {
+            let selection = NearbySitesModel.selection(in: nearby.sites, for: op,
+                                                        technology: sim.technology.apiFilter, catalog: directory.info)
+            List(selection.neighbors) { item in
+                NeighborLink(item: item, op: op)
             }
-            .siteContextMenu(item.site, address: directory.address(for: item.site.id))
-        }
-        .navigationTitle(filter.map { "Antenas \($0.rawValue)" } ?? "Antenas perto de ti")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { OperatorFilterMenu(filter: $filter) }
+            .overlay {
+                if selection.neighbors.isEmpty {
+                    ContentUnavailableView("Sem vizinhas por perto", systemImage: "antenna.radiowaves.left.and.right")
+                }
+            }
+            .navigationTitle("Vizinhas · \(op.rawValue)")
+        } else {
+            ContentUnavailableView("Operador ou posição indisponível", systemImage: "location.slash")
         }
     }
 }
 
-// MARK: - Linha da lista
-
-private struct NearbyRow: View {
+private struct NeighborLink: View {
     let item: NearbySitesModel.Nearby
-    let heading: Double?
-    let subtitle: String
+    let op: Operator
+    @Environment(LocationService.self) private var location
+    @Environment(SiteDirectory.self) private var directory
 
     var body: some View {
-        HStack(spacing: 12) {
-            OperatorStack(ops: item.site.knownOperators)
-                .frame(width: 44, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                SiteAddress(site: item.site, font: .body, lines: 1)
-                Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        NavigationLink(value: item.site) {
+            HStack(spacing: 12) {
+                OperatorBadge(op: op, size: 30).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    SiteAddress(site: item.site, font: .body, lines: 1)
+                    Text(item.subtitle(for: op, catalog: directory.info))
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                DistanceLabel(distance: item.distance, bearing: item.bearing, heading: location.heading)
             }
-            Spacer(minLength: 8)
-            DistanceLabel(distance: item.distance, bearing: item.bearing, heading: heading)
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
+        .siteContextMenu(item.site, address: directory.address(for: item.id))
     }
 }
 

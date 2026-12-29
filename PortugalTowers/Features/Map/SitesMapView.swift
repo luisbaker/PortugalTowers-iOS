@@ -8,6 +8,7 @@ struct SitesMapView: View {
     @State private var selection: Site?
     @AppStorage("mapStyle") private var style: MapStyleChoice = .hybrid
     @Namespace private var mapScope
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         NavigationStack {
@@ -22,15 +23,25 @@ struct SitesMapView: View {
                 }
             }
             .mapStyle(style.mapStyle)
-            .mapControls {
-                MapCompass(scope: mapScope)
-                MapScaleView(scope: mapScope)
-            }
+            .mapControls { }
             .onMapCameraChange(frequency: .onEnd) { context in
                 model.regionChanged(context.region)
             }
-            .safeAreaInset(edge: .top) { filterBar }
-            .overlay(alignment: .topTrailing) { sideControls }
+            .overlay(alignment: .top) {
+                VStack(spacing: 10) {
+                    filterBar
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            TowerLegendButton(mode: .map)
+                            MapScaleView(scope: mapScope)
+                                .allowsHitTesting(false)
+                        }
+                        Spacer(minLength: 4)
+                        sideControls
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
             .overlay(alignment: .bottom) { statusBanner }
             .mapScope(mapScope)
             .toolbar(.hidden, for: .navigationBar)
@@ -71,8 +82,11 @@ struct SitesMapView: View {
     }
 
     private var sideControls: some View {
-        GlassEffectContainer(spacing: 10) {
-            VStack(spacing: 10) {
+        let layout = verticalSizeClass == .compact
+            ? AnyLayout(HStackLayout(spacing: 10))
+            : AnyLayout(VStackLayout(spacing: 10))
+        return GlassEffectContainer(spacing: 10) {
+            layout {
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape").frame(width: 22, height: 22)
                 }
@@ -91,10 +105,14 @@ struct SitesMapView: View {
                 }
                 .buttonStyle(.glass)
                 .accessibilityLabel("Tipo de mapa")
+
+                // A bússola ocupa uma posição própria, sem a sobreposição automática do MapKit.
+                MapCompass(scope: mapScope)
+                    .mapControlVisibility(.visible)
+                    .frame(width: 44, height: 44)
+                    .accessibilityLabel("Orientar para norte")
             }
         }
-        .padding(.trailing, 16)
-        .padding(.top, 64)
     }
 
     @ViewBuilder
@@ -144,7 +162,7 @@ private struct FilterChip: View {
 /// Marcador de antena: disco claro com uma torre e um anel grosso na cor do operador,
 /// dividido em arcos iguais nas antenas partilhadas.
 struct SitePin: View {
-    let site: Site
+    let operators: [Operator]
     var selected = false
     var compact = false
 
@@ -154,7 +172,7 @@ struct SitePin: View {
 
     /// Versão pequena para o mapa afastado: só as cores do operador.
     private var dot: some View {
-        let ops = site.knownOperators
+        let ops = operators
         return ZStack {
             if ops.count <= 1 {
                 Circle().fill(ops.first?.color ?? .gray)
@@ -174,7 +192,7 @@ struct SitePin: View {
     }
 
     private var full: some View {
-        let ops = site.knownOperators
+        let ops = operators
         let size: CGFloat = selected ? 44 : 32
         let ring: CGFloat = selected ? 5 : 4
         return ZStack {
@@ -203,6 +221,12 @@ struct SitePin: View {
         .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
         .animation(.snappy, value: selected)
         .accessibilityLabel("Antena " + (ops.isEmpty ? "" : ops.map(\.rawValue).joined(separator: ", ")))
+    }
+}
+
+extension SitePin {
+    init(site: Site, selected: Bool = false, compact: Bool = false) {
+        self.init(operators: site.knownOperators, selected: selected, compact: compact)
     }
 }
 

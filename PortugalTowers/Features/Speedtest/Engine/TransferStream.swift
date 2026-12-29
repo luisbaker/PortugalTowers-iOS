@@ -29,7 +29,7 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
         var nextUploadBytes = SpeedTestTuning.minUploadChunkBytes
     }
 
-    init(counter: AtomicInt64, firstByte: FirstByteLatch, shouldContinue: @escaping @Sendable () -> Bool) {
+    init(counter: AtomicInt64, firstByte: FirstByteLatch, allowsCellular: Bool, shouldContinue: @escaping @Sendable () -> Bool) {
         self.counter = counter
         self.firstByte = firstByte
         self.shouldContinue = shouldContinue
@@ -37,7 +37,9 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 1
         queue.qualityOfService = .userInitiated
-        session = URLSession(configuration: SpeedTestEngine.sessionConfiguration(), delegate: self, delegateQueue: queue)
+        let configuration = SpeedTestEngine.sessionConfiguration()
+        configuration.allowsCellularAccess = allowsCellular
+        session = URLSession(configuration: configuration, delegate: self, delegateQueue: queue)
     }
 
     func invalidate() {
@@ -123,23 +125,21 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
             return (state.continuation, state.status, state.countsDownload)
         }
         guard let continuation else { return }
+        continuation.resume(with: Result {
+            try Self.accepted(status: status, countsDownload: countsDownload, error: error)
+        })
+    }
+
+    static func accepted(status: Int, countsDownload: Bool, error: Error?) throws -> Bool {
         let ok = (200..<300).contains(status)
-        if countsDownload {
-            // Cancelada por a janela ter fechado: os bytes já contaram, o servidor serviu.
-            if let urlError = error as? URLError, urlError.code == .cancelled {
-                continuation.resume(returning: ok)
-            } else if let error {
-                continuation.resume(throwing: error)
-            } else {
-                continuation.resume(returning: ok)
-            }
-        } else {
-            // Envio: só conta se completou sem erro e foi aceite.
-            if let error, (error as? URLError)?.code != .cancelled {
-                continuation.resume(throwing: error)
-            } else {
-                continuation.resume(returning: error == nil && ok)
-            }
+        // O delegate cancela propositadamente respostas de erro antes de ler o corpo.
+        // Conservar o código HTTP em vez de mostrar um cancelamento ou um débito nulo.
+        if status > 0 && !ok { throw SpeedTestFailure(message: "O servidor devolveu HTTP \(status)") }
+        if let error {
+            guard (error as? URLError)?.code == .cancelled else { throw error }
+            // Na descarga os bytes já contaram. Um POST incompleto nunca conta.
+            return countsDownload && ok
         }
+        return ok
     }
 }
