@@ -1,14 +1,27 @@
 import Foundation
 
-/// Uma série iniciada pelo utilizador. O limite coincide com a capacidade do histórico local.
+/// Um teste avulso ou uma série iniciada pelo utilizador.
 nonisolated struct SpeedTestPlan: Equatable, Sendable {
     static let single = SpeedTestPlan(count: 1, interval: 0)
-    static let seriesCounts = 2...50
+    static let seriesCounts = 1...999
     static let intervals = [0, 5, 10, 15, 30, 60, 120, 300]
 
     let count: Int
     let interval: Int
     var isSeries: Bool { count > 1 }
+
+    /// Rejeita uma entrada inválida por inteiro. Colar 1000 nunca deve iniciar 100 ou 999 testes.
+    static func parseCount(_ text: String) -> Int? {
+        let digits = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard (1...3).contains(digits.utf8.count),
+              digits.utf8.allSatisfy({ (48...57).contains($0) }),
+              let value = Int(digits), seriesCounts.contains(value) else { return nil }
+        return value
+    }
+
+    func estimatedSeconds(secondsPerPhase: Int) -> Int {
+        (2 * secondsPerPhase + 5) * count + (count - 1) * interval
+    }
 
     init(count: Int, interval: Int) {
         self.count = min(max(count, 1), Self.seriesCounts.upperBound)

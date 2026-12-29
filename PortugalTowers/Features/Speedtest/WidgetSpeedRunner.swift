@@ -27,6 +27,7 @@ enum WidgetSpeedRunner {
         guard !model.isBusy else { message("Já há um teste a decorrer"); return nil }
         guard connected else { message("Sem rede disponível"); return nil }
         let plan = SpeedTestPlan(count: count, interval: interval)
+        guard plan.count == count else { message("Escolhe entre 1 e 999 testes"); return nil }
         let wifi = radio.dataPath == .wifi
         let proposal = WidgetSnapshot.read().confirmation
         if !approval.isEmpty {

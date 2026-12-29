@@ -7,32 +7,63 @@ struct SpeedTestSeriesSheet: View {
     @Environment(RadioStatus.self) private var radio
     @Environment(AppSettings.self) private var settings
     @State private var showServers = false
-    @AppStorage("speedTestSeriesCount") private var count = 3
+    @AppStorage("speedTestSeriesCount") private var savedCount = 3
+    @State private var enteredCount: String?
+    @FocusState private var editingCount: Bool
     @AppStorage("speedTestSeriesInterval") private var interval = 5
 
-    private var plan: SpeedTestPlan { SpeedTestPlan(count: count, interval: interval) }
+    private var countText: String { enteredCount ?? String(savedCount) }
+    private var count: Int? { SpeedTestPlan.parseCount(countText) }
+    private var plan: SpeedTestPlan? { count.map { SpeedTestPlan(count: $0, interval: interval) } }
     private var selectedServer: SpeedTestServer? {
         SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
     }
     private var estimate: String {
-        let seconds = (2 * secondsPerPhase + 5) * plan.count + (plan.count - 1) * plan.interval
-        return Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
+        guard let plan else { return "—" }
+        let seconds = plan.estimatedSeconds(secondsPerPhase: secondsPerPhase)
+        return Duration.seconds(seconds).formatted(.units(allowed: [.days, .hours, .minutes, .seconds],
+                                                           width: .abbreviated, maximumUnitCount: 3))
+    }
+
+    private var startTitle: String {
+        guard let count else { return "Iniciar" }
+        return count == 1 ? "Iniciar 1 teste" : "Iniciar \(count) testes"
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Número de testes", selection: $count) {
-                        ForEach(SpeedTestPlan.seriesCounts, id: \.self) { Text("\($0)").tag($0) }
+                    HStack {
+                        Text("Número de testes").accessibilityHidden(true)
+                        Spacer(minLength: 8)
+                        TextField("1–999", text: Binding(get: { countText }, set: { enteredCount = $0 }))
+                            .keyboardType(.numberPad)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.body.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(count == nil ? Color.red : Palette.accent)
+                            .multilineTextAlignment(.center)
+                            .frame(width: 92)
+                            .focused($editingCount)
+                            .accessibilityLabel("Número de testes")
+                            .accessibilityHint("Escreve um número de 1 a 999")
+                            .accessibilityIdentifier("series.count")
                     }
-                    Picker("Intervalo", selection: $interval) {
-                        ForEach(SpeedTestPlan.intervals, id: \.self) { value in
-                            Text(value == 0 ? "Sem pausa" : value < 60 ? "\(value) s" : "\(value / 60) min").tag(value)
+                    .contentShape(Rectangle())
+                    .onTapGesture { editingCount = true }
+                    if count == nil {
+                        Text("Introduz um número inteiro de 1 a 999.")
+                            .font(.footnote).foregroundStyle(.red)
+                    }
+                    if count != 1 {
+                        Picker("Intervalo", selection: $interval) {
+                            ForEach(SpeedTestPlan.intervals, id: \.self) { value in
+                                Text(value == 0 ? "Sem pausa" : value < 60 ? "\(value) s" : "\(value / 60) min").tag(value)
+                            }
                         }
                     }
                     LabeledContent("Duração estimada", value: estimate)
-                    Button { showServers = true } label: {
+                    Button { editingCount = false; showServers = true } label: {
                         HStack(spacing: 10) {
                             Text("Servidor")
                             Spacer(minLength: 4)
@@ -57,39 +88,55 @@ struct SpeedTestSeriesSheet: View {
                     .accessibilityValue(selectedServer?.label ?? "Automático")
                     .accessibilityHint("Escolhe o servidor desta série")
                 } footer: {
-                    Text("O intervalo começa depois de cada teste. Podes sair da app enquanto o iOS permitir a execução em segundo plano.")
+                    Text("Escolhe de 1 a 999 testes. O intervalo começa após cada teste. O iOS pode interromper a execução em segundo plano.")
                 }
 
                 Section {
                     Label(networkMessage, systemImage: radio.dataPath == .wifi ? "wifi" : "antenna.radiowaves.left.and.right")
                         .font(.subheadline)
+                    if let count, count > 50 {
+                        Label("Uma série longa pode consumir muitos dados e bateria. Confirma a duração antes de começar.", systemImage: "exclamationmark.triangle")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Palette.warning)
+                    }
                     Text("A série para se mudares de rede ou perderes a ligação. Os resultados concluídos ficam no histórico.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: count) { _, value in
+                if let value { savedCount = value }
+            }
             .sheet(isPresented: $showServers) { ServerPickerSheet() }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Button {
+                    guard let plan else { return }
+                    editingCount = false
                     onStart(plan)
                     dismiss()
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "play.fill").accessibilityHidden(true)
-                        Text("Iniciar \(plan.count) testes")
+                        Text(startTitle)
                     }
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .center)
                 }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
-                .disabled(radio.dataPath == .none)
+                .disabled(radio.dataPath == .none || plan == nil)
+                .accessibilityIdentifier("series.start")
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
             }
             .navigationTitle("Série automática")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Concluído") { editingCount = false }
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Fechar", systemImage: "xmark") { dismiss() }
                 }
@@ -99,9 +146,9 @@ struct SpeedTestSeriesSheet: View {
 
     private var networkMessage: String {
         switch radio.dataPath {
-        case .wifi: "A série vai medir o Wi-Fi. Estes testes ficam apenas no iPhone."
+        case .wifi: "A medição usa o Wi-Fi. Os resultados ficam apenas neste dispositivo."
         case .none: "Sem ligação à internet."
-        default: "A série usa dados móveis e pode gastar vários GB. O consumo depende da velocidade da ligação."
+        default: "A medição usa dados móveis e pode gastar vários GB. O consumo depende da velocidade da ligação."
         }
     }
 }

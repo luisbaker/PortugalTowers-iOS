@@ -56,7 +56,7 @@ struct SpeedWidget: Widget {
                 .widgetURL(URL(string: "portugaltowers://speedtest"))
         }
         .configurationDisplayName("Velocidade")
-        .description("Inicia um teste ou uma série sem abrir a app. Edita o widget para escolher o número e o intervalo.")
+        .description("Inicia um teste ou uma série sem abrir a app. Edita o widget para indicar de 1 a 999 testes e o intervalo.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -229,8 +229,10 @@ struct SpeedWidgetView: View {
                     if #available(iOS 27, *) {
                         Button(intent: StartSpeedTestIntent(count: 1, interval: 0)) { singleLabel }
                             .buttonStyle(.borderedProminent).tint(WidgetColors.primaryButton)
-                        Button(intent: StartSpeedTestIntent(count: tests, interval: interval)) { seriesLabel }
-                            .buttonStyle(.bordered).tint(WidgetColors.action)
+                        if tests > 1 {
+                            Button(intent: StartSpeedTestIntent(count: tests, interval: interval)) { seriesLabel }
+                                .buttonStyle(.bordered).tint(WidgetColors.action)
+                        }
                     } else {
                         Button(intent: QuickSpeedIntent(count: 1, interval: 0)) { singleLabel }
                             .buttonStyle(.borderedProminent).tint(WidgetColors.primaryButton)
@@ -255,7 +257,7 @@ struct SpeedWidgetView: View {
     private var singleLabel: some View {
         HStack(spacing: 4) {
             Image(systemName: "play.fill")
-            if !small { Text("Iniciar") }
+            if !small || tests == 1 { Text("Iniciar") }
         }.font(.caption.bold()).accessibilityLabel("Iniciar teste na rede ativa")
     }
 

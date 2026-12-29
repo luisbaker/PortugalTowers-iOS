@@ -1,5 +1,13 @@
 # Changelog — Portugal Towers iOS
 
+## 0.2.0 (compilação 15)
+
+Alterações de Gustavo Encarnação.
+
+- Podes escrever o número de testes de velocidade, de 1 a 999, em Velocidade, no Modo carro e na configuração do widget no iOS 27.
+- A app mostra a duração estimada, inclui as pausas entre medições e avisa sobre o consumo de dados e bateria em séries longas.
+- O histórico local guarda até 999 resultados.
+
 ## 0.2.0 (compilação 14)
 
 Alterações de Gustavo Encarnação.

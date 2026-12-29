@@ -1,6 +1,6 @@
 # Portugal Towers para iOS
 
-Versão 0.2.0 (14). Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 e 14 por Gustavo Encarnação.
+Versão 0.2.0 (15). Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 15 por Gustavo Encarnação.
 
 ## Abrir e compilar
 
@@ -13,7 +13,7 @@ Versão 0.2.0 (14). Desenvolvimento original de Luis Baker. Integração e melho
 
 - Em Rede, confirmar o operador de cada SIM. Abrir o carro para ver as torres do operador de dados, as mudanças de tecnologia, o percurso e a atividade em direto. Sair termina a sessão GPS e as medições iniciadas na viagem.
 - No Mapa e no Modo carro, abrir a Legenda na vertical e na horizontal. No Mapa as torres partilhadas têm várias cores. No Modo carro aparecem a roxo e o contorno verde indica uma estimativa.
-- No carro e em Velocidade, escolher um servidor ou usar o automático. Em série, selecionar 2 a 50 medições com pausa até 5 minutos. Parar durante a pausa conserva os resultados completos. Um servidor manual ou uma medição Wi-Fi só produz um registo local.
+- No carro e em Velocidade, escolher um servidor ou usar o automático. Na série automática, escrever de 1 a 999 medições com pausa até 5 minutos. Verificar a duração e o consumo de dados antes de começar. Parar durante a pausa conserva os resultados completos. Um servidor manual ou uma medição Wi-Fi só produz um registo local.
 - Em Definições, verificar o tema e a atualização da base offline. A app verifica a base quando regressa ao primeiro plano e evita transferências concorrentes durante uma medição.
 - Os três widgets partilham resumos com a app. Em Velocidade, no iOS 27, manter premido e escolher Editar widget para configurar a série. Confirmar no widget antes de começar uma série ou um teste Wi-Fi. O iOS 26 usa medições rápidas, de uma ou duas repetições. O sistema pode interromper a execução em segundo plano.
 - No widget de proximidade, autorizar a localização para os widgets e tocar em Atualizar. O tamanho grande mostra até cinco torres por distância. A extensão guarda identificadores das torres e distâncias, sem guardar coordenadas do iPhone. A hora da leitura permite distinguir dados recentes de uma consulta falhada.

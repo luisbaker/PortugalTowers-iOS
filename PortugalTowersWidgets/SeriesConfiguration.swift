@@ -15,7 +15,8 @@ enum WidgetPause: Int, AppEnum {
 struct SeriesConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Série automática"
     static let description = IntentDescription("O intervalo começa no fim de cada teste. A série usa o servidor escolhido na app.")
-    @Parameter(title: "Número de testes", default: 3, inclusiveRange: (2, 50)) var count: Int
+    @Parameter(title: "Número de testes (1 a 999)", default: 3, controlStyle: .field, inclusiveRange: (1, 999))
+    var count: Int
     @Parameter(title: "Intervalo entre testes", default: .five) var pause: WidgetPause
 }
 
