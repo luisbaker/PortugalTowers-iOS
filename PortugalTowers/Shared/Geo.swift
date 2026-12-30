@@ -18,32 +18,63 @@ extension CLLocationCoordinate2D {
 }
 
 enum Formatters {
+    /// Metros abaixo de 1 km, quilómetros com uma casa decimal acima, com os separadores
+    /// e as abreviaturas da língua do iPhone ("850 m", "1,2 km", "1.2 km").
     static func distance(_ meters: CLLocationDistance) -> String {
-        meters < 1000
-            ? "\(Int(meters.rounded())) m"
-            : (meters / 1000).formatted(.number.precision(.fractionLength(1))) + " km"
+        if meters < 1000 {
+            return Measurement(value: meters.rounded(), unit: UnitLength.meters)
+                .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                        numberFormatStyle: .number.precision(.fractionLength(0))))
+        }
+        return Measurement(value: meters / 1000, unit: UnitLength.kilometers)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(1))))
+    }
+
+    /// Altura de uma torre, em metros inteiros ("32 m").
+    static func height(_ meters: Double) -> String {
+        Measurement(value: meters.rounded(), unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(0))))
     }
 
     /// "Ligeiramente à direita"… com a bússola; "Para nordeste" sem ela.
     static func relativeDirection(bearing: Double, heading: Double?) -> String {
-        guard let heading else { return "Para \(compassName(bearing))" }
+        guard let heading else { return towards(bearing) }
         let delta = (bearing - heading + 540).truncatingRemainder(dividingBy: 360) - 180
         switch abs(delta) {
-        case ..<20: return "Mesmo à tua frente"
-        case ..<70: return delta > 0 ? "Ligeiramente à direita" : "Ligeiramente à esquerda"
-        case ..<120: return delta > 0 ? "À tua direita" : "À tua esquerda"
-        default: return "Atrás de ti"
+        case ..<20: return String(localized: "Mesmo à tua frente")
+        case ..<70: return delta > 0 ? String(localized: "Ligeiramente à direita") : String(localized: "Ligeiramente à esquerda")
+        case ..<120: return delta > 0 ? String(localized: "À tua direita") : String(localized: "À tua esquerda")
+        default: return String(localized: "Atrás de ti")
         }
     }
 
-    /// "norte", "nordeste"… para frases ("Para nordeste") e VoiceOver.
-    static func compassName(_ bearing: Double) -> String {
-        let names = ["norte", "nordeste", "este", "sudeste", "sul", "sudoeste", "oeste", "noroeste"]
-        return names[Int((bearing + 22.5) / 45) % 8]
+    /// "Para nordeste"… Frases inteiras, porque noutras línguas o artigo muda com o ponto
+    /// cardeal (em francês, "vers le nord" mas "vers l’est").
+    static func towards(_ bearing: Double) -> String {
+        switch Int((bearing + 22.5) / 45) % 8 {
+        case 0: String(localized: "Para norte")
+        case 1: String(localized: "Para nordeste")
+        case 2: String(localized: "Para este")
+        case 3: String(localized: "Para sudeste")
+        case 4: String(localized: "Para sul")
+        case 5: String(localized: "Para sudoeste")
+        case 6: String(localized: "Para oeste")
+        default: String(localized: "Para noroeste")
+        }
     }
 
     static func compass(_ bearing: Double) -> String {
-        let points = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"]
-        return points[Int((bearing + 22.5) / 45) % 8]
+        switch Int((bearing + 22.5) / 45) % 8 {
+        case 0: String(localized: "N", comment: "Ponto cardeal abreviado: norte")
+        case 1: String(localized: "NE", comment: "Ponto cardeal abreviado: nordeste")
+        case 2: String(localized: "E", comment: "Ponto cardeal abreviado: este")
+        case 3: String(localized: "SE", comment: "Ponto cardeal abreviado: sudeste")
+        case 4: String(localized: "S", comment: "Ponto cardeal abreviado: sul")
+        case 5: String(localized: "SO", comment: "Ponto cardeal abreviado: sudoeste")
+        case 6: String(localized: "O", comment: "Ponto cardeal abreviado: oeste")
+        default: String(localized: "NO", comment: "Ponto cardeal abreviado: noroeste")
+        }
     }
 }

@@ -53,27 +53,27 @@ struct TowerLegendButton: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: columns),
                           alignment: .leading, spacing: 12) {
                     ForEach(Operator.allCases) { op in
-                        row(op.rawValue) { SitePin(operators: [op]) }
+                        row(Text(op.rawValue)) { SitePin(operators: [op]) }
                     }
                 }
                 Divider()
-                row("Torre partilhada", detail: "Uma cor por operador") {
+                row(Text("Torre partilhada"), detail: Text("Uma cor por operador")) {
                     SitePin(operators: [.nos, .meo])
                 }
-                row("Operador desconhecido") { SitePin(operators: []) }
+                row(Text("Operador desconhecido")) { SitePin(operators: []) }
             case .car(let op):
                 if let op {
-                    row("Só " + op.rawValue) { CarTowerPin(tint: op.color, highlighted: false) }
-                    row("Torre partilhada", detail: op.rawValue + " e outros operadores") {
+                    row(Text("Só \(op.rawValue)")) { CarTowerPin(tint: op.color, highlighted: false) }
+                    row(Text("Torre partilhada"), detail: Text("\(op.rawValue) e outros operadores")) {
                         CarTowerPin(tint: Operator.sharedColor, highlighted: false)
                     }
-                    row("Antena provável", detail: "Contorno verde") {
+                    row(Text("Antena provável"), detail: Text("Contorno verde")) {
                         CarTowerPin(tint: op.color, highlighted: true)
                     }
                 } else {
                     Text("Escolhe o operador do cartão de dados nas Definições para veres as torres.")
                 }
-                row("Percurso") { Capsule().fill(.cyan.opacity(0.75)).frame(width: 28, height: 5) }
+                row(Text("Percurso")) { Capsule().fill(.cyan.opacity(0.75)).frame(width: 28, height: 5) }
                 if op != nil {
                     Divider()
                     Text("A app estima a antena pelo GPS e pela tecnologia de rede. O iPhone não confirma a ligação à torre.")
@@ -86,12 +86,12 @@ struct TowerLegendButton: View {
         .padding(18)
     }
 
-    private func row(_ title: String, detail: String? = nil, @ViewBuilder symbol: () -> some View) -> some View {
+    private func row(_ title: Text, detail: Text? = nil, @ViewBuilder symbol: () -> some View) -> some View {
         HStack(spacing: 10) {
             symbol().frame(width: 36, height: 36).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).fontWeight(.medium)
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                title.fontWeight(.medium)
+                if let detail { detail.font(.caption).foregroundStyle(.secondary) }
             }
         }
         .accessibilityElement(children: .combine)

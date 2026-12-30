@@ -21,7 +21,7 @@ struct CarModeLiveActivity: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(context.attributes.operatorName ?? "Rede")
+                        (context.attributes.operatorName.map { Text($0) } ?? Text("Rede"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                         TechBadge(technology: state.technology, large: true)
@@ -81,7 +81,7 @@ private struct LockScreenCarMode: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Image(systemName: "car.fill")
-                        Text(attributes.operatorName ?? "Modo carro")
+                        (attributes.operatorName.map { Text($0) } ?? Text("Modo carro"))
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(attributes.operatorColorHex.map { Color(hex: $0) } ?? .secondary)
@@ -177,7 +177,7 @@ private struct SpeedTestRow: View {
     var body: some View {
         HStack(spacing: 8) {
             if let count = test.count, count > 1, let index = test.test {
-                Text("\(index)/\(count)").font(.caption.bold())
+                Text(verbatim: "\(index)/\(count)").font(.caption.bold())
             } else {
                 Image(systemName: "gauge.with.dots.needle.67percent")
             }
@@ -190,7 +190,7 @@ private struct SpeedTestRow: View {
                 value("arrow.up", test.uploadMbps, TechColor.upload, active: test.phase == .upload)
                 Spacer(minLength: 2)
                 if let ping = test.pingMs {
-                    Text("\(Int(ping.rounded())) ms").foregroundStyle(.secondary)
+                    Text(verbatim: "\(Int(ping.rounded())) ms").foregroundStyle(.secondary)
                 }
                 if let end = test.nextAt {
                     Text(timerInterval: min(.now, end)...end, countsDown: true)
@@ -225,7 +225,7 @@ private struct StatsRow: View {
         HStack {
             Label("\(state.changeCount) trocas", systemImage: "arrow.triangle.swap")
             Spacer()
-            Label("5G \(Int((state.share5G * 100).rounded()))%", systemImage: "chart.pie.fill")
+            Label("5G \(state.share5G.formatted(.percent.precision(.fractionLength(0))))", systemImage: "chart.pie.fill")
             Spacer()
             Label(state.speedKmh.map { "\($0) km/h" } ?? "— km/h", systemImage: "speedometer")
         }

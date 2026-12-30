@@ -86,8 +86,8 @@ final class SiteDirectory {
             checkedAt = .now
         } catch {
             refreshError = isReady
-                ? "Não foi possível atualizar. A última base guardada continua disponível."
-                : "Não foi possível obter a base de antenas. Tenta novamente."
+                ? String(localized: "Não foi possível atualizar. A última base guardada continua disponível.")
+                : String(localized: "Não foi possível obter a base de antenas. Tenta novamente.")
         }
     }
 

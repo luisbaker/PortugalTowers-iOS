@@ -1,5 +1,12 @@
 # Changelog — Portugal Towers iOS
 
+## Por publicar — traduções
+
+- A app e os widgets estão em oito línguas: inglês, chinês simplificado, hindi, espanhol, árabe, francês, bengali e português. A língua segue a escolhida nas Definições do iPhone; sem correspondência, a app abre em inglês.
+- Distâncias, alturas, velocidades, percentagens, datas e pausas usam os formatos de cada língua.
+- Correções ao português: «Ajustes» passa a «Definições», «Direções»/«Obter direções» passam a «Itinerário»/«Obter itinerário», «Não deu para enviar» passa a «Não foi possível enviar», «Ativa o GPS para widgets» passa a «Ativa a localização para os widgets», «speedtests» passa a «testes de velocidade» e «foto» passa a «fotografia» no pedido de acesso à câmara.
+- `Tests/verificar_traducoes.py` verifica os catálogos e corre no fim de `Tests/verificar.sh`.
+
 ## 0.2.0 (compilação 15)
 
 Alterações de Gustavo Encarnação.

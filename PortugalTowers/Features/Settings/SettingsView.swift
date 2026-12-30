@@ -61,7 +61,7 @@ struct SettingsView: View {
                         if value.count > Self.nicknameLimit { nickname.wrappedValue = String(value.prefix(Self.nicknameLimit)) }
                     }
                 if nicknameFocused || nickname.wrappedValue.count > Self.nicknameLimit - 10 {
-                    Text("\(nickname.wrappedValue.count)/\(Self.nicknameLimit)")
+                    Text(verbatim: "\(nickname.wrappedValue.count)/\(Self.nicknameLimit)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -86,7 +86,7 @@ struct SettingsView: View {
                     get: { settings.manualOperator(slot: slot) },
                     set: { chooseOperator($0, slot: slot) }
                 )) {
-                    Text(settings.detectedOperator(slot: slot).map { "Automático (\($0.rawValue))" } ?? "Automático")
+                    (settings.detectedOperator(slot: slot).map { Text("Automático (\($0.rawValue))") } ?? Text("Automático"))
                         .tag(Operator?.none)
                     ForEach(Operator.allCases) { op in
                         // O Picker também apresenta a opção selecionada na linha do formulário.
@@ -130,7 +130,7 @@ struct SettingsView: View {
         }
     }
 
-    private func operatorSource(slot: Int) -> String {
+    private func operatorSource(slot: Int) -> LocalizedStringKey {
         if settings.manualOperator(slot: slot) != nil { return "Escolhido por ti" }
         if settings.detectedOperator(slot: slot) != nil { return "Automático · detetado pela rede móvel" }
         if case .detecting = operatorDetector.state, radio.sims.first(where: \.carriesData)?.slot == slot {
@@ -159,7 +159,7 @@ struct SettingsView: View {
                 }
             }
             .foregroundStyle(.primary)
-            .accessibilityHint("Abre os Ajustes do iPhone")
+            .accessibilityHint("Abre as Definições do iPhone")
         } header: {
             Text("Permissões")
         } footer: {
@@ -169,7 +169,7 @@ struct SettingsView: View {
         }
     }
 
-    private var locationStatus: (text: String, isProblem: Bool) {
+    private var locationStatus: (text: LocalizedStringKey, isProblem: Bool) {
         switch location.authorization {
         case .authorizedAlways: ("Sempre", false)
         case .authorizedWhenInUse: ("Ao usar a app", false)
@@ -265,7 +265,7 @@ private struct SettingsIcon: View {
 }
 
 private struct SiteLinkRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     let color: Color
     let path: String

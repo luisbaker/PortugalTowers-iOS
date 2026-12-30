@@ -63,11 +63,12 @@ struct TechBadge: View {
 }
 
 struct SectionLabel: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringResource
+    init(_ text: LocalizedStringResource) { self.text = text }
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
+            .textCase(.uppercase)
             .font(.caption.weight(.semibold))
             .foregroundStyle(Palette.textSecondary)
             .tracking(0.5)
@@ -99,7 +100,7 @@ struct SiteAddress: View {
     @State private var geocoded: String?
 
     var body: some View {
-        Text(resolved.map(AddressFormatter.tidy) ?? "A obter morada…")
+        Text(resolved.map(AddressFormatter.tidy) ?? String(localized: "A obter morada…"))
             .font(font)
             .foregroundStyle(resolved == nil ? Palette.textSecondary : Palette.textPrimary)
             .lineLimit(lines)
@@ -165,7 +166,7 @@ struct DistancePill: View {
 
 /// Métrica pequena (rótulo por cima, valor grande).
 struct MetricTile: View {
-    let label: String
+    let label: LocalizedStringResource
     let value: String
     var symbol: String?
 

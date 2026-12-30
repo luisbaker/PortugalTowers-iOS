@@ -50,11 +50,17 @@ struct SpeedTestShareButton: View {
     @State private var saving = false
     @State private var notice: Notice?
 
-    private enum Notice: String {
-        case saved = "Cartão guardado nas Fotografias"
-        case permission = "Acesso às Fotografias desativado"
-        case saveError = "Não foi possível guardar o cartão"
-        case shareError = "Não foi possível partilhar o cartão"
+    private enum Notice {
+        case saved, permission, saveError, shareError
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .saved: "Cartão guardado nas Fotografias"
+            case .permission: "Acesso às Fotografias desativado"
+            case .saveError: "Não foi possível guardar o cartão"
+            case .shareError: "Não foi possível partilhar o cartão"
+            }
+        }
     }
 
     var body: some View {
@@ -79,7 +85,7 @@ struct SpeedTestShareButton: View {
                 if failed { notice = .shareError }
             }
         }
-        .alert(notice?.rawValue ?? "", isPresented: Binding(
+        .alert(notice?.title ?? "", isPresented: Binding(
             get: { notice != nil },
             set: { if !$0 { notice = nil } }
         ), presenting: notice) { result in

@@ -134,7 +134,7 @@ struct NetworkView: View {
             Button(action: onOpenMap) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(close.count == 1 ? "1 antena" : "\(close.count) antenas")
+                        Text("\(close.count) antenas")
                             .font(.title2.weight(.bold)).monospacedDigit()
                         Text("a menos de 1 km").foregroundStyle(.secondary)
                         Spacer()
@@ -146,7 +146,7 @@ struct NetworkView: View {
                     HStack(spacing: 8) {
                         OperatorBadge(op: op, size: 22)
                         Text(op.rawValue).fontWeight(.semibold)
-                        Text("·  \(with5G) com 5G confirmado").foregroundStyle(.secondary)
+                        Text(verbatim: "·  ") + Text("\(with5G) com 5G confirmado").foregroundStyle(.secondary)
                     }.font(.subheadline)
                 }.padding(.vertical, 4)
             }
@@ -183,7 +183,7 @@ struct NetworkView: View {
         } description: {
             Text("Ativa a localização para veres as antenas à tua volta e para que lado fica cada uma.")
         } actions: {
-            Button("Abrir Ajustes") {
+            Button("Abrir Definições") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
             .buttonStyle(.borderedProminent)
@@ -201,7 +201,7 @@ struct NetworkView: View {
         }
     }
 
-    private var dataPathText: String {
+    private var dataPathText: LocalizedStringKey {
         switch radio.dataPath {
         case .wifi: "Dados por Wi-Fi"
         case .cellular: "Dados pela rede móvel"
@@ -217,7 +217,7 @@ private struct NearbyListRoute: Hashable { let slot: Int }
 
 /// Mostrador que aponta para a antena, com a distância ao centro.
 private struct HeroCard: View {
-    let title: String
+    let title: LocalizedStringResource
     let item: NearbySitesModel.Nearby
     let heading: Double?
     let detail: String
@@ -226,7 +226,8 @@ private struct HeroCard: View {
         HStack(spacing: 16) {
             CompassDial(bearing: item.bearing, heading: heading, distance: item.distance)
             VStack(alignment: .leading, spacing: 6) {
-                Text(title.uppercased())
+                Text(title)
+                    .textCase(.uppercase)
                     .font(.caption.weight(.semibold))
                     .tracking(0.5)
                     .foregroundStyle(.secondary)
@@ -298,7 +299,7 @@ struct CompassDial: View {
         .frame(width: size, height: size)
         .animation(reduceMotion ? nil : .spring(duration: 0.35), value: heading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Formatters.distance(distance)) para \(Formatters.compassName(bearing))")
+        .accessibilityLabel(Text(verbatim: "\(Formatters.distance(distance)), \(Formatters.towards(bearing))"))
     }
 }
 
@@ -327,7 +328,7 @@ private struct SimHeader: View {
         HStack(spacing: 12) {
             Menu {
                 Picker("Operador", selection: Binding(get: { manual }, set: onPick)) {
-                    Text(detected.map { "Automático (\($0.rawValue))" } ?? "Automático").tag(Operator?.none)
+                    (detected.map { Text("Automático (\($0.rawValue))") } ?? Text("Automático")).tag(Operator?.none)
                     ForEach(Operator.allCases) { Text($0.rawValue).tag(Optional($0)) }
                 }
             } label: {
@@ -338,11 +339,11 @@ private struct SimHeader: View {
                         Image(systemName: "simcard").font(.title3).frame(width: 32, height: 32)
                     }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("SIM \(sim.slot)\(sim.carriesData ? " · cartão de dados" : "")")
+                        (sim.carriesData ? Text("SIM \(sim.slot) · cartão de dados") : Text("SIM \(sim.slot)"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         HStack(spacing: 4) {
-                            Text(op?.rawValue ?? "Escolher operador").font(.headline)
+                            (op.map { Text($0.rawValue) } ?? Text("Escolher operador")).font(.headline)
                             Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         }
                     }
@@ -483,9 +484,9 @@ extension View {
     /// Menu de contexto comum às antenas (HIG: ações relacionadas com o conteúdo).
     func siteContextMenu(_ site: Site, address: String?) -> some View {
         contextMenu {
-            Button("Obter direções", systemImage: "arrow.triangle.turn.up.right.diamond") {
+            Button("Obter itinerário", systemImage: "arrow.triangle.turn.up.right.diamond") {
                 let item = MKMapItem(location: CLLocation(latitude: site.lat, longitude: site.lon), address: nil)
-                item.name = address ?? "Antena \(site.id)"
+                item.name = address ?? String(localized: "Antena \(site.id)")
                 item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
             }
             if let address {

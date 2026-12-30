@@ -10,14 +10,21 @@ import os
 /// `SpeedTestAborted` **não** é um `URLError` de propósito: o motor salta amostras que falham com
 /// erros de rede e tenta outro servidor, e um teste abortado não deve fazer nenhuma das duas coisas.
 nonisolated final class CellularGuard: Sendable {
-    enum Reason: String, Sendable {
-        case switchedToWiFi = "A ligação passou para Wi-Fi a meio do teste."
-        case switchedToEthernet = "A ligação passou para uma rede por cabo."
-        case stopped = "Paraste o teste."
-        case leftWiFi = "A ligação saiu do Wi‑Fi."
-        case backgroundExpired = "O iOS interrompeu o teste em segundo plano."
-        case foregroundRequired = "O iOS não autorizou a continuação em segundo plano. Mantém a app aberta durante o teste."
-        case changedSIM = "O cartão de dados mudou."
+    enum Reason: Sendable {
+        case switchedToWiFi, switchedToEthernet, stopped, leftWiFi, backgroundExpired, foregroundRequired, changedSIM
+
+        /// Texto para o utilizador, na língua do iPhone.
+        var message: String {
+            switch self {
+            case .switchedToWiFi: String(localized: "A ligação passou para Wi-Fi a meio do teste.")
+            case .switchedToEthernet: String(localized: "A ligação passou para uma rede por cabo.")
+            case .stopped: String(localized: "Paraste o teste.")
+            case .leftWiFi: String(localized: "A ligação saiu do Wi-Fi.")
+            case .backgroundExpired: String(localized: "O iOS interrompeu o teste em segundo plano.")
+            case .foregroundRequired: String(localized: "O iOS não autorizou a continuação em segundo plano. Mantém a app aberta durante o teste.")
+            case .changedSIM: String(localized: "O cartão de dados mudou.")
+            }
+        }
     }
 
     private let monitor = NWPathMonitor()

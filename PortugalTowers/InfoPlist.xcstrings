@@ -1,0 +1,165 @@
+{
+  "sourceLanguage" : "en-GB",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "shouldTranslate" : false
+    },
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لتصوير برج ومشاركة الصورة مع المجتمع."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোনো টাওয়ারের ছবি তুলে কমিউনিটির সঙ্গে শেয়ার করার জন্য।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To photograph a mast and share the photo with the community."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para fotografiar una antena y compartir la foto con la comunidad."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour photographier une antenne et partager la photo avec la communauté."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी टावर की फ़ोटो लेने और उसे समुदाय के साथ साझा करने के लिए।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para fotografares uma antena e partilhares a fotografia com a comunidade."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于拍摄基站并与社区分享照片。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتيح الموقع عرض الأبراج القريبة وتتبّع المسار في وضع السيارة. ترسل اختبارات 4G و5G المؤهلة النتيجة والموقع إلى خريطة المجتمع."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লোকেশনের মাধ্যমে কাছের টাওয়ার দেখানো ও গাড়ি মোডে পথ অনুসরণ করা যায়। যোগ্য 4G ও 5G পরীক্ষা ফলাফল ও লোকেশন কমিউনিটি মানচিত্রে পাঠায়।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location lets the app show nearby masts and follow your route in Car mode. Eligible 4G and 5G tests send the result and the location to the community map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación permite mostrar las antenas cercanas y seguir el recorrido en el modo coche. Las pruebas 4G y 5G válidas envían el resultado y la ubicación al mapa de la comunidad."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation permet d’afficher les antennes proches et de suivre le trajet en mode voiture. Les tests 4G et 5G éligibles envoient le résultat et la position sur la carte de la communauté."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्थान से ऐप आसपास के टावर दिखा पाता है और कार मोड में आपका मार्ग ट्रैक करता है। योग्य 4G और 5G परीक्षण परिणाम और स्थान सामुदायिक मानचित्र पर भेजते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localização permite mostrar antenas próximas e seguir o percurso no Modo carro. Os testes 4G e 5G elegíveis enviam o resultado e a localização para o mapa da comunidade."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定位功能可显示附近的基站，并在汽车模式中跟踪路线。符合条件的 4G 和 5G 测试会将结果和位置发送到社区地图。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لحفظ بطاقة اختبار السرعة التي تختارها في الصور."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার বেছে নেওয়া স্পিড টেস্ট কার্ড ফটোতে সংরক্ষণের জন্য।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To save the speed test card you choose to Photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para guardar en Fotos la tarjeta del test de velocidad que elijas."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour enregistrer dans Photos la carte du test de débit que vous choisissez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके चुने गए स्पीड टेस्ट कार्ड को फ़ोटो में सहेजने के लिए।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para guardar nas Fotografias o cartão do teste de velocidade que escolheres."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于将你选择的测速卡片存储到照片。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

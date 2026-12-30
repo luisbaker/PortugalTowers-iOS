@@ -219,7 +219,7 @@ struct CarModeView: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
-                Text("5G \(Int((model.share5G * 100).rounded()))%").font(.subheadline.weight(.semibold))
+                Text("5G \(model.share5G.formatted(.percent.precision(.fractionLength(0))))").font(.subheadline.weight(.semibold))
                 Text("\(model.changes.count) trocas").font(.caption).foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: true, vertical: false)
@@ -229,7 +229,7 @@ struct CarModeView: View {
         .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 24))
     }
 
-    private var towerStatus: String {
+    private var towerStatus: LocalizedStringKey {
         if locationService.isDenied { return "Localização desativada" }
         if model.location == nil { return "À espera do GPS…" }
         if model.currentOperator == nil { return "Escolhe o operador nas Definições" }
@@ -245,7 +245,7 @@ struct CarModeView: View {
         let showValues = test.isBusy || model.ownsTest
         return VStack(spacing: compact ? 6 : 8) {
             HStack(spacing: 8) {
-                result("Latência", showValues ? test.pingMs.map { String(format: "%.0f", $0) } : nil,
+                result("Latência", showValues ? test.pingMs.map { $0.formatted(.number.precision(.fractionLength(0)).grouping(.never)) } : nil,
                        "ms", .primary, test.phase == .ping)
                 result("Download", showValues ? test.downloadMbps.map(CarModeFormat.mbps) : nil,
                        "Mbps", Color(light: 0x006486, dark: 0x52DCFE), test.phase == .download)
@@ -299,7 +299,7 @@ struct CarModeView: View {
 
     private var chooseServer: some View {
         let server = SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
-        let name = server?.label ?? "Servidor automático"
+        let name = server?.label ?? String(localized: "Servidor automático")
         let region = server?.region.map { " · " + $0.rawValue } ?? ""
         return Button {
             showServers = true
@@ -327,7 +327,7 @@ struct CarModeView: View {
                 .accessibilityLabel(series ? "Progresso da série" : "Progresso do teste")
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(series ? "Teste \(test.currentTest) de \(test.plan.count)" : "Teste em curso")
+                    (series ? Text("Teste \(test.currentTest) de \(test.plan.count)") : Text("Teste em curso"))
                         .font(.subheadline.weight(.semibold))
                     if let seconds = test.secondsUntilNext {
                         Text("Próximo teste em \(seconds) s")
@@ -362,14 +362,14 @@ struct CarModeView: View {
         case .done:
             if let reason = test.stoppedAfterResult { return reason }
             if model.testsDone == 0 { return nil }
-            let trip = model.testsDone == 1 ? "1 teste nesta viagem" : "\(model.testsDone) testes nesta viagem"
-            return test.plan.isSeries ? "Série concluída · \(trip)" : trip
+            let trip = String(localized: "\(model.testsDone) testes nesta viagem")
+            return test.plan.isSeries ? String(localized: "Série concluída · \(trip)") : trip
         default:
             return nil
         }
     }
 
-    private func result(_ title: String, _ value: String?, _ unit: String, _ tint: Color, _ active: Bool) -> some View {
+    private func result(_ title: LocalizedStringKey, _ value: String?, _ unit: String, _ tint: Color, _ active: Bool) -> some View {
         VStack(spacing: 2) {
             Text(title).font(.caption2.weight(.semibold)).foregroundStyle(tint == .primary ? .primary : tint)
             Text(value ?? "—")

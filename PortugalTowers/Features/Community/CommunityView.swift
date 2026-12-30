@@ -121,7 +121,12 @@ struct CommunityView: View {
             } header: {
                 Text("Mais rápida em \(region.region)")
             } footer: {
-                Text("Velocidade típica de download na tua região, com base em \(region.tests.formatted()) testes feitos em \(region.places.formatted()) locais.\(region.enoughData ? "" : " Ainda há poucos locais medidos, por isso o resultado é provisório.")")
+                let summary = Text("Velocidade típica de download na tua região, com base em \(region.tests.formatted()) testes feitos em \(region.places.formatted()) locais.")
+                if region.enoughData {
+                    summary
+                } else {
+                    summary + Text(verbatim: " ") + Text("Ainda há poucos locais medidos, por isso o resultado é provisório.")
+                }
             }
         }
     }
@@ -148,7 +153,11 @@ struct CommunityView: View {
             Text("Mais rápida em Portugal")
         } footer: {
             if let response = model.ranking.value {
-                Text("\(response.provisional ? "Resultados provisórios do" : "Resultados do") \(response.period). O índice combina a velocidade típica de download (70%) e de upload (30%).")
+                if response.provisional {
+                    Text("Resultados provisórios do \(response.period). O índice combina a velocidade típica de download (70%) e de upload (30%).")
+                } else {
+                    Text("Resultados do \(response.period). O índice combina a velocidade típica de download (70%) e de upload (30%).")
+                }
             }
         }
     }
@@ -272,7 +281,7 @@ struct OperatorRankingView: View {
                 }
             }
         }
-        .navigationTitle(model.ranking.value?.period.capitalizedFirst ?? "Ranking")
+        .navigationTitle(model.ranking.value.map { Text($0.period.capitalizedFirst) } ?? Text("Ranking"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.load() }
     }
@@ -344,7 +353,7 @@ private struct PositionBadge: View {
             .font(.subheadline.weight(.semibold).monospacedDigit())
             .foregroundStyle((position ?? 99) <= 3 ? Palette.accent : .secondary)
             .frame(minWidth: 22)
-            .accessibilityLabel(position.map { "\($0).º lugar" } ?? "Sem posição")
+            .accessibilityLabel(position.map { Text("\($0).º lugar") } ?? Text("Sem posição"))
     }
 }
 
@@ -423,7 +432,7 @@ private struct SpeedTestRow: View {
             if let op = test.operatorName.flatMap(Operator.init(apiName:)) { OperatorBadge(op: op, size: 28) }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(test.nickname ?? "Anónimo").font(.body.weight(.medium)).lineLimit(1)
+                    (test.nickname.map { Text($0) } ?? Text("Anónimo")).font(.body.weight(.medium)).lineLimit(1)
                     if let tech = test.technology { TechBadge(text: tech) }
                 }
                 Text(subtitle).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
@@ -439,7 +448,7 @@ private struct SpeedTestRow: View {
 
     private var subtitle: String {
         var parts = ["↑ \(CommunityFormat.mbps(test.uploadMbps)) Mbps"]
-        if let site = test.siteID { parts.append("Torre \(site)") }
+        if let site = test.siteID { parts.append(String(localized: "Torre \(site)")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -470,11 +479,13 @@ private struct ContributorRow: View {
 
     private var subtitle: String {
         var parts: [String] = []
-        if let c = contributor.cellCount { parts.append("\(c.formatted()) células") }
-        if let d = contributor.discoveries { parts.append("\(d.formatted()) \(detailed ? "descobertas" : "novas")") }
+        if let c = contributor.cellCount { parts.append(String(localized: "\(c) células")) }
+        if let d = contributor.discoveries {
+            parts.append(detailed ? String(localized: "\(d) descobertas") : String(localized: "\(d) novas", comment: "Células descobertas"))
+        }
         if detailed {
-            parts.append("\(contributor.measurementCount.formatted()) medições")
-            if let s = contributor.speedtestCount, s > 0 { parts.append("\(s.formatted()) speedtests") }
+            parts.append(String(localized: "\(contributor.measurementCount) medições"))
+            if let s = contributor.speedtestCount, s > 0 { parts.append(String(localized: "\(s) testes de velocidade")) }
         }
         return parts.joined(separator: " · ")
     }
@@ -504,7 +515,7 @@ private struct RecentCellRow: View {
         if let sector = cell.sector { parts.append("S\(sector)") }
         if let lcid = cell.localCellId { parts.append("LCID \(lcid)") }
         if let pci = cell.pci { parts.append("PCI \(pci)") }
-        if let site = cell.siteID { parts.append("Torre \(site)") }
+        if let site = cell.siteID { parts.append(String(localized: "Torre \(site)")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -513,7 +524,7 @@ private struct RecentCellRow: View {
 
 private struct BigNumber: View {
     let value: String
-    let label: String
+    let label: LocalizedStringKey
     var alignment: HorizontalAlignment = .leading
 
     var body: some View {
@@ -552,14 +563,15 @@ private struct OperatorBars: View {
                             }
                     }
                     .frame(height: 6)
-                    Text(done.map { "\($0.formatted()) de \(total.formatted()) torres" } ?? "\(total.formatted()) torres")
+                    (done.map { Text("\($0.formatted()) de \(total.formatted()) torres") } ?? Text("\(total.formatted()) torres"))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 2)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(done.map { "\(op.rawValue): \($0) de \(total) torres mapeadas" } ?? "\(op.rawValue): \(total) torres")
+            .accessibilityLabel(done.map { Text("\(op.rawValue): \($0.formatted()) de \(total.formatted()) torres mapeadas") }
+                                ?? Text("\(op.rawValue): \(total.formatted()) torres"))
         }
     }
 
@@ -623,7 +635,7 @@ private struct RetryRow: View {
 }
 
 private struct WebLink: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     let path: String
 

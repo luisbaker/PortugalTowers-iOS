@@ -62,7 +62,8 @@ nonisolated final class SpeedTestEngine: Sendable {
         if stats == nil { stats = try await httpPing(budgetEnd: budgetEnd, progress: progress) }
         if stats == nil { stats = try await httpPing(budgetEnd: budgetEnd, progress: progress) }
         try abortIfRequested()
-        guard let stats else { throw SpeedTestFailure(message: "Sem resposta de \(config.pingURL.host() ?? "servidor")") }
+        guard let stats else { throw SpeedTestFailure(message: config.pingURL.host().map { String(localized: "Sem resposta de \($0)") }
+                                                            ?? String(localized: "Sem resposta do servidor")) }
         measuredPingMs.withLock { $0 = stats.roundTripMillis }
         progress(1)
         return stats
@@ -193,7 +194,8 @@ nonisolated final class SpeedTestEngine: Sendable {
                 group.cancelAll()
             }
             guard let start = try await awaitFirstByte(shared, streams: streams) else {
-                throw shared.failure ?? SpeedTestFailure(message: "Sem dados de \(pool.primary.host() ?? "servidor")")
+                throw shared.failure ?? SpeedTestFailure(message: pool.primary.host().map { String(localized: "Sem dados de \($0)") }
+                                                                           ?? String(localized: "Sem dados do servidor"))
             }
             shared.deadline = start + durationNanos
             return try await self.sample(start: start, durationNanos: durationNanos, warmupNanos: warmupNanos,
@@ -276,7 +278,7 @@ nonisolated final class SpeedTestEngine: Sendable {
             // Uma ligação que não leva nada há 6 s não está lenta, está partida.
             if current - lastData >= SpeedTestTuning.noDataTimeoutNanos,
                shared.liveStreams.value < Int64(SpeedTestTuning.minSuccessfulConnections) {
-                throw shared.failure ?? SpeedTestFailure(message: "A transferência parou")
+                throw shared.failure ?? SpeedTestFailure(message: String(localized: "A transferência parou"))
             }
 
             window.record(now: current, totalBytes: bytes)
@@ -314,7 +316,7 @@ nonisolated final class SpeedTestEngine: Sendable {
 
         try abortIfRequested()
         guard window.bytes > 0 else {
-            throw shared.failure ?? SpeedTestFailure(message: "Nenhuma transferência concluída depois do aquecimento")
+            throw shared.failure ?? SpeedTestFailure(message: String(localized: "Nenhuma transferência concluída depois do aquecimento"))
         }
         let average = window.mbps
         return SpeedTestResult(bytesTransferred: window.bytes, elapsedMillis: Int64(window.elapsedNanos / 1_000_000),

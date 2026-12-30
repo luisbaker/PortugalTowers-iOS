@@ -27,3 +27,6 @@ swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme
 
 swiftc WidgetShared/WidgetSnapshot.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o "$out/refresh"
 "$out/refresh"
+
+# Catálogos de traduções: chaves em falta ou repetidas, marcadores trocados, plurais incompletos.
+python3 Tests/verificar_traducoes.py

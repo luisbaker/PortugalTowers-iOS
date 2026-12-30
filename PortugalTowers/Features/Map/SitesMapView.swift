@@ -71,7 +71,7 @@ struct SitesMapView: View {
                             model.technologies.formSymmetricDifference([tech])
                         }
                     }
-                    FilterChip(title: "Partilhadas", color: Operator.sharedColor, isOn: model.sharedOnly) {
+                    FilterChip(title: String(localized: "Partilhadas", comment: "Filtro do mapa: antenas partilhadas por vários operadores"), color: Operator.sharedColor, isOn: model.sharedOnly) {
                         model.sharedOnly.toggle()
                     }
                 }
@@ -118,11 +118,11 @@ struct SitesMapView: View {
     @ViewBuilder
     private var statusBanner: some View {
         let text: String? = if model.tooFarOut {
-            "Aproxima o mapa para veres as antenas"
+            String(localized: "Aproxima o mapa para veres as antenas")
         } else if let error = model.error {
             error
         } else if model.isLoading {
-            "A carregar antenas…"
+            String(localized: "A carregar antenas…")
         } else {
             nil
         }
@@ -220,7 +220,7 @@ struct SitePin: View {
         .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(-ring / 2 - 0.75))
         .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
         .animation(.snappy, value: selected)
-        .accessibilityLabel("Antena " + (ops.isEmpty ? "" : ops.map(\.rawValue).joined(separator: ", ")))
+        .accessibilityLabel(ops.isEmpty ? String(localized: "Antena") : String(localized: "Antena \(ops.map(\.rawValue).formatted(.list(type: .and)))"))
     }
 }
 
@@ -269,9 +269,9 @@ enum MapStyleChoice: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .standard: "Mapa"
-        case .hybrid: "Híbrido"
-        case .imagery: "Satélite"
+        case .standard: String(localized: "Mapa", comment: "Tipo de mapa")
+        case .hybrid: String(localized: "Híbrido", comment: "Tipo de mapa")
+        case .imagery: String(localized: "Satélite", comment: "Tipo de mapa")
         }
     }
 

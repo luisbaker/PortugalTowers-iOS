@@ -8,9 +8,9 @@ nonisolated enum APIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .http(429, _): "Demasiados pedidos. Tenta novamente daqui a pouco."
-        case .http(let code, let message): message ?? "O servidor respondeu com erro \(code)."
-        case .decoding: "Resposta inesperada do servidor."
+        case .http(429, _): String(localized: "Demasiados pedidos. Tenta novamente daqui a pouco.")
+        case .http(let code, let message): message ?? String(localized: "O servidor respondeu com erro \(code).")
+        case .decoding: String(localized: "Resposta inesperada do servidor.")
         }
     }
 }

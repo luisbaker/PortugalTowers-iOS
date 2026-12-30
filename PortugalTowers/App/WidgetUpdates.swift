@@ -62,7 +62,7 @@ final class WidgetUpdates {
                 $0.selectedNetwork = network?.rawValue
             }
             if denied || $0.nearby?.network != network?.rawValue { $0.nearby = nil }
-            if denied { $0.nearbyMessage = "Localização desativada" }
+            if denied { $0.nearbyMessage = String(localized: "Localização desativada") }
         }
     }
 

@@ -18,7 +18,7 @@ struct RefreshNearbyIntent: AppIntent {
             let fix = try await WidgetPosition().locate()
             reading = try await TowerRefresh.nearby(at: fix, network: network)
         } catch {
-            warning = (error as? RefreshIssue)?.rawValue ?? "Falha na atualização"
+            warning = (error as? RefreshIssue)?.message ?? String(localized: "Falha na atualização")
         }
         try Task.checkCancellation()
         try WidgetSnapshot.modify { state in
@@ -51,9 +51,9 @@ struct RefreshNationalIntent: AppIntent {
                 state.mappedDate = .now
             }
             switch (total, mapped) {
-            case (nil, nil): state.nationalMessage = "Falha na atualização"
-            case (nil, _): state.nationalMessage = "Total por atualizar"
-            case (_, nil): state.nationalMessage = "Mapeadas por atualizar"
+            case (nil, nil): state.nationalMessage = String(localized: "Falha na atualização")
+            case (nil, _): state.nationalMessage = String(localized: "Total por atualizar")
+            case (_, nil): state.nationalMessage = String(localized: "Mapeadas por atualizar")
             default: state.nationalMessage = nil
             }
         }
@@ -62,11 +62,17 @@ struct RefreshNationalIntent: AppIntent {
     }
 }
 
-private enum RefreshIssue: String, Error {
-    case missingOperator = "Escolhe o operador na app"
-    case locationDenied = "Ativa o GPS para widgets"
-    case locationUnavailable = "Sem posição recente"
-    case tooManyRequests = "Tenta mais tarde"
+private enum RefreshIssue: Error {
+    case missingOperator, locationDenied, locationUnavailable, tooManyRequests
+
+    var message: String {
+        switch self {
+        case .missingOperator: String(localized: "Escolhe o operador na app")
+        case .locationDenied: String(localized: "Ativa a localização para os widgets")
+        case .locationUnavailable: String(localized: "Sem posição recente")
+        case .tooManyRequests: String(localized: "Tenta mais tarde")
+        }
+    }
 }
 
 /// Um único pedido enquanto o widget está visível. O sistema pode não fornecer posição

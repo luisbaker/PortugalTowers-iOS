@@ -45,9 +45,9 @@ final class OperatorDetector {
             }
         } catch APIError.http(404, _) {
             // O servidor ainda não tem o endpoint: tentar outra vez mais tarde, sem incomodar.
-            state = .unavailable("A deteção automática ainda não está disponível.")
+            state = .unavailable(String(localized: "A deteção automática ainda não está disponível."))
         } catch let error as CellularHTTPError where error == .cellularUnavailable {
-            state = .unavailable("Liga os dados móveis para o operador ser detetado.")
+            state = .unavailable(String(localized: "Liga os dados móveis para o operador ser detetado."))
         } catch {
             Self.log.error("whoami falhou: \(error.localizedDescription, privacy: .public)")
             state = .unavailable(error.localizedDescription)

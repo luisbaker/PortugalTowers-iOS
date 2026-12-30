@@ -25,7 +25,7 @@ struct SpeedtestView: View {
                 VStack(spacing: 20) {
                     SpeedGauge(value: gaugeValue, tint: gaugeTint, caption: gaugeCaption,
                                showsStart: !model.isBusy && model.phase != .done,
-                               startTitle: model.phase == .idle ? "Iniciar" : "Repetir",
+                               repeats: model.phase != .idle,
                                startDisabled: radio.dataPath == .none,
                                onStart: requestStart)
                     if model.isBusy {
@@ -95,7 +95,7 @@ struct SpeedtestView: View {
 
     private var gaugeTint: Color { model.phase == .upload ? Self.uploadTint : Self.downloadTint }
 
-    private var gaugeCaption: String {
+    private var gaugeCaption: LocalizedStringKey {
         switch model.phase {
         case .idle: ""
         case .ping: "A medir a latência…"
@@ -111,8 +111,9 @@ struct SpeedtestView: View {
     }
 
     private var seriesSummary: String {
-        if model.completedTests == model.plan.count { return "Série concluída · \(model.completedTests) testes" }
-        return "\(model.stoppedAfterResult ?? "Série interrompida.") \(model.completedTests) de \(model.plan.count) concluídos."
+        if model.completedTests == model.plan.count { return String(localized: "Série concluída · \(model.completedTests) testes") }
+        let reason = model.stoppedAfterResult ?? String(localized: "Série interrompida.")
+        return reason + " " + String(localized: "\(model.completedTests) de \(model.plan.count) concluídos.")
     }
 
     private func start(_ plan: SpeedTestPlan = .single) {
@@ -133,7 +134,7 @@ struct SpeedtestView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "server.rack")
-                ServerTitle(title: chosen?.label ?? "Servidor automático", region: chosen?.region)
+                ServerTitle(title: chosen?.label ?? String(localized: "Servidor automático"), region: chosen?.region)
                 Image(systemName: "chevron.up.chevron.down").font(.caption)
             }
             .font(.subheadline.weight(.medium))
@@ -150,7 +151,7 @@ struct SpeedtestView: View {
 
     private var metrics: some View {
         HStack(spacing: 0) {
-            metric("Latência", "timer", model.pingMs.map { String(format: "%.0f", $0) }, unit: "ms",
+            metric("Latência", "timer", model.pingMs.map { $0.formatted(.number.precision(.fractionLength(0)).grouping(.never)) }, unit: "ms",
                    tint: .primary, active: model.phase == .ping)
             Divider().frame(height: 40)
             metric("Download", "arrow.down.circle.fill", model.downloadMbps.map(Self.format), unit: "Mbps",
@@ -163,7 +164,7 @@ struct SpeedtestView: View {
         .background(Palette.surface, in: .rect(cornerRadius: 22))
     }
 
-    private func metric(_ title: String, _ symbol: String, _ value: String?, unit: String,
+    private func metric(_ title: LocalizedStringKey, _ symbol: String, _ value: String?, unit: String,
                         tint: Color, active: Bool) -> some View {
         VStack(spacing: 4) {
             Label(title, systemImage: symbol)
@@ -217,7 +218,7 @@ struct SpeedtestView: View {
                         .background(Palette.surfaceSecondary, in: .circle)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(model.ranOnWiFi ? "Wi-Fi" : (model.testedOperator?.rawValue ?? "Rede móvel"))
+                    (model.ranOnWiFi ? Text("Wi-Fi") : (model.testedOperator.map { Text($0.rawValue) } ?? Text("Rede móvel")))
                         .font(.headline)
                     Text([model.ranOnWiFi ? nil : model.testedTechnology, model.serverLabel].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption)
@@ -248,7 +249,7 @@ struct SpeedtestView: View {
                 }
                 if let upload = model.upload, let jitter = model.jitterMs {
                     detail("Pico de upload", "\(Self.format(upload.peakMbps)) Mbps",
-                           "Variação da latência", String(format: "%.1f ms", jitter).replacingOccurrences(of: ".", with: ","))
+                           "Variação da latência", "\(jitter.formatted(.number.precision(.fractionLength(1)))) ms")
                 }
             }
         }
@@ -256,7 +257,7 @@ struct SpeedtestView: View {
         .background(Palette.surface, in: .rect(cornerRadius: 22))
     }
 
-    private func detail(_ t1: String, _ v1: String, _ t2: String, _ v2: String) -> some View {
+    private func detail(_ t1: LocalizedStringKey, _ v1: String, _ t2: LocalizedStringKey, _ v2: String) -> some View {
         GridRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(t1).font(.caption).foregroundStyle(.secondary)
@@ -307,15 +308,15 @@ struct SpeedtestView: View {
     private var statusLine: (symbol: String, tint: Color, text: String)? {
         switch model.phase {
         case .aborted(let reason):
-            return ("xmark.octagon.fill", Palette.warning, "\(reason) Nada foi enviado.")
+            return ("xmark.octagon.fill", Palette.warning, reason + " " + String(localized: "Nada foi enviado."))
         case .failed(let reason):
             return ("exclamationmark.triangle.fill", Palette.warning, reason)
         case .done:
             switch model.submission {
-            case .none, .sending: return ("arrow.up.circle", .secondary, "A enviar o resultado para a comunidade…")
+            case .none, .sending: return ("arrow.up.circle", .secondary, String(localized: "A enviar o resultado para a comunidade…"))
             case .ranked(let op):
                 return ("checkmark.seal.fill", Palette.positive,
-                        op.map { "Enviado. Conta para o ranking da \($0)." } ?? "Enviado para a comunidade.")
+                        op.map { String(localized: "Enviado. Conta para o ranking da \($0).") } ?? String(localized: "Enviado para a comunidade."))
             case .notRanked(let why): return ("info.circle.fill", Palette.warning, why)
             case .skipped(let why): return ("info.circle", .secondary, why)
             case .failed(let why): return ("exclamationmark.triangle.fill", Palette.warning, why)
@@ -323,7 +324,7 @@ struct SpeedtestView: View {
         case .idle:
             return (contextSymbol, .secondary, contextLine)
         default:
-            return model.serverLabel.map { ("server.rack", .secondary, "A testar com \($0)") }
+            return model.serverLabel.map { ("server.rack", .secondary, String(localized: "A testar com \($0)")) }
         }
     }
 
@@ -337,12 +338,14 @@ struct SpeedtestView: View {
 
     private var contextLine: String {
         switch radio.dataPath {
-        case .wifi: return "Estás em Wi-Fi. Para medir a rede móvel e o teste contar, desliga o Wi-Fi."
-        case .none: return "Sem ligação à internet."
+        case .wifi: return String(localized: "Estás em Wi-Fi. Para medir a rede móvel e o teste contar, desliga o Wi-Fi.")
+        case .none: return String(localized: "Sem ligação à internet.")
         default:
-            guard let sim = radio.sims.first(where: \.carriesData) else { return "Rede móvel. O teste dura cerca de 35 segundos e gasta dados." }
-            let op = settings.operatorFor(slot: sim.slot)?.rawValue ?? "operador por definir"
-            return "SIM \(sim.slot) · \(op) · \(sim.technology.rawValue). Dura cerca de 35 segundos e gasta dados móveis."
+            guard let sim = radio.sims.first(where: \.carriesData) else { return String(localized: "Rede móvel. O teste dura cerca de 35 segundos e gasta dados.") }
+            guard let op = settings.operatorFor(slot: sim.slot)?.rawValue else {
+                return String(localized: "SIM \(sim.slot) · operador por definir · \(sim.technology.rawValue). Dura cerca de 35 segundos e gasta dados móveis.")
+            }
+            return String(localized: "SIM \(sim.slot) · \(op) · \(sim.technology.rawValue). Dura cerca de 35 segundos e gasta dados móveis.")
         }
     }
 
@@ -371,8 +374,9 @@ struct SpeedtestView: View {
         }
     }
 
+    /// Uma casa decimal abaixo de 100 Mbps, com o separador decimal da língua do iPhone.
     nonisolated static func format(_ mbps: Double) -> String {
-        mbps >= 100 ? String(format: "%.0f", mbps) : String(format: "%.1f", mbps).replacingOccurrences(of: ".", with: ",")
+        mbps.formatted(.number.precision(.fractionLength(mbps >= 100 ? 0 : 1)).grouping(.never))
     }
 }
 
@@ -405,8 +409,8 @@ struct ServerPickerSheet: View {
         NavigationStack {
             List {
                 Section {
-                    option("Automático", tag: "", symbol: "wand.and.stars")
-                    option("URL manual…", tag: SpeedTestServers.manualTag, symbol: "keyboard")
+                    option(String(localized: "Automático"), tag: "", symbol: "wand.and.stars")
+                    option(String(localized: "URL manual…"), tag: SpeedTestServers.manualTag, symbol: "keyboard")
                 }
                 Section("Servidores em Portugal") {
                     ForEach(SpeedTestServers.menuServers, id: \.host) { server in
@@ -474,9 +478,9 @@ struct ServerPickerSheet: View {
 private struct SpeedGauge: View {
     let value: Double?
     let tint: Color
-    let caption: String
+    let caption: LocalizedStringKey
     let showsStart: Bool
-    let startTitle: String
+    let repeats: Bool
     let startDisabled: Bool
     let onStart: () -> Void
 
@@ -514,7 +518,7 @@ private struct SpeedGauge: View {
     private var center: some View {
         if showsStart {
             Button(action: onStart) {
-                Text(startTitle)
+                Text(repeats ? "Repetir" : "Iniciar")
                     .font(.title2.weight(.bold))
                     .fontDesign(.rounded)
                     .frame(width: 136, height: 136)
@@ -523,7 +527,7 @@ private struct SpeedGauge: View {
             .buttonBorderShape(.circle)
             .tint(Palette.accent)
             .disabled(startDisabled)
-            .accessibilityLabel(startTitle == "Iniciar" ? "Iniciar teste" : "Repetir teste")
+            .accessibilityLabel(repeats ? "Repetir teste" : "Iniciar teste")
         } else {
             VStack(spacing: 0) {
                 Text(value.map(SpeedtestView.format) ?? "—")
@@ -594,7 +598,7 @@ private struct PhaseSteps: View {
         }
     }
 
-    private func step(_ index: Int, _ title: String, tint: Color) -> some View {
+    private func step(_ index: Int, _ title: LocalizedStringKey, tint: Color) -> some View {
         let fill: Double = current > index ? 1 : (current == index ? progress : 0)
         return VStack(spacing: 5) {
             GeometryReader { proxy in

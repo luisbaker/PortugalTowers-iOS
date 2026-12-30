@@ -47,12 +47,16 @@ nonisolated struct CarModeActivityAttributes: ActivityAttributes {
 nonisolated enum CarModeFormat {
     static func mbps(_ value: Double?) -> String {
         guard let value else { return "—" }
-        return value < 10 ? String(format: "%.1f", value) : String(format: "%.0f", value)
+        return value.formatted(.number.precision(.fractionLength(value < 10 ? 1 : 0)).grouping(.never))
     }
 
     static func distance(_ meters: Double?) -> String {
         guard let meters else { return "—" }
-        return meters < 1000 ? "\(Int((meters / 10).rounded() * 10)) m" : String(format: "%.1f km", meters / 1000)
+        let measurement = meters < 1000
+            ? Measurement(value: (meters / 10).rounded() * 10, unit: UnitLength.meters)
+            : Measurement(value: meters / 1000, unit: UnitLength.kilometers)
+        return measurement.formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                                  numberFormatStyle: .number.precision(.fractionLength(meters < 1000 ? 0 : 1))))
     }
 
     /// Versão curta para a ilha compacta e mínima: "5G", "4G".

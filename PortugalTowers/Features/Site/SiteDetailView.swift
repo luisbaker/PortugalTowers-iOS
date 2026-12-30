@@ -49,11 +49,11 @@ struct SiteDetailView: View {
                             Text(Formatters.relativeDirection(bearing: here.bearing(to: site.coordinate), heading: location.heading))
                                 .font(.headline)
                             if let h = detail?.heightM, h > 0 {
-                                Label("\(Int(h)) m de altura", systemImage: "arrow.up.and.down")
+                                Label("\(Formatters.height(h)) de altura", systemImage: "arrow.up.and.down")
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                             if let count = cellCount, count > 0 {
-                                Label(count == 1 ? "1 célula confirmada" : "\(count) células confirmadas",
+                                Label("\(count) células confirmadas",
                                       systemImage: "antenna.radiowaves.left.and.right")
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
@@ -100,7 +100,7 @@ struct SiteDetailView: View {
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
                 Button { openInMaps() } label: {
-                    ActionLabel(title: "Direções", symbol: "arrow.triangle.turn.up.right.diamond.fill")
+                    ActionLabel(title: "Itinerário", symbol: "arrow.triangle.turn.up.right.diamond.fill")
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)
@@ -187,7 +187,7 @@ struct SiteDetailView: View {
                                     .padding(6)
                             }
                         }
-                        .accessibilityLabel("Fotografia de \(photo.nickname ?? "anónimo")")
+                        .accessibilityLabel(photo.nickname.map { Text("Fotografia de \($0)") } ?? Text("Fotografia anónima"))
                     }
                 }
                 .padding(.vertical, 4)
@@ -214,7 +214,7 @@ struct SiteDetailView: View {
         }
     }
 
-    private var uploadLabel: String {
+    private var uploadLabel: LocalizedStringKey {
         switch uploadState {
         case .sending: "A enviar…"
         case .sent: "Enviada"
@@ -240,7 +240,7 @@ struct SiteDetailView: View {
                 } header: {
                     HStack(spacing: 8) {
                         if let op = group.op { OperatorBadge(op: op, size: 20) }
-                        Text(group.op?.rawValue ?? "Operador desconhecido")
+                        group.op.map { Text($0.rawValue) } ?? Text("Operador desconhecido")
                         Spacer()
                         Text(enbLine(group.cells)).monospacedDigit()
                     }
@@ -324,7 +324,7 @@ struct SiteDetailView: View {
         do {
             guard let data = try await item.loadTransferable(type: Data.self),
                   let jpeg = ImageCompressor.jpeg(from: data, maxBytes: 7_500_000) else {
-                uploadState = .failed("Não foi possível ler a imagem.")
+                uploadState = .failed(String(localized: "Não foi possível ler a imagem."))
                 return
             }
             try await APIClient.shared.uploadPhoto(siteID: site.id, jpeg: jpeg, nickname: settings.nickname)
@@ -336,7 +336,7 @@ struct SiteDetailView: View {
 
     private func openInMaps() {
         let item = MKMapItem(location: CLLocation(latitude: site.lat, longitude: site.lon), address: nil)
-        item.name = "Antena \(site.id)"
+        item.name = String(localized: "Antena \(site.id)")
         item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
     }
 }
@@ -364,7 +364,7 @@ private struct FlowChips: View {
 
     @ViewBuilder private var techChips: some View {
         ForEach(technologies, id: \.self) { TechBadge(text: $0) }
-        if ranSharing { TechBadge(text: "RAN partilhada") }
+        if ranSharing { TechBadge(text: String(localized: "RAN partilhada")) }
     }
 }
 
@@ -377,7 +377,7 @@ private struct CellRow: View {
                 Text(cell.bandMHz.map { "\(cell.technology) · \($0) MHz" } ?? cell.technology)
                     .font(.body.weight(.medium))
                 Spacer()
-                Text(cell.measurementCount > 0 ? "\(cell.measurementCount) medições" : "base offline")
+                (cell.measurementCount > 0 ? Text("\(cell.measurementCount) medições") : Text("base offline"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -440,7 +440,7 @@ private struct SectorHeader: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Setor \(sector.map(String.init) ?? "desconhecido"), \(bands), \(pcis)")
+        .accessibilityLabel(sector.map { Text("Setor \($0), \(bands), \(pcis)") } ?? Text("Setor desconhecido, \(bands), \(pcis)"))
     }
 
     private var bands: String {
@@ -451,13 +451,13 @@ private struct SectorHeader: View {
 
     private var pcis: String {
         let p = Set(cells.compactMap(\.pci)).sorted().map(String.init)
-        let n = cells.count == 1 ? "1 célula" : "\(cells.count) células"
+        let n = String(localized: "\(cells.count) células")
         return p.isEmpty ? n : "\(n) · PCI \(p.joined(separator: ", "))"
     }
 }
 
 private struct ActionLabel: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
 
     var body: some View {

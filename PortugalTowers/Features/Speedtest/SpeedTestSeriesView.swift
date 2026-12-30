@@ -25,9 +25,9 @@ struct SpeedTestSeriesSheet: View {
                                                            width: .abbreviated, maximumUnitCount: 3))
     }
 
-    private var startTitle: String {
+    private var startTitle: LocalizedStringKey {
         guard let count else { return "Iniciar" }
-        return count == 1 ? "Iniciar 1 teste" : "Iniciar \(count) testes"
+        return "Iniciar \(count) testes"
     }
 
     var body: some View {
@@ -58,7 +58,9 @@ struct SpeedTestSeriesSheet: View {
                     if count != 1 {
                         Picker("Intervalo", selection: $interval) {
                             ForEach(SpeedTestPlan.intervals, id: \.self) { value in
-                                Text(value == 0 ? "Sem pausa" : value < 60 ? "\(value) s" : "\(value / 60) min").tag(value)
+                                (value == 0 ? Text("Sem pausa")
+                                    : Text(Duration.seconds(value).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))))
+                                    .tag(value)
                             }
                         }
                     }
@@ -68,7 +70,7 @@ struct SpeedTestSeriesSheet: View {
                             Text("Servidor")
                             Spacer(minLength: 4)
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(selectedServer?.label ?? "Automático")
+                                (selectedServer.map { Text($0.label) } ?? Text("Automático"))
                                     .multilineTextAlignment(.trailing)
                                     .fixedSize(horizontal: false, vertical: true)
                                 if let region = selectedServer?.region {
@@ -85,7 +87,7 @@ struct SpeedTestSeriesSheet: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("series.server")
                     .accessibilityLabel("Servidor da série")
-                    .accessibilityValue(selectedServer?.label ?? "Automático")
+                    .accessibilityValue(selectedServer?.label ?? String(localized: "Automático"))
                     .accessibilityHint("Escolhe o servidor desta série")
                 } footer: {
                     Text("Escolhe de 1 a 999 testes. O intervalo começa após cada teste. O iOS pode interromper a execução em segundo plano.")
@@ -144,7 +146,7 @@ struct SpeedTestSeriesSheet: View {
         }
     }
 
-    private var networkMessage: String {
+    private var networkMessage: LocalizedStringKey {
         switch radio.dataPath {
         case .wifi: "A medição usa o Wi-Fi. Os resultados ficam apenas neste dispositivo."
         case .none: "Sem ligação à internet."

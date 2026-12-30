@@ -24,17 +24,17 @@ enum WidgetSpeedRunner {
     static func prepare(count: Int, interval: Int, approval: String) async -> Ticket? {
         let connected = await waitForNetwork()
         guard active == nil, pending == nil, !Task.isCancelled else { return nil }
-        guard !model.isBusy else { message("Já há um teste a decorrer"); return nil }
-        guard connected else { message("Sem rede disponível"); return nil }
+        guard !model.isBusy else { message(String(localized: "Já há um teste a decorrer")); return nil }
+        guard connected else { message(String(localized: "Sem rede disponível")); return nil }
         let plan = SpeedTestPlan(count: count, interval: interval)
-        guard plan.count == count else { message("Escolhe entre 1 e 999 testes"); return nil }
+        guard plan.count == count else { message(String(localized: "Escolhe entre 1 e 999 testes")); return nil }
         let wifi = radio.dataPath == .wifi
         let proposal = WidgetSnapshot.read().confirmation
         if !approval.isEmpty {
             guard let proposal, approval == proposal.token, proposal.count == plan.count,
                   proposal.interval == plan.interval else { return nil }
             guard proposal.expires > .now, proposal.wifi == wifi else {
-                message("Confirma de novo a rede")
+                message(String(localized: "Confirma de novo a rede"))
                 return nil
             }
         } else if wifi || plan.isSeries {
@@ -58,7 +58,7 @@ enum WidgetSpeedRunner {
     static func unavailable(_ token: String) {
         if pending == token {
             pending = nil
-            message("O iOS não iniciou o teste")
+            message(String(localized: "O iOS não iniciou o teste"))
         } else if active == token {
             cancel(token, expired: true)
         }
@@ -69,7 +69,7 @@ enum WidgetSpeedRunner {
             if expired { model.expireWidgetTest() } else { model.stop() }
         } else if pending == token {
             pending = nil
-            message("Teste cancelado")
+            message(String(localized: "Teste cancelado"))
         } else {
             WidgetUpdates.shared.publish(.speed) {
                 if $0.confirmation?.token == token { $0.confirmation = nil }
@@ -93,21 +93,21 @@ enum WidgetSpeedRunner {
             pending = nil
         } else {
             guard short, await waitForNetwork() else {
-                display?("Sem ligação", "Verifica a rede.")
-                if active == nil { message("Sem rede disponível") }
+                display?(String(localized: "Sem ligação"), String(localized: "Verifica a rede."))
+                if active == nil { message(String(localized: "Sem rede disponível")) }
                 return
             }
         }
         guard active == nil, !model.isBusy else {
-            display?("Já há um teste a decorrer", "Aguarda o resultado.")
-            if active == nil { message("Já há um teste a decorrer") }
+            display?(String(localized: "Já há um teste a decorrer"), String(localized: "Aguarda o resultado."))
+            if active == nil { message(String(localized: "Já há um teste a decorrer")) }
             return
         }
         guard !Task.isCancelled, !progress.isCancelled,
               (radio.dataPath == .cellular || radio.dataPath == .wifi),
               ticket == nil || ticket?.wifi == (radio.dataPath == .wifi) else {
-            message("Teste não iniciado")
-            display?("Teste não iniciado", "Confirma a rede.")
+            message(String(localized: "Teste não iniciado"))
+            display?(String(localized: "Teste não iniciado"), String(localized: "Confirma a rede."))
             return
         }
         let plan = SpeedTestPlan(count: short ? min(count, 2) : count, interval: short ? 0 : interval)
@@ -134,10 +134,10 @@ enum WidgetSpeedRunner {
             let expiry = short ? 32 : max(90, (phase == .done ? plan.interval : 0) + 60)
             let label: String
             switch phase {
-            case .download: label = "Download"
-            case .upload: label = "Upload"
-            case .done: label = model.currentTest < plan.count ? "Intervalo" : "A concluir"
-            default: label = "Latência"
+            case .download: label = String(localized: "Download")
+            case .upload: label = String(localized: "Upload")
+            case .done: label = model.currentTest < plan.count ? String(localized: "Intervalo") : String(localized: "A concluir")
+            default: label = String(localized: "Latência")
             }
             WidgetUpdates.shared.publish(.speed, reload: changed) {
                 $0.confirmation = nil
@@ -164,14 +164,14 @@ enum WidgetSpeedRunner {
         watchdog.cancel()
         let completed = model.completedTests
         if completed == plan.count {
-            message(plan.isSeries ? "Série concluída · \(completed)/\(plan.count)" : nil)
+            message(plan.isSeries ? String(localized: "Série concluída · \(completed)/\(plan.count)") : nil)
             let last = SpeedTestPanel(.result, test: completed, plan: plan, ping: model.pingMs,
                                       download: model.downloadMbps, upload: model.uploadMbps)
             display?(last.title, last.subtitle)
         } else {
-            let text = plan.isSeries ? "Série parada · \(completed)/\(plan.count)" : "Teste interrompido"
+            let text = plan.isSeries ? String(localized: "Série parada · \(completed)/\(plan.count)") : String(localized: "Teste interrompido")
             message(text)
-            display?(text, "Verifica a ligação.")
+            display?(text, String(localized: "Verifica a ligação."))
         }
     }
 }

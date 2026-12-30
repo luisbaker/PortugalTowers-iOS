@@ -136,10 +136,10 @@ final class SpeedTestModel {
             defer {
                 if let reason = monitor.abortReason {
                     if finishedAt != nil {
-                        stoppedAfterResult = reason == .stopped ? "Série interrompida." : reason.rawValue
+                        stoppedAfterResult = reason == .stopped ? String(localized: "Série interrompida.") : reason.message
                     } else {
                         reset()
-                        phase = .aborted(reason.rawValue)
+                        phase = .aborted(reason.message)
                     }
                 }
                 monitor.stop()
@@ -181,9 +181,9 @@ final class SpeedTestModel {
                     onWiFi: onWiFi, server: serverLabel, jitterMs: jitterMs, peakDownloadMbps: download.peakMbps))
                 onResult?()
                 if manual {
-                    submission = .skipped("Servidor manual. O resultado fica apenas no iPhone.")
+                    submission = .skipped(String(localized: "Servidor manual. O resultado fica apenas no iPhone."))
                 } else if onWiFi {
-                    submission = .skipped("Feito em Wi-Fi, por isso não vai para a comunidade.")
+                    submission = .skipped(String(localized: "Feito em Wi-Fi, por isso não vai para a comunidade."))
                 } else {
                     await submit(download: download, upload: upload, technology: dataSim?.technology,
                                  op: op, slot: onWiFi ? nil : dataSim?.slot, settings: settings,
@@ -266,10 +266,10 @@ final class SpeedTestModel {
                 return true
             } catch let aborted as SpeedTestAborted {
                 // Não é falha do servidor: deitar fora tudo e parar.
-                Self.log.notice("teste cancelado: \(aborted.reason.rawValue, privacy: .public)")
+                Self.log.notice("teste cancelado: \(String(describing: aborted.reason), privacy: .public)")
                 download = nil; upload = nil
                 downloadMbps = nil; uploadMbps = nil; pingMs = nil; liveSamples = []
-                phase = .aborted(aborted.reason.rawValue)
+                phase = .aborted(aborted.reason.message)
                 return false
             } catch {
                 guard abortReason() == nil else { return false }
@@ -278,11 +278,15 @@ final class SpeedTestModel {
                 continue
             }
         }
-        let detail = lastError.map { " (\($0))" } ?? ""
-        if let chosen {
-            phase = .failed("O servidor \(chosen.label) não respondeu\(detail). Escolhe outro servidor ou o modo automático.")
-        } else {
-            phase = .failed("Nenhum servidor respondeu\(detail). Tenta outra vez daqui a pouco.")
+        switch (chosen, lastError) {
+        case let (chosen?, detail?):
+            phase = .failed(String(localized: "O servidor \(chosen.label) não respondeu (\(detail)). Escolhe outro servidor ou o modo automático."))
+        case let (chosen?, nil):
+            phase = .failed(String(localized: "O servidor \(chosen.label) não respondeu. Escolhe outro servidor ou o modo automático."))
+        case let (nil, detail?):
+            phase = .failed(String(localized: "Nenhum servidor respondeu (\(detail)). Tenta outra vez daqui a pouco."))
+        case (nil, nil):
+            phase = .failed(String(localized: "Nenhum servidor respondeu. Tenta outra vez daqui a pouco."))
         }
         return false
     }
@@ -292,11 +296,11 @@ final class SpeedTestModel {
         if let failure = error as? SpeedTestFailure { return failure.message }
         if let urlError = error as? URLError {
             switch urlError.code {
-            case .timedOut: return "sem resposta a tempo"
-            case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: return "não foi possível ligar ao servidor"
-            case .notConnectedToInternet, .networkConnectionLost: return "sem ligação à internet"
+            case .timedOut: return String(localized: "sem resposta a tempo")
+            case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: return String(localized: "não foi possível ligar ao servidor")
+            case .notConnectedToInternet, .networkConnectionLost: return String(localized: "sem ligação à internet")
             case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
-                 .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot: return "falha na ligação segura (TLS)"
+                 .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot: return String(localized: "falha na ligação segura (TLS)")
             default: return urlError.localizedDescription
             }
         }
@@ -330,7 +334,7 @@ final class SpeedTestModel {
                         op: Operator?, slot: Int?, settings: AppSettings, fix: CLLocation?) async {
         // Um resultado a 0 é um teste falhado, não uma medição.
         guard download.megabitsPerSecond > 0, upload.megabitsPerSecond > 0 else {
-            submission = .skipped("O resultado ficou a zero e não foi enviado.")
+            submission = .skipped(String(localized: "O resultado ficou a zero e não foi enviado."))
             return
         }
         let tech: String
@@ -338,15 +342,15 @@ final class SpeedTestModel {
         case .lte: tech = "4G"
         case .nr, .nrNSA: tech = "5G"
         default:
-            submission = .skipped("Só os testes em 4G e 5G vão para a comunidade.")
+            submission = .skipped(String(localized: "Só os testes em 4G e 5G vão para a comunidade."))
             return
         }
         guard let op else {
-            submission = .skipped("Escolhe o operador do cartão nas Definições para o teste ir para a comunidade.")
+            submission = .skipped(String(localized: "Escolhe o operador do cartão nas Definições para o teste ir para a comunidade."))
             return
         }
         guard let fix, abs(fix.timestamp.timeIntervalSinceNow) <= 60 else {
-            submission = .skipped("Sem localização recente. O resultado ficou guardado no iPhone.")
+            submission = .skipped(String(localized: "Sem localização recente. O resultado ficou guardado no iPhone."))
             return
         }
 
@@ -370,7 +374,7 @@ final class SpeedTestModel {
             if response.ranked == false {
                 if response.reason == "operator_mismatch", let slot, settings.manualOperator(slot: slot) != nil {
                     submission = .notRanked(serverOp.map {
-                        "Escolheste \(op.rawValue), mas o teste passou pela rede \($0.rawValue). Muda o operador do cartão para «Automático» ou \($0.rawValue)."
+                        String(localized: "Escolheste \(op.rawValue), mas o teste passou pela rede \($0.rawValue). Muda o operador do cartão para «Automático» ou \($0.rawValue).")
                     } ?? Self.explain(response.reason))
                 } else {
                     submission = .notRanked(Self.explain(response.reason))
@@ -379,18 +383,18 @@ final class SpeedTestModel {
                 submission = .ranked(response.operatorName)
             }
         } catch let error as CellularHTTPError where error == .cellularUnavailable {
-            submission = .failed("Os dados móveis deixaram de estar disponíveis e o resultado não foi enviado.")
+            submission = .failed(String(localized: "Os dados móveis deixaram de estar disponíveis e o resultado não foi enviado."))
         } catch {
-            submission = .failed("Não deu para enviar o resultado: \(error.localizedDescription)")
+            submission = .failed(String(localized: "Não foi possível enviar o resultado: \(error.localizedDescription)"))
         }
     }
 
     private static func explain(_ reason: String?) -> String {
         switch reason {
-        case "ip_not_mobile": "O servidor não reconheceu a ligação como rede móvel portuguesa (VPN, roaming ou Wi-Fi), por isso não conta para o ranking."
-        case "operator_mismatch": "O operador escolhido não coincide com a rede por onde passou o teste. Confirma o operador do cartão nas Definições."
-        case "ip_lookup_unavailable": "O servidor não conseguiu verificar a rede agora. O teste ficou guardado mas não conta para o ranking."
-        default: "O teste ficou guardado mas não conta para o ranking."
+        case "ip_not_mobile": String(localized: "O servidor não reconheceu a ligação como rede móvel portuguesa (VPN, roaming ou Wi-Fi), por isso não conta para o ranking.")
+        case "operator_mismatch": String(localized: "O operador escolhido não coincide com a rede por onde passou o teste. Confirma o operador do cartão nas Definições.")
+        case "ip_lookup_unavailable": String(localized: "O servidor não conseguiu verificar a rede agora. O teste ficou guardado mas não conta para o ranking.")
+        default: String(localized: "O teste ficou guardado mas não conta para o ranking.")
         }
     }
 }

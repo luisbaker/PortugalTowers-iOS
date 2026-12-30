@@ -1,0 +1,25 @@
+# Textos do código que o verificar_traducoes.py apanha mas que não vão aos catálogos:
+# não passam por uma pesquisa de tradução (String simples, cabeçalhos HTTP, abreviaturas técnicas,
+# unidades) e por isso ficam iguais em todas as línguas. Um por linha, com ¤ no lugar de cada \(…).
+# Espaços no início e no fim contam.
+ MHz
+¤ MHz
+¤ · ¤ MHz
+¤ · PCI ¤
+CID ¤
+LCID ¤
+PCI ¤
+S¤
+eNB 
+¤ Mbps
+± ¤ Mbps
+¤ ms
+¤ km/h
+— km/h
+¤ · ¤ s
+PT-¤
+¤ ¤ HTTP/1.1
+accept-encoding
+content-length
+transfer-encoding
+speedTestHistory

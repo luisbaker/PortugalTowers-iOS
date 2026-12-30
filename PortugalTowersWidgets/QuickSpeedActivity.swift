@@ -43,9 +43,9 @@ struct SpeedActivityWidget: Widget {
 
     private func readings(_ context: ActivityViewContext<QuickSpeedAttributes>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(context.isStale ? "Teste sem atualização" : context.state.title)
+            (context.isStale ? Text("Teste sem atualização") : Text(context.state.title))
                 .font(.headline)
-            Text(context.isStale ? "Confirma o resultado no widget." : context.state.subtitle)
+            (context.isStale ? Text("Confirma o resultado no widget.") : Text(context.state.subtitle))
                 .font(.subheadline).foregroundStyle(.secondary)
             if !context.isStale && !context.state.finished {
                 ProgressView(value: context.state.fraction).tint(.orange)

@@ -134,7 +134,7 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
         let ok = (200..<300).contains(status)
         // O delegate cancela propositadamente respostas de erro antes de ler o corpo.
         // Conservar o código HTTP em vez de mostrar um cancelamento ou um débito nulo.
-        if status > 0 && !ok { throw SpeedTestFailure(message: "O servidor devolveu HTTP \(status)") }
+        if status > 0 && !ok { throw SpeedTestFailure(message: String(localized: "O servidor devolveu HTTP \(status)")) }
         if let error {
             guard (error as? URLError)?.code == .cancelled else { throw error }
             // Na descarga os bytes já contaram. Um POST incompleto nunca conta.

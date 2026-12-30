@@ -118,7 +118,7 @@ private struct WidgetSurface: View {
 
 private struct WidgetTitle: View {
     let symbol: String
-    let text: String
+    let text: LocalizedStringKey
     var trailing: String? = nil
     var body: some View {
         HStack(spacing: 5) {
@@ -147,7 +147,7 @@ private struct ReadingTime: View {
 }
 
 private struct NoData: View {
-    var message: String
+    var message: LocalizedStringKey
     var body: some View {
         Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(3).minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,7 +162,7 @@ struct SpeedWidgetView: View {
     @Environment(\.widgetFamily) private var family
     private var small: Bool { family == .systemSmall }
     private var note: String? {
-        if let run = data.run, run.expires <= date { return "Sem atualização do teste" }
+        if let run = data.run, run.expires <= date { return String(localized: "Sem atualização do teste") }
         return data.speedMessage
     }
 
@@ -188,9 +188,9 @@ struct SpeedWidgetView: View {
                         .buttonStyle(.borderedProminent).tint(.red).controlSize(.small)
                 }
             } else if #available(iOS 27, *), let ask = data.confirmation, ask.expires > date {
-                let pause = ask.interval == 0 ? "sem pausa" : ask.interval >= 60
-                    ? "pausa \(ask.interval / 60) min" : "pausa \(ask.interval) s"
-                Text(ask.count == 1 ? "Teste em Wi-Fi" : "\(ask.count) testes · \(pause)")
+                let pause = Duration.seconds(ask.interval).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
+                (ask.count == 1 ? Text("Teste em Wi-Fi")
+                    : ask.interval == 0 ? Text("\(ask.count) testes · sem pausa") : Text("\(ask.count) testes · pausa \(pause)"))
                     .font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.75)
                 Text(ask.wifi ? "Wi-Fi · Só no iPhone" : "Consome dados móveis")
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.75)
@@ -264,7 +264,7 @@ struct SpeedWidgetView: View {
     private var seriesLabel: some View {
         HStack(spacing: 3) {
             Image(systemName: "repeat")
-            Text(small ? "×\(tests)" : "Série ×\(tests)")
+            (small ? Text(verbatim: "×\(tests)") : Text("Série ×\(tests)"))
         }
         .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
         .accessibilityLabel("Série de \(tests) testes, intervalo de \(interval) segundos")
@@ -276,9 +276,9 @@ struct SpeedWidgetView: View {
         metric("timer", "Ping", result.ping, color: .secondary, ping: true)
     }
 
-    private func metric(_ symbol: String, _ title: String, _ value: Double, color: Color, ping: Bool = false) -> some View {
+    private func metric(_ symbol: String, _ title: LocalizedStringKey, _ value: Double, color: Color, ping: Bool = false) -> some View {
         let unit = ping ? "ms" : "Mbps"
-        let number = String(format: ping || value >= 100 ? "%.0f" : "%.1f", value).replacingOccurrences(of: ".", with: ",")
+        let number = value.formatted(.number.precision(.fractionLength(ping || value >= 100 ? 0 : 1)).grouping(.never))
         return Group {
             if small {
                 HStack(spacing: 4) {
@@ -299,7 +299,7 @@ struct SpeedWidgetView: View {
         }
         .lineLimit(1).minimumScaleFactor(0.65)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title) \(number) \(unit)")
+        .accessibilityLabel(Text(title) + Text(verbatim: " \(number) \(unit)"))
     }
 }
 
@@ -350,10 +350,10 @@ struct NationalWidgetView: View {
 }
 
 private func count(_ value: Int?) -> String {
-    value.map { $0.formatted(.number.locale(Locale(identifier: "pt_PT"))) } ?? "—"
+    value.map { $0.formatted(.number) } ?? "—"
 }
 
-private func towerNumber(_ value: Int?, title: String, compact: Bool = false) -> some View {
+private func towerNumber(_ value: Int?, title: LocalizedStringKey, compact: Bool = false) -> some View {
     VStack(alignment: .leading, spacing: 0) {
         Text(count(value)).font(.system(compact ? .title2 : .title, design: .rounded, weight: .bold)).monospacedDigit()
         Text(title).font(.caption).foregroundStyle(.secondary)
@@ -422,11 +422,12 @@ struct NearbyWidgetView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .foregroundStyle(WidgetColors.action)
-                    Text("Torre \(String(tower.id))").fontWeight(.semibold)
-                    Text(tower.shared ? "Partilhada" : "Só \(nearby.network)")
+                    Text("Torre \(tower.id)").fontWeight(.semibold)
+                    (tower.shared ? Text("Partilhada") : Text("Só \(nearby.network)"))
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
-                    Text("\(tower.meters) m").monospacedDigit().fontWeight(.semibold)
+                    Text(Measurement(value: Double(tower.meters), unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .asProvided)))
+                        .monospacedDigit().fontWeight(.semibold)
                 }
                 .font(.subheadline)
                 .lineLimit(1).minimumScaleFactor(0.75)

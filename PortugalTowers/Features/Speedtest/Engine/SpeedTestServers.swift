@@ -53,7 +53,7 @@ nonisolated struct SpeedTestServer: Hashable, Sendable {
         base.path = "/upload"
         base.queryItems = nil
         guard let upload = base.url else { return nil }
-        operatorName = "Manual"
+        operatorName = String(localized: "Manual", comment: "Servidor de teste escrito à mão")
         city = host
         region = nil
         self.host = host

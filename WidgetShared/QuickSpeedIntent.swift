@@ -85,8 +85,8 @@ private enum QuickSpeedSession {
         for stale in Panel.activities { await stale.end(nil, dismissalPolicy: .immediate) }
         guard !Task.isCancelled else { return }
 
-        let initial = QuickSpeedAttributes.ContentState(title: "Teste na rede ativa",
-                                                        subtitle: "A preparar…", fraction: 0)
+        let initial = QuickSpeedAttributes.ContentState(title: String(localized: "Teste na rede ativa"),
+                                                        subtitle: String(localized: "A preparar…"), fraction: 0)
         let progress = Progress(totalUnitCount: 1)
         // O utilizador pode ter desativado as atividades em direto.
         let panel = try? Panel.request(attributes: .init(token: token),
@@ -106,9 +106,9 @@ private enum QuickSpeedSession {
         }
         await pending?.value
         guard let panel else { return }
-        var final = last ?? .init(title: "Teste indisponível", subtitle: "Tenta novamente.", fraction: 0)
+        var final = last ?? .init(title: String(localized: "Teste indisponível"), subtitle: String(localized: "Tenta novamente."), fraction: 0)
         if Task.isCancelled {
-            final = .init(title: "Teste interrompido", subtitle: "A ação terminou.", fraction: 0)
+            final = .init(title: String(localized: "Teste interrompido"), subtitle: String(localized: "A ação terminou."), fraction: 0)
         }
         final.finished = true
         await panel.end(.init(state: final, staleDate: nil), dismissalPolicy: .after(.now.addingTimeInterval(15)))

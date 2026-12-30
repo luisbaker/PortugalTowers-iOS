@@ -150,9 +150,16 @@
 				};
 			};
 			buildConfigurationList = 7A8000000000000000000001 /* Build configuration list for PBXProject "PortugalTowers" */;
-			developmentRegion = "pt-PT";
+			developmentRegion = "en-GB";
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				"en-GB",
+				"zh-Hans",
+				hi,
+				es,
+				ar,
+				"fr-FR",
+				bn,
 				"pt-PT",
 				Base,
 			);
@@ -266,7 +273,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a foto com a comunidade.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a fotografia com a comunidade.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "A localização permite mostrar antenas próximas e seguir o percurso no Modo carro. Os testes 4G e 5G elegíveis enviam o resultado e a localização para o mapa da comunidade.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -304,7 +311,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a foto com a comunidade.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a fotografia com a comunidade.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "A localização permite mostrar antenas próximas e seguir o percurso no Modo carro. Os testes 4G e 5G elegíveis enviam o resultado e a localização para o mapa da comunidade.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

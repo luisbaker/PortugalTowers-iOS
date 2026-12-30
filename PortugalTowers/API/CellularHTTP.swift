@@ -184,10 +184,10 @@ nonisolated enum CellularHTTPError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .cellularUnavailable: "Os dados móveis não estão disponíveis."
-        case .timedOut: "A rede móvel demorou demasiado a responder."
-        case .malformedResponse: "Resposta inesperada do servidor."
-        case .badRequest: "Pedido inválido."
+        case .cellularUnavailable: String(localized: "Os dados móveis não estão disponíveis.")
+        case .timedOut: String(localized: "A rede móvel demorou demasiado a responder.")
+        case .malformedResponse: String(localized: "Resposta inesperada do servidor.")
+        case .badRequest: String(localized: "Pedido inválido.")
         }
     }
 }

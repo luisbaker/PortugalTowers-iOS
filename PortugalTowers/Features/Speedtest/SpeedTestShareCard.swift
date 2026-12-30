@@ -61,15 +61,14 @@ struct SpeedTestShareCard: View {
                 .foregroundStyle(text)
             Spacer()
             Text([data.location,
-                  data.date.formatted(.dateTime.day().month(.wide).year().hour().minute()
-                      .locale(Locale(identifier: "pt_PT")))]
+                  data.date.formatted(.dateTime.day().month(.wide).year().hour().minute())]
                 .compactMap { $0 }.joined(separator: " · "))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(muted)
         }
     }
 
-    private func speed(_ title: String, _ mbps: Double, tint: Color, symbol: String) -> some View {
+    private func speed(_ title: LocalizedStringKey, _ mbps: Double, tint: Color, symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(title, systemImage: symbol)
                 .font(.system(size: 15, weight: .semibold))
@@ -91,13 +90,13 @@ struct SpeedTestShareCard: View {
 
     private var details: some View {
         HStack(spacing: 36) {
-            detail("Ping", String(format: "%.0f ms", data.pingMs))
-            if let jitter = data.jitterMs { detail("Jitter", String(format: "%.0f ms", jitter)) }
+            detail("Ping", "\(Self.milliseconds(data.pingMs)) ms")
+            if let jitter = data.jitterMs { detail("Jitter", "\(Self.milliseconds(jitter)) ms") }
             if let peak = data.peakDownloadMbps { detail("Pico", "\(Self.speed(peak)) Mbps") }
         }
     }
 
-    private func detail(_ title: String, _ value: String) -> some View {
+    private func detail(_ title: LocalizedStringKey, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
                 .font(.system(size: 14, weight: .medium))
@@ -114,7 +113,7 @@ struct SpeedTestShareCard: View {
             if !data.onWiFi, let op = data.operatorName.flatMap(Operator.init(apiName:)) {
                 OperatorBadge(op: op, size: 24)
             }
-            Text([data.onWiFi ? "Wi-Fi" : (data.operatorName ?? "Rede móvel"),
+            Text([data.onWiFi ? "Wi-Fi" : (data.operatorName ?? String(localized: "Rede móvel")),
                   data.onWiFi ? nil : data.technology].compactMap { $0 }.joined(separator: " · "))
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(text)
@@ -133,7 +132,11 @@ struct SpeedTestShareCard: View {
     }
 
     static func speed(_ mbps: Double) -> String {
-        String(format: "%.1f", max(mbps, 0)).replacingOccurrences(of: ".", with: ",")
+        max(mbps, 0).formatted(.number.precision(.fractionLength(1)).grouping(.never))
+    }
+
+    static func milliseconds(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0)).grouping(.never))
     }
 
     /// Renderiza o cartão a 1600×900 para partilhar.

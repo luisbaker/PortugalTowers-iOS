@@ -9,9 +9,9 @@ final class AppSettings {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .automatic: "Automático"
-            case .light: "Claro"
-            case .dark: "Escuro"
+            case .automatic: String(localized: "Automático", comment: "Tema da app")
+            case .light: String(localized: "Claro", comment: "Tema da app")
+            case .dark: String(localized: "Escuro", comment: "Tema da app")
             }
         }
         var colorScheme: ColorScheme? {
