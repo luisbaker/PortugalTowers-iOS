@@ -24,7 +24,7 @@ final class OperatorDetector {
     @ObservationIgnored private var lastAttempt: [Int: Date] = [:]
     @ObservationIgnored private let client = APIClient()
     private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "OperatorDetector")
-    private static let minimumInterval: TimeInterval = 30 * 60
+    private static let minimumInterval: TimeInterval = 10 * 60
 
     /// Deteta para o SIM de dados atual. `force` ignora o intervalo mínimo (ex.: botão nas Definições).
     func detect(radio: RadioStatus, settings: AppSettings, force: Bool = false) async {

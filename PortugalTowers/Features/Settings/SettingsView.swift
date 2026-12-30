@@ -4,6 +4,7 @@ import CoreLocation
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(RadioStatus.self) private var radio
+    @Environment(OperatorDetector.self) private var operatorDetector
     @Environment(LocationService.self) private var location
     @Environment(SiteDirectory.self) private var directory
     @Environment(\.dismiss) private var dismiss
@@ -79,11 +80,14 @@ struct SettingsView: View {
     private var simSection: some View {
         Section {
             ForEach(1...max(2, radio.sims.count), id: \.self) { slot in
+                // A seleção é a escolha manual: nil = Automático. Mostrar aqui o operador efetivo
+                // (manual ou detetado) impedia que "Automático" ficasse escolhido.
                 Picker(selection: Binding(
-                    get: { settings.operatorFor(slot: slot) },
-                    set: { settings.setOperator($0, slot: slot) }
+                    get: { settings.manualOperator(slot: slot) },
+                    set: { chooseOperator($0, slot: slot) }
                 )) {
-                    Text("Não definido").tag(Operator?.none)
+                    Text(settings.detectedOperator(slot: slot).map { "Automático (\($0.rawValue))" } ?? "Automático")
+                        .tag(Operator?.none)
                     ForEach(Operator.allCases) { op in
                         // O Picker também apresenta a opção selecionada na linha do formulário.
                         Text(op.rawValue).tag(Optional(op))
@@ -102,11 +106,9 @@ struct SettingsView: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("SIM \(slot)")
-                            if settings.isOperatorDetected(slot: slot) {
-                                Text("Detetado pela rede móvel")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+                            Text(operatorSource(slot: slot))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -118,6 +120,25 @@ struct SettingsView: View {
         } footer: {
             Text("O iOS não diz às apps qual é o operador do cartão. A app descobre o do cartão de dados pela rede móvel, como o nPerf; o outro escolhes tu. A WTF e a WOO usam a rede da NOS, a UZO e a Moche a da MEO, e a Yorn a da Vodafone.")
         }
+    }
+
+    private func chooseOperator(_ op: Operator?, slot: Int) {
+        settings.setOperator(op, slot: slot)
+        // Automático no cartão de dados: detetar já, sem esperar pelo intervalo.
+        if op == nil, radio.sims.first(where: \.carriesData)?.slot == slot {
+            Task { await operatorDetector.detect(radio: radio, settings: settings, force: true) }
+        }
+    }
+
+    private func operatorSource(slot: Int) -> String {
+        if settings.manualOperator(slot: slot) != nil { return "Escolhido por ti" }
+        if settings.detectedOperator(slot: slot) != nil { return "Automático · detetado pela rede móvel" }
+        if case .detecting = operatorDetector.state, radio.sims.first(where: \.carriesData)?.slot == slot {
+            return "Automático · a detetar…"
+        }
+        return radio.sims.first(where: \.carriesData)?.slot == slot
+            ? "Automático · liga os dados móveis para detetar"
+            : "Automático · só o cartão de dados é detetado"
     }
 
     // MARK: Permissões

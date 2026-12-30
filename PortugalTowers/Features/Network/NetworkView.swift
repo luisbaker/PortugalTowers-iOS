@@ -10,6 +10,7 @@ struct NetworkView: View {
     @Environment(RadioStatus.self) private var radio
     @Environment(AppSettings.self) private var settings
     @Environment(SiteDirectory.self) private var directory
+    @Environment(OperatorDetector.self) private var operatorDetector
     let nearby: NearbySitesModel
     @State private var showExplanation = false
     @State private var showCarMode = false
@@ -98,7 +99,13 @@ struct NetworkView: View {
 
     private func heroSection(sim: RadioStatus.SimLine, op: Operator?, primary: NearbySitesModel.Nearby?) -> some View {
         Section {
-            SimHeader(sim: sim, op: op, onPick: { settings.setOperator($0, slot: sim.slot) })
+            SimHeader(sim: sim, op: op, manual: settings.manualOperator(slot: sim.slot),
+                      detected: settings.detectedOperator(slot: sim.slot)) { choice in
+                settings.setOperator(choice, slot: sim.slot)
+                if choice == nil, sim.carriesData {
+                    Task { await operatorDetector.detect(radio: radio, settings: settings, force: true) }
+                }
+            }
             if let op, let likely = primary {
                 NavigationLink(value: likely.site) {
                     HeroCard(title: "Antena provável", item: likely, heading: location.heading,
@@ -309,14 +316,18 @@ private struct Triangle: Shape {
 /// Cabeçalho de cada cartão SIM: operador (escolhido pelo utilizador) e tecnologia atual.
 private struct SimHeader: View {
     let sim: RadioStatus.SimLine
+    /// Operador efetivo (manual ou detetado), para o logótipo e o nome.
     let op: Operator?
+    /// Escolha manual: é a seleção do menu, nil = Automático.
+    let manual: Operator?
+    let detected: Operator?
     let onPick: (Operator?) -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             Menu {
-                Picker("Operador", selection: Binding(get: { op }, set: onPick)) {
-                    Text("Automático").tag(Operator?.none)
+                Picker("Operador", selection: Binding(get: { manual }, set: onPick)) {
+                    Text(detected.map { "Automático (\($0.rawValue))" } ?? "Automático").tag(Operator?.none)
                     ForEach(Operator.allCases) { Text($0.rawValue).tag(Optional($0)) }
                 }
             } label: {

@@ -71,8 +71,12 @@ final class AppSettings {
         manualOperator(slot: slot) == nil && detectedOperator(slot: slot) != nil
     }
 
+    /// `nil` = Automático. Escolher Automático apaga também o operador detetado antes: podia ser de
+    /// outro cartão na mesma ranhura (trocar de eSIM não muda a ranhura) e, se ficasse, o seletor
+    /// voltava a mostrá-lo como se a escolha manual não tivesse saído. A deteção seguinte decide.
     func setOperator(_ op: Operator?, slot: Int) {
         simOperatorRaw["\(slot)"] = op?.rawValue
+        if op == nil { detectedOperatorRaw["\(slot)"] = nil }
     }
 
     func setDetectedOperator(_ op: Operator?, slot: Int) {

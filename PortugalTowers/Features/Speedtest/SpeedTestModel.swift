@@ -186,7 +186,8 @@ final class SpeedTestModel {
                     submission = .skipped("Feito em Wi-Fi, por isso não vai para a comunidade.")
                 } else {
                     await submit(download: download, upload: upload, technology: dataSim?.technology,
-                                 op: op, settings: settings, fix: carLocation?() ?? location.location)
+                                 op: op, slot: onWiFi ? nil : dataSim?.slot, settings: settings,
+                                 fix: carLocation?() ?? location.location)
                 }
                 guard number < plan.count else { return }
                 nextTestAt = plan.interval > 0 ? Date.now.addingTimeInterval(TimeInterval(plan.interval)) : nil
@@ -326,7 +327,7 @@ final class SpeedTestModel {
     // MARK: Envio para a comunidade
 
     private func submit(download: SpeedTestResult, upload: SpeedTestResult, technology: RadioStatus.Technology?,
-                        op: Operator?, settings: AppSettings, fix: CLLocation?) async {
+                        op: Operator?, slot: Int?, settings: AppSettings, fix: CLLocation?) async {
         // Um resultado a 0 é um teste falhado, não uma medição.
         guard download.megabitsPerSecond > 0, upload.megabitsPerSecond > 0 else {
             submission = .skipped("O resultado ficou a zero e não foi enviado.")
@@ -360,8 +361,20 @@ final class SpeedTestModel {
         )
         do {
             let response = try await APIClient().submitSpeedTest(body)
+            // O servidor vê o operador pelo IP. Em Automático, isso corrige um operador detetado
+            // antes que já não é o do cartão (troca de eSIM na mesma ranhura).
+            let serverOp = response.operatorName.flatMap(Operator.init(apiName:))
+            if let serverOp, let slot, settings.manualOperator(slot: slot) == nil {
+                settings.setDetectedOperator(serverOp, slot: slot)
+            }
             if response.ranked == false {
-                submission = .notRanked(Self.explain(response.reason))
+                if response.reason == "operator_mismatch", let slot, settings.manualOperator(slot: slot) != nil {
+                    submission = .notRanked(serverOp.map {
+                        "Escolheste \(op.rawValue), mas o teste passou pela rede \($0.rawValue). Muda o operador do cartão para «Automático» ou \($0.rawValue)."
+                    } ?? Self.explain(response.reason))
+                } else {
+                    submission = .notRanked(Self.explain(response.reason))
+                }
             } else {
                 submission = .ranked(response.operatorName)
             }
