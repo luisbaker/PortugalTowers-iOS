@@ -2,14 +2,33 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>PTAppSecret</key>
-	<string>$(PT_APP_SECRET)</string>
-	<!-- Só o modo carro usa a localização em segundo plano (CLBackgroundActivitySession), e só
-	     enquanto está ligado: com o ecrã bloqueado continua a seguir a antena mais próxima e a
-	     tecnologia da rede, e mostra-as na Dynamic Island. -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Para guardar nas Fotografias o cartão do teste de velocidade que escolheres.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).navigation</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>portugaltowers</string>
+			</array>
+		</dict>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).speedtest</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>processing</string>
 		<string>location</string>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>PTAppSecret</key>
+	<string>$(PT_APP_SECRET)</string>
 </dict>
 </plist>

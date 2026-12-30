@@ -7,7 +7,7 @@ import os
 ///
 /// Regras que não se podem perder:
 /// - Um teste que começa na rede móvel tem de acabar na rede móvel. O `CellularGuard` vigia a
-///   ligação do princípio ao fim; se passar para Wi-Fi, VPN ou cair, o teste é **cancelado**, o que
+///   ligação do princípio ao fim; se passar para Wi-Fi, o teste é **cancelado**, o que
 ///   foi medido é deitado fora e nada é enviado. Não se tenta outro servidor (mediria o mesmo Wi-Fi).
 /// - Um teste feito em Wi-Fi corre na mesma, mas nunca é enviado para a comunidade.
 /// - O resultado é enviado pela rede móvel (`CellularHTTP`): é o servidor que decide o operador
@@ -31,7 +31,7 @@ final class SpeedTestModel {
     }
 
     private(set) var phase: Phase = .idle
-    private(set) var phaseProgress = 0.0
+    private(set) var phaseProgress = 0.0 { didSet { reportProgress() } }
     private(set) var pingMs: Double?
     private(set) var jitterMs: Double?
     private(set) var downloadMbps: Double?
@@ -50,12 +50,22 @@ final class SpeedTestModel {
     /// Duração de cada fase (descarga e envio), como o seletor do Android.
     var durationSeconds = 15
 
-    @ObservationIgnored private let stopFlag = StopFlag()
+    private(set) var plan = SpeedTestPlan.single
+    private(set) var currentTest = 1
+    private(set) var completedTests = 0
+    private(set) var secondsUntilNext: Int?
+    private(set) var nextTestAt: Date?
+    private(set) var isBusy = false
+    private(set) var runID = UUID()
+    private var inCar = false
+    private(set) var stoppedAfterResult: String?
+    let background = SpeedTestBackground.shared
+    @ObservationIgnored private var networkGuard: CellularGuard?
     @ObservationIgnored private var runTask: Task<Void, Never>?
+    @ObservationIgnored private var attemptID = UUID()
     private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "SpeedTest")
     private static let maxServerAttempts = 3
 
-    /// Progresso total (latência, descarga e envio valem um terço cada).
     var overallProgress: Double {
         switch phase {
         case .idle, .aborted, .failed: 0
@@ -66,49 +76,129 @@ final class SpeedTestModel {
         }
     }
 
-    func stop() { stopFlag.set() }
-
-    /// `locate` dá a posição no fim do teste, para o envio: o separador Velocidade passa a do
-    /// `LocationService`; o modo carro passa a sua, que continua a atualizar com o ecrã bloqueado.
-    func start(radio: RadioStatus, settings: AppSettings, locate: @escaping @MainActor () -> CLLocation?) {
-        guard !phase.isRunning else { return }
-        reset()
-        stopFlag.reset()
-
-        let onWiFi = radio.dataPath == .wifi
-        ranOnWiFi = onWiFi
-        let dataSim = radio.sims.first(where: \.carriesData)
-        let op = dataSim.flatMap { settings.operatorFor(slot: $0.slot) }
-        testedOperator = onWiFi ? nil : op
-        testedTechnology = onWiFi ? "Wi-Fi" : dataSim?.technology.rawValue
-
-        // Só na rede móvel há algo a proteger: começa a vigiar antes do primeiro byte.
-        let cellularGuard: CellularGuard? = onWiFi ? nil : CellularGuard()
-        cellularGuard?.start()
-        let stopFlag = self.stopFlag
-        let abortReason: @Sendable () -> CellularGuard.Reason? = {
-            if stopFlag.isSet { return .stopped }
-            return cellularGuard?.abortReason
+    private func reportProgress() {
+        let stage: SpeedTestPanel.Stage
+        switch phase {
+        case .ping: stage = .ping
+        case .download: stage = .download
+        case .upload: stage = .upload
+        case .done: stage = .result
+        default: return
         }
+        let display = SpeedTestPanel(stage, test: currentTest, plan: plan, ping: pingMs,
+                                     download: downloadMbps, upload: uploadMbps, waiting: secondsUntilNext)
+        background.update(test: currentTest, fraction: overallProgress, waiting: secondsUntilNext, display: display)
+    }
 
+    func enteredBackground() {
+        guard isBusy else { return }
+        if inCar {
+            let status = AppServices.location.authorization
+            if status != .authorizedWhenInUse && status != .authorizedAlways { cancel(.foregroundRequired) }
+        } else if background.state != .running { cancel(.foregroundRequired) }
+    }
+
+    func stop() { cancel(.stopped) }
+
+    func expireWidgetTest() { cancel(.backgroundExpired) }
+
+    func waitForCompletion() async { await runTask?.value }
+
+    private func cancel(_ reason: CellularGuard.Reason) {
+        networkGuard?.cancel(reason)
+        runTask?.cancel()
+    }
+
+    func start(radio: RadioStatus, settings: AppSettings, location: LocationService,
+               plan: SpeedTestPlan = .single, intent: Progress? = nil,
+               carLocation: (() -> CLLocation?)? = nil, onResult: (() -> Void)? = nil,
+               onPanel: (@MainActor (String, String) -> Void)? = nil) {
+        guard !isBusy, radio.dataPath != .none else { return }
+        runID = UUID()
+        inCar = carLocation != nil
+        let onWiFi = radio.dataPath == .wifi
+        let manual = settings.speedTestServerHost == SpeedTestServers.manualTag
+        let firstSIM = radio.sims.first(where: \.carriesData)?.id
+        let chosen = SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        let monitor = CellularGuard()
+        networkGuard = monitor
+        monitor.start(onWiFi: onWiFi)
+        self.plan = plan
+        currentTest = 1
+        completedTests = 0
+        stoppedAfterResult = nil
+        isBusy = true
+        reset()
         phase = .ping
+        background.begin(plan, inCar: inCar, intent: intent, onPanel: onPanel) { [weak self] in self?.cancel(.backgroundExpired) }
+
         runTask = Task {
-            defer { cellularGuard?.stop() }
-            let completed = await runServerAttempts(operatorName: onWiFi ? nil : op?.rawValue,
-                                                    chosen: SpeedTestServers.server(host: settings.speedTestServerHost),
-                                                    onWiFi: onWiFi, abortReason: abortReason)
-            guard completed, let download, let upload else { return }
-            finishedAt = .now
-            SpeedTestHistory.shared.add(SpeedTestRecord(
-                date: .now, downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
-                pingMs: pingMs ?? 0, operatorName: testedOperator?.rawValue, technology: testedTechnology,
-                onWiFi: onWiFi, server: serverLabel))
-            if onWiFi {
-                submission = .skipped("Feito em Wi-Fi, por isso não vai para a comunidade.")
-                return
+            defer {
+                if let reason = monitor.abortReason {
+                    if finishedAt != nil {
+                        stoppedAfterResult = reason == .stopped ? "Série interrompida." : reason.rawValue
+                    } else {
+                        reset()
+                        phase = .aborted(reason.rawValue)
+                    }
+                }
+                monitor.stop()
+                background.finish(success: completedTests == plan.count && monitor.abortReason == nil)
+                networkGuard = nil
+                secondsUntilNext = nil
+                nextTestAt = nil
+                inCar = false
+                isBusy = false
+                runTask = nil
             }
-            await submit(download: download, upload: upload, technology: dataSim?.technology,
-                         op: op, settings: settings, locate: locate)
+
+            for number in 1...plan.count {
+                guard monitor.abortReason == nil else { return }
+                let dataSim = radio.sims.first(where: \.carriesData)
+                guard onWiFi || firstSIM == dataSim?.id else { monitor.cancel(.changedSIM); return }
+                let op = dataSim.flatMap { settings.operatorFor(slot: $0.slot) }
+                currentTest = number
+                reset()
+                ranOnWiFi = onWiFi
+                testedOperator = onWiFi ? nil : op
+                testedTechnology = onWiFi ? "Wi-Fi" : dataSim?.technology.rawValue
+                phase = .ping
+                reportProgress()
+
+                let completed = await runServerAttempts(operatorName: onWiFi ? nil : op?.rawValue,
+                                                        chosen: chosen, onWiFi: onWiFi,
+                                                        abortReason: { monitor.abortReason })
+                guard completed, monitor.abortReason == nil, let download, let upload else { return }
+                if !onWiFi && firstSIM != radio.sims.first(where: \.carriesData)?.id {
+                    monitor.cancel(.changedSIM)
+                    return
+                }
+                finishedAt = .now
+                completedTests += 1
+                SpeedTestHistory.shared.add(SpeedTestRecord(
+                    date: .now, downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
+                    pingMs: pingMs ?? 0, operatorName: testedOperator?.rawValue, technology: testedTechnology,
+                    onWiFi: onWiFi, server: serverLabel, jitterMs: jitterMs, peakDownloadMbps: download.peakMbps))
+                onResult?()
+                if manual {
+                    submission = .skipped("Servidor manual. O resultado fica apenas no iPhone.")
+                } else if onWiFi {
+                    submission = .skipped("Feito em Wi-Fi, por isso não vai para a comunidade.")
+                } else {
+                    await submit(download: download, upload: upload, technology: dataSim?.technology,
+                                 op: op, settings: settings, fix: carLocation?() ?? location.location)
+                }
+                guard number < plan.count else { return }
+                nextTestAt = plan.interval > 0 ? Date.now.addingTimeInterval(TimeInterval(plan.interval)) : nil
+                for remaining in stride(from: plan.interval, through: 1, by: -1) {
+                    guard monitor.abortReason == nil else { return }
+                    secondsUntilNext = remaining
+                    reportProgress()
+                    do { try await Task.sleep(for: .seconds(1)) } catch { return }
+                }
+                secondsUntilNext = nil
+                nextTestAt = nil
+            }
         }
     }
 
@@ -143,10 +233,13 @@ final class SpeedTestModel {
         var lastError: String?
 
         for (index, server) in candidates.enumerated() {
+            guard abortReason() == nil else { return false }
+            attemptID = UUID()
             let extras = chosen == nil ? Array(candidates.dropFirst(index + 1)) : []
             let config = SpeedTestConfig.forSeconds(durationSeconds, server: server, extras: extras)
             let engine = SpeedTestEngine(config: config, onWiFi: onWiFi, abortReason: abortReason)
             serverLabel = extras.isEmpty ? server.label : "\(server.label) +\(extras.count)"
+            download = nil; upload = nil; jitterMs = nil
             pingMs = nil; downloadMbps = nil; uploadMbps = nil; liveSamples = []
             do {
                 phase = .ping; phaseProgress = 0
@@ -156,13 +249,13 @@ final class SpeedTestModel {
 
                 phase = .download; phaseProgress = 0; liveSamples = []
                 let download = try await engine.download(progress: progressHandler(for: .download),
-                                                         sample: sampleHandler { $0.downloadMbps = $1 })
+                                                         sample: sampleHandler(for: .download) { $0.downloadMbps = $1 })
                 self.download = download
                 downloadMbps = download.megabitsPerSecond
 
                 phase = .upload; phaseProgress = 0; liveSamples = []
                 let upload = try await engine.upload(progress: progressHandler(for: .upload),
-                                                     sample: sampleHandler { $0.uploadMbps = $1 })
+                                                     sample: sampleHandler(for: .upload) { $0.uploadMbps = $1 })
                 // A ligação pode ter mudado entre o último bloco e aqui: verificar antes de aceitar.
                 if let reason = abortReason() { throw SpeedTestAborted(reason: reason) }
                 self.upload = upload
@@ -178,6 +271,7 @@ final class SpeedTestModel {
                 phase = .aborted(aborted.reason.rawValue)
                 return false
             } catch {
+                guard abortReason() == nil else { return false }
                 Self.log.error("servidor \(server.label, privacy: .public) falhou: \(String(describing: error), privacy: .public)")
                 lastError = Self.describe(error)
                 continue
@@ -209,19 +303,20 @@ final class SpeedTestModel {
     }
 
     private func progressHandler(for expected: Phase) -> @Sendable (Double) -> Void {
-        { [weak self] fraction in
-            Task { @MainActor in
-                guard let self, self.phase == expected else { return }
+        { [weak self, attemptID] fraction in
+            Task { @MainActor [weak self] in
+                guard let self, self.attemptID == attemptID, self.phase == expected else { return }
                 self.phaseProgress = fraction
             }
         }
     }
 
-    private func sampleHandler(_ apply: @escaping @MainActor (SpeedTestModel, Double) -> Void) -> @Sendable (Double) -> Void {
-        { [weak self] value in
-            Task { @MainActor in
-                guard let self, self.phase.isRunning else { return }
+    private func sampleHandler(for expected: Phase, _ apply: @escaping @MainActor (SpeedTestModel, Double) -> Void) -> @Sendable (Double) -> Void {
+        { [weak self, attemptID] value in
+            Task { @MainActor [weak self] in
+                guard let self, self.attemptID == attemptID, self.phase == expected else { return }
                 apply(self, value)
+                self.reportProgress()
                 self.liveSamples.append(value)
                 if self.liveSamples.count > 120 { self.liveSamples.removeFirst() }
             }
@@ -231,7 +326,7 @@ final class SpeedTestModel {
     // MARK: Envio para a comunidade
 
     private func submit(download: SpeedTestResult, upload: SpeedTestResult, technology: RadioStatus.Technology?,
-                        op: Operator?, settings: AppSettings, locate: @MainActor () -> CLLocation?) async {
+                        op: Operator?, settings: AppSettings, fix: CLLocation?) async {
         // Um resultado a 0 é um teste falhado, não uma medição.
         guard download.megabitsPerSecond > 0, upload.megabitsPerSecond > 0 else {
             submission = .skipped("O resultado ficou a zero e não foi enviado.")
@@ -249,8 +344,8 @@ final class SpeedTestModel {
             submission = .skipped("Escolhe o operador do cartão nas Definições para o teste ir para a comunidade.")
             return
         }
-        guard let fix = locate() else {
-            submission = .skipped("Sem localização, o teste não foi enviado.")
+        guard let fix, abs(fix.timestamp.timeIntervalSinceNow) <= 60 else {
+            submission = .skipped("Sem localização recente. O resultado ficou guardado no iPhone.")
             return
         }
 
@@ -285,14 +380,6 @@ final class SpeedTestModel {
         default: "O teste ficou guardado mas não conta para o ranking."
         }
     }
-}
-
-/// Bandeira de paragem lida pelo motor em segundo plano.
-nonisolated final class StopFlag: Sendable {
-    private let storage = OSAllocatedUnfairLock(initialState: false)
-    var isSet: Bool { storage.withLock { $0 } }
-    func set() { storage.withLock { $0 = true } }
-    func reset() { storage.withLock { $0 = false } }
 }
 
 nonisolated enum DeviceInfo {

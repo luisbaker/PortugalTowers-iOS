@@ -12,16 +12,18 @@ nonisolated struct SpeedTestRecord: Codable, Identifiable, Hashable, Sendable {
     let technology: String?
     let onWiFi: Bool
     let server: String?
+    var jitterMs: Double? = nil
+    var peakDownloadMbps: Double? = nil
 
     var op: Operator? { operatorName.flatMap(Operator.init(apiName:)) }
 }
 
-/// Histórico local dos últimos testes, em UserDefaults (são poucos e pequenos).
+/// Conserva pelo menos uma série completa, mesmo com o número máximo de testes.
 @Observable
 final class SpeedTestHistory {
     static let shared = SpeedTestHistory()
     private static let key = "speedTestHistory"
-    private static let limit = 50
+    private static let limit = SpeedTestPlan.seriesCounts.upperBound
 
     private(set) var records: [SpeedTestRecord] = []
 
@@ -49,6 +51,7 @@ final class SpeedTestHistory {
     }
 
     private func save() {
+        WidgetUpdates.shared.speed(records.first)
         if let data = try? JSONEncoder().encode(records) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }

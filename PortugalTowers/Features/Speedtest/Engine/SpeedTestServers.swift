@@ -4,70 +4,119 @@ import os
 
 /// Um servidor de teste com o protocolo HTTP da Ookla, de um operador português.
 nonisolated struct SpeedTestServer: Hashable, Sendable {
+    enum Region: String, Sendable {
+        case north = "Norte"
+        case centre = "Centro"
+        case lisbon = "Lisboa"
+        case setubal = "Península de Setúbal"
+        case algarve = "Algarve"
+        case madeira = "Madeira"
+        case azores = "Açores"
+    }
+
     let operatorName: String
     let city: String
+    let region: Region?
     let host: String
     let downloadURL: URL
     let uploadURL: URL
     var pingURL: URL { downloadURL }
 
-    var label: String { "\(operatorName) — \(city)" }
+    var label: String { "\(operatorName) - \(city)" }
 
-    init(_ operatorName: String, _ city: String, host: String, downloadSize: Int = 25_000_000) {
+    init(_ operatorName: String, _ city: String, region: Region, host: String, downloadSize: Int = 25_000_000) {
         self.operatorName = operatorName
         self.city = city
+        self.region = region
         self.host = host
         downloadURL = URL(string: "https://\(host):8080/download?size=\(downloadSize)")!
         uploadURL = URL(string: "https://\(host):8080/upload")!
+    }
+
+    /// Servidor escrito à mão (o "URL manual" do Android). Aceita só o nome (`speedtest.meo.pt`,
+    /// assume https e a porta 8080 da Ookla), `nome:porta` ou um URL completo; o caminho, se houver,
+    /// é ignorado e usam-se o `/download` e o `/upload` do protocolo Ookla.
+    init?(custom text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let withScheme = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
+        guard let parsed = URLComponents(string: withScheme), let host = parsed.host, !host.isEmpty,
+              parsed.user == nil, parsed.password == nil, (1...65535).contains(parsed.port ?? 8080),
+              let scheme = parsed.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
+        var base = URLComponents()
+        base.scheme = scheme
+        base.host = host
+        base.port = parsed.port ?? (trimmed.contains("://") ? nil : 8080)
+        base.path = "/download"
+        base.queryItems = [URLQueryItem(name: "size", value: "25000000")]
+        guard let download = base.url else { return nil }
+        base.path = "/upload"
+        base.queryItems = nil
+        guard let upload = base.url else { return nil }
+        operatorName = "Manual"
+        city = host
+        region = nil
+        self.host = host
+        downloadURL = download
+        uploadURL = upload
     }
 }
 
 /// Os mesmos servidores do `PortugalSpeedTestServers.kt`, pela mesma ordem.
 nonisolated enum SpeedTestServers {
     /// Servidor de referência: é sempre o primeiro a tentar (como no Android).
-    static let preferred = SpeedTestServer("LigaT Telecom", "Lisboa", host: "speedtest-ls1.ligat.cloud")
+    static let preferred = SpeedTestServer("LigaT Telecom", "Lisboa", region: .lisbon, host: "speedtest-ls1.ligat.cloud")
 
     /// Fora de `meo.pt`, `digi.pt` e afins, o nome tem de ser o `.prod.hosts.ooklaserver.net`: no
     /// nome curto o certificado não corresponde e todas as transferências HTTPS falham, embora o
     /// ping TCP que os ordena funcione (a mesma nota do Android).
     static let all: [SpeedTestServer] = [
         preferred,
-        SpeedTestServer("NOS", "Porto", host: "porto.speedtest.net.zon.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Final Space", "Porto", host: "speedtest.finalspace.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Vodafone", "Porto", host: "speedtest-boav.vodafone.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Vodafone", "Lisboa", host: "speedtest-alfr.vodafone.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("MEO", "Gaia", host: "speedtest-ga1.meo.pt"),
-        SpeedTestServer("Digi", "Lisboa", host: "speedtest.digi.pt"),
-        SpeedTestServer("NOS", "Lisboa", host: "lisboa.speedtest.net.zon.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("MEO", "Lisboa", host: "speedtest-pcs1.meo.pt", downloadSize: 38_872_001),
-        SpeedTestServer("MEO", "Oeiras", host: "speedtest3-lab.meo.pt"),
-        SpeedTestServer("MEO", "Funchal", host: "speedtest-fx1.meo.pt"),
-        SpeedTestServer("MEO", "PDelgada", host: "speedtest-pd1.meo.pt"),
-        SpeedTestServer("NOWO", "Palmela 1", host: "ookla01.nowo.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("NOWO", "Palmela 2", host: "ookla02.nowo.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("ONI", "Lisboa", host: "speedtest.oni.pt"),
-        SpeedTestServer("ONI", "Madeira", host: "speedmadeira.oni.pt"),
-        SpeedTestServer("Lazer", "Almancil", host: "speed.lazertelecom.com.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Vodafone", "Aveiro", host: "speedtest-avei.vodafone.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Vodafone", "Vila Nova de Gaia", host: "speedtest-ranh.vodafone.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("NOS", "Madeira", host: "speedtest.nosmadeira.com"),
-        SpeedTestServer("NOS", "Ponta Delgada", host: "smiguel.speedtest.nos-acores.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("MEO", "Coimbra", host: "speedtest-coi1.meo.pt"),
-        SpeedTestServer("MEO", "Portimão", host: "speedtest-ptm1.meo.pt"),
-        SpeedTestServer("CLOUD Telecom", "Lisboa", host: "speed.net.cloudtelecom.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Innov4web", "Lisboa", host: "speedtest.innov4web.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("PTServidor", "Lisboa", host: "speedtest.ptservidor.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("VTS", "Lisboa", host: "speedtest-lis.vts.bf.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Município de Portimão", "Portimão", host: "ookla.cm-portimao.pt.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Edgoo Networks", "Riba de Ave", host: "speedtest.rav1.edgoo.net.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("Cloudity", "Vila Nova de Famalicão", host: "speedtest.cloudity.net.prod.hosts.ooklaserver.net"),
-        SpeedTestServer("OTNETVTEL", "Vila Nova de Paiva", host: "speedtest.netvtel.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("NOS", "Porto", region: .north, host: "porto.speedtest.net.zon.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Final Space", "Porto", region: .north, host: "speedtest.finalspace.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Vodafone", "Porto", region: .north, host: "speedtest-boav.vodafone.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Vodafone", "Lisboa", region: .lisbon, host: "speedtest-alfr.vodafone.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("MEO", "Vila Nova de Gaia", region: .north, host: "speedtest-ga1.meo.pt"),
+        SpeedTestServer("DIGI", "Lisboa", region: .lisbon, host: "speedtest.digi.pt"),
+        SpeedTestServer("NOS", "Lisboa", region: .lisbon, host: "lisboa.speedtest.net.zon.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("MEO", "Lisboa", region: .lisbon, host: "speedtest-pcs1.meo.pt", downloadSize: 38_872_001),
+        SpeedTestServer("MEO", "Oeiras", region: .lisbon, host: "speedtest3-lab.meo.pt"),
+        SpeedTestServer("MEO", "Funchal", region: .madeira, host: "speedtest-fx1.meo.pt"),
+        SpeedTestServer("MEO", "Ponta Delgada", region: .azores, host: "speedtest-pd1.meo.pt"),
+        SpeedTestServer("NOWO", "Palmela 1", region: .setubal, host: "ookla01.nowo.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("NOWO", "Palmela 2", region: .setubal, host: "ookla02.nowo.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("ONI", "Lisboa", region: .lisbon, host: "speedtest.oni.pt"),
+        SpeedTestServer("ONI", "Madeira", region: .madeira, host: "speedmadeira.oni.pt"),
+        SpeedTestServer("Lazer", "Almancil", region: .algarve, host: "speed.lazertelecom.com.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Vodafone", "Aveiro", region: .centre, host: "speedtest-avei.vodafone.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Vodafone", "Vila Nova de Gaia", region: .north, host: "speedtest-ranh.vodafone.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("NOS", "Madeira", region: .madeira, host: "speedtest.nosmadeira.com"),
+        SpeedTestServer("NOS", "Ponta Delgada", region: .azores, host: "smiguel.speedtest.nos-acores.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("MEO", "Coimbra", region: .centre, host: "speedtest-coi1.meo.pt"),
+        SpeedTestServer("MEO", "Portimão", region: .algarve, host: "speedtest-ptm1.meo.pt"),
+        SpeedTestServer("CLOUD Telecom", "Lisboa", region: .lisbon, host: "speed.net.cloudtelecom.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Innov4web", "Lisboa", region: .lisbon, host: "speedtest.innov4web.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("PTServidor", "Lisboa", region: .lisbon, host: "speedtest.ptservidor.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("VTS", "Lisboa", region: .lisbon, host: "speedtest-lis.vts.bf.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Município de Portimão", "Portimão", region: .algarve, host: "ookla.cm-portimao.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Edgoo Networks", "Riba de Ave", region: .north, host: "speedtest.rav1.edgoo.net.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("Cloudity", "Vila Nova de Famalicão", region: .north, host: "speedtest.cloudity.net.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("OTNETVTEL", "Vila Nova de Paiva", region: .centre, host: "speedtest.netvtel.pt.prod.hosts.ooklaserver.net"),
     ]
 
-    /// O servidor escolhido pelo `host` guardado: nil = automático. Só servidores desta lista,
-    /// nunca um endereço escrito à mão (dava testes contra 127.0.0.1 com 0 ms).
-    static func server(host: String) -> SpeedTestServer? {
-        host.isEmpty ? nil : all.first { $0.host == host }
+    /// Só a lista agrupa os servidores por operador. O modo automático mantém a ordem original.
+    static let menuServers: [SpeedTestServer] = {
+        var groups = Dictionary(grouping: all, by: \.operatorName)
+        return all.flatMap { groups.removeValue(forKey: $0.operatorName) ?? [] }
+    }()
+
+    /// Valor guardado nas definições quando o utilizador escolhe "URL manual".
+    static let manualTag = "manual"
+
+    /// O servidor escolhido: nil = automático; `manualTag` = o URL escrito à mão; senão, o da lista.
+    static func chosen(tag: String, manualText: String) -> SpeedTestServer? {
+        if tag == manualTag { return SpeedTestServer(custom: manualText) }
+        return tag.isEmpty ? nil : all.first { $0.host == tag }
     }
 
     /// Servidores do operador (ou todos, se não houver nenhum dele), ordenados pela latência
@@ -128,7 +177,9 @@ nonisolated struct SpeedTestConfig: Sendable {
 /// Latência por handshake TCP (o método da Ookla): pura ida e volta de rede, sem TLS nem HTTP.
 nonisolated enum TCPPing {
     static func connectMillis(to url: URL, timeout: Duration) async throws -> Double {
-        guard let host = url.host(), let port = NWEndpoint.Port(rawValue: UInt16(url.port ?? (url.scheme == "http" ? 80 : 443))) else {
+        try Task.checkCancellation()
+        guard let host = url.host(), let number = UInt16(exactly: url.port ?? (url.scheme == "http" ? 80 : 443)),
+              number > 0, let port = NWEndpoint.Port(rawValue: number) else {
             throw URLError(.badURL)
         }
         let parameters = NWParameters.tcp
@@ -138,10 +189,9 @@ nonisolated enum TCPPing {
             tcp.noDelay = true
         }
         let connection = NWConnection(host: .init(host), port: port, using: parameters)
-        defer { connection.cancel() }
-
         return try await withThrowingTaskGroup(of: Double.self) { group in
             group.addTask {
+                try Task.checkCancellation()
                 let start = DispatchTime.now().uptimeNanoseconds
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                     let resumed = OSAllocatedUnfairLock(initialState: false)
@@ -165,7 +215,12 @@ nonisolated enum TCPPing {
                 try await Task.sleep(for: timeout)
                 throw URLError(.timedOut)
             }
-            defer { group.cancelAll() }
+            // O grupo espera que a continuação do handshake termine. Fechar a ligação
+            // antes dessa espera é essencial quando vence o temporizador ou se toca em Parar.
+            defer {
+                group.cancelAll()
+                connection.cancel()
+            }
             return try await group.next()!
         }
     }

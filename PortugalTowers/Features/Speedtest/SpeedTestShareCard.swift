@@ -7,9 +7,8 @@ struct SpeedTestShareData: Sendable {
     let downloadMbps: Double
     let uploadMbps: Double
     let pingMs: Double
-    let jitterMs: Double
-    let peakDownloadMbps: Double
-    let streams: Int
+    let jitterMs: Double?
+    let peakDownloadMbps: Double?
     let operatorName: String?
     let technology: String?
     let onWiFi: Bool
@@ -93,8 +92,8 @@ struct SpeedTestShareCard: View {
     private var details: some View {
         HStack(spacing: 36) {
             detail("Ping", String(format: "%.0f ms", data.pingMs))
-            detail("Jitter", String(format: "%.0f ms", data.jitterMs))
-            detail("Pico", "\(Self.speed(data.peakDownloadMbps)) Mbps")
+            if let jitter = data.jitterMs { detail("Jitter", String(format: "%.0f ms", jitter)) }
+            if let peak = data.peakDownloadMbps { detail("Pico", "\(Self.speed(peak)) Mbps") }
         }
     }
 
@@ -141,6 +140,7 @@ struct SpeedTestShareCard: View {
     @MainActor
     static func render(_ data: SpeedTestShareData) -> UIImage? {
         let renderer = ImageRenderer(content: SpeedTestShareCard(data: data))
+        renderer.isOpaque = true
         renderer.scale = 2
         renderer.proposedSize = .init(size)
         return renderer.uiImage
@@ -151,15 +151,5 @@ struct SpeedTestShareCard: View {
         guard let location, let request = MKReverseGeocodingRequest(location: location) else { return nil }
         let item = try? await request.mapItems.first
         return item?.addressRepresentations?.cityName
-    }
-}
-
-/// O cartão como `Transferable`, para o ShareLink o enviar como imagem PNG.
-struct ShareCardImage: Transferable {
-    let image: UIImage
-
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .png) { $0.image.pngData() ?? Data() }
-            .suggestedFileName("teste-velocidade.png")
     }
 }

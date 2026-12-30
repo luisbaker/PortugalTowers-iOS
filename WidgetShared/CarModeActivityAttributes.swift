@@ -3,7 +3,7 @@ import Foundation
 
 /// O que o modo carro mostra na Dynamic Island e no ecrã bloqueado.
 ///
-/// Este ficheiro é compilado na app **e** na extensão (pasta `LiveActivityShared`): a app cria e
+/// Este ficheiro é compilado na app **e** na extensão (pasta `WidgetShared`): a app cria e
 /// atualiza a Live Activity, a extensão desenha-a. Não pode usar nada que só exista num dos lados
 /// (`Operator`, `Palette`…), por isso a cor do operador vai em hexadecimal.
 nonisolated struct CarModeActivityAttributes: ActivityAttributes {
@@ -33,6 +33,10 @@ nonisolated struct CarModeActivityAttributes: ActivityAttributes {
         var downloadMbps: Double?
         var uploadMbps: Double?
         var pingMs: Double?
+        var test: Int?
+        var count: Int?
+        var nextAt: Date?
+        var interrupted: Bool?
     }
 
     var operatorName: String?

@@ -85,18 +85,20 @@ struct SettingsView: View {
                 )) {
                     Text("Não definido").tag(Operator?.none)
                     ForEach(Operator.allCases) { op in
-                        Label { Text(op.rawValue) } icon: { Image(op.logoName).resizable().scaledToFit() }
-                            .tag(Optional(op))
+                        // O Picker também apresenta a opção selecionada na linha do formulário.
+                        Text(op.rawValue).tag(Optional(op))
                     }
                 } label: {
                     HStack(spacing: 12) {
                         if let op = settings.operatorFor(slot: slot) {
                             OperatorBadge(op: op, size: 28)
+                                .accessibilityHidden(true)
                         } else {
                             Image(systemName: "simcard")
                                 .font(.title3)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 28, height: 28)
+                                .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("SIM \(slot)")
@@ -197,7 +199,10 @@ struct SettingsView: View {
             if let error = directory.refreshError {
                 Text(error).foregroundStyle(Palette.warning)
             } else {
-                Text("Fica guardada no iPhone com as moradas, células e bandas de todas as antenas, para a app funcionar mesmo sem rede. Atualiza-se automaticamente uma vez por dia.")
+                Text("Ao abrir a app ou voltar a ela, verificamos se há uma nova versão. As moradas, células e bandas ficam disponíveis mesmo sem rede.")
+                if let date = directory.checkedAt {
+                    Text("Última verificação às \(date, format: .dateTime.hour().minute()).")
+                }
             }
         }
     }

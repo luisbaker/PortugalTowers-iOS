@@ -1,5 +1,30 @@
 # Changelog — Portugal Towers iOS
 
+## 0.2.0 (compilação 15)
+
+Alterações de Gustavo Encarnação.
+
+- Podes escrever o número de testes de velocidade, de 1 a 999, em Velocidade, no Modo carro e na configuração do widget no iOS 27.
+- A app mostra a duração estimada, inclui as pausas entre medições e avisa sobre o consumo de dados e bateria em séries longas.
+- O histórico local guarda até 999 resultados.
+
+## 0.2.0 (compilação 14)
+
+Alterações de Gustavo Encarnação.
+
+- Nova legenda no Mapa e no Modo carro. No Mapa, cada cor identifica um operador e as torres partilhadas combinam várias cores. No Modo carro, as torres partilhadas aparecem a roxo e o contorno verde indica a antena provável, estimada por GPS e pela tecnologia de rede.
+- O pedido de acesso à localização explica como funciona o Modo carro e quando os testes móveis enviam a localização para o mapa da comunidade.
+
+## 0.2.0 (compilação 13) — validação local
+
+Alterações de Gustavo Encarnação.
+
+- Modo carro com bússola separada dos cartões em ambas as orientações, servidor e séries com número e intervalo configuráveis.
+- Rede e widgets com torres próximas do operador, por distância. O widget grande mostra até cinco torres.
+- Testes no widget, cancelamento da série inteira, repetição, resultados durante as pausas, cartões para partilhar e guardar nas Fotografias.
+- Lista de 31 servidores com operador, localidade e zona. Ajustes à deteção de mudanças de rede e aos erros de transferência.
+- Tema aplicado à janela, logótipos compactos e atualização da base offline ao abrir a app ou por pedido.
+
 ## 0.2.0 (build 2) — dezembro de 2026
 
 ### Novidades (texto para o campo "Novidades nesta versão" da App Store)

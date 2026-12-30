@@ -13,44 +13,15 @@ nonisolated struct SiteInfo: Sendable, Hashable {
     let cells: [SiteCell]
 }
 
-/// Base de dados offline: descarrega o .pto uma vez por dia, guarda-o em cache e indexa por NodeID.
+/// Mostra a cópia offline enquanto verifica se há uma versão mais recente no servidor.
 @Observable
 final class SiteDirectory {
     static let shared = SiteDirectory()
 
     private(set) var info: [Int: SiteInfo] = [:]
-    private(set) var isReady = false
+    var isReady: Bool { !info.isEmpty }
     private(set) var updatedAt: Date?
-
-    @ObservationIgnored private var loadTask: Task<Void, Never>?
-    @ObservationIgnored private let maxAge: TimeInterval = 24 * 3600
-
-    private static var cacheURL: URL {
-        URL.cachesDirectory.appending(path: "268.pto")
-    }
-
-    func load() {
-        guard loadTask == nil else { return }
-        loadTask = Task {
-            // 1) O que já está em cache aparece logo.
-            if let cached = try? Data(contentsOf: Self.cacheURL) {
-                await apply(cached)
-                let modified = (try? Self.cacheURL.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-                updatedAt = modified
-                if let modified, Date.now.timeIntervalSince(modified) < maxAge { return }
-            }
-            // 2) Atualiza a partir do servidor (não há sync incremental: é sempre o ficheiro inteiro).
-            do {
-                let (data, response) = try await URLSession.shared.data(from: APIConfig.baseURL.appending(path: "/database/268.pto"))
-                guard (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else { return }
-                try? data.write(to: Self.cacheURL, options: .atomic)
-                updatedAt = .now
-                await apply(data)
-            } catch {}
-        }
-    }
-
-    private(set) var isRefreshing = false
+    private(set) var checkedAt: Date?
     private(set) var refreshError: String?
 
     /// Torres de cada operador com pelo menos uma célula confirmada (eNB/gNB conhecido).
@@ -59,33 +30,102 @@ final class SiteDirectory {
     /// Número de antenas na base offline.
     var siteCount: Int { info.count }
 
-    /// "Atualizar agora" das Definições: descarrega o ficheiro inteiro outra vez, ignorando a idade da cache.
-    func refresh() async {
-        guard !isRefreshing else { return }
-        isRefreshing = true
-        defer { isRefreshing = false }
-        do {
-            let (data, response) = try await URLSession.shared.data(from: APIConfig.baseURL.appending(path: "/database/268.pto"))
-            guard (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else {
-                refreshError = "O servidor não devolveu a base de dados."
-                return
-            }
-            try? data.write(to: Self.cacheURL, options: .atomic)
-            updatedAt = .now
+    private let cacheURL: URL
+    private let session: URLSession
+    private var loadTask: Task<Void, Never>?
+    var isRefreshing: Bool { loadTask != nil }
+    @ObservationIgnored private var etag: String?
+    @ObservationIgnored private var lastModified: String?
+
+    init(cacheURL: URL = URL.cachesDirectory.appending(path: "268.pto"), session: URLSession = .shared) {
+        self.cacheURL = cacheURL
+        self.session = session
+    }
+
+    func load() { _ = startRefresh(forced: false) }
+
+    /// O botão das Definições pede sempre o ficheiro completo.
+    func refresh() async { await startRefresh(forced: true).value }
+
+    private func startRefresh(forced: Bool) -> Task<Void, Never> {
+        if let loadTask { return loadTask }
+        let task = Task {
+            defer { loadTask = nil }
             refreshError = nil
-            await apply(data)
+            if !isReady, let (index, date) = try? await Self.readCache(at: cacheURL) {
+                apply(index, date: date)
+            }
+            await download(forced: forced)
+        }
+        loadTask = task
+        return task
+    }
+
+    private func download(forced: Bool) async {
+        let url = APIConfig.baseURL.appending(path: "/database/268.pto")
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        let conditional = !forced && isReady && (etag != nil || lastModified != nil)
+            && FileManager.default.fileExists(atPath: cacheURL.path)
+        if conditional {
+            request.setValue(etag, forHTTPHeaderField: "If-None-Match")
+            request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since")
+        }
+        do {
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            if http.statusCode == 200 {
+                if let index = try await Self.replaceCache(at: cacheURL, with: data, compare: isReady && !forced) {
+                    apply(index, date: .now)
+                }
+                etag = http.value(forHTTPHeaderField: "ETag")
+                lastModified = http.value(forHTTPHeaderField: "Last-Modified")
+            } else if http.statusCode != 304 || !conditional {
+                throw URLError(.badServerResponse)
+            }
+            checkedAt = .now
         } catch {
-            refreshError = error.localizedDescription
+            refreshError = isReady
+                ? "Não foi possível atualizar. A última base guardada continua disponível."
+                : "Não foi possível obter a base de antenas. Tenta novamente."
         }
     }
 
-    private func apply(_ data: Data) async {
-        let parsed = await Task.detached(priority: .utility) { PtoParser.parse(data) }.value
-        info = parsed
-        var counts: [Operator: Int] = [:]
-        for site in parsed.values { for op in site.operators { counts[op, default: 0] += 1 } }
-        mappedPerOperator = counts
-        isReady = true
+    private func apply(_ index: Index, date: Date?) {
+        info = index.sites
+        mappedPerOperator = index.counts
+        updatedAt = date
+    }
+
+    private nonisolated struct Index: Sendable {
+        let sites: [Int: SiteInfo]
+        private(set) var counts: [Operator: Int] = [:]
+
+        init(_ data: Data) throws {
+            sites = PtoParser.parse(data)
+            guard sites.values.contains(where: { $0.cells.contains { $0.mcc == 268 } }) else {
+                throw URLError(.cannotDecodeContentData)
+            }
+            for site in sites.values {
+                for op in site.operators { counts[op, default: 0] += 1 }
+            }
+        }
+    }
+
+    @concurrent
+    private nonisolated static func readCache(at url: URL) async throws -> (Index, Date?) {
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        return (try Index(data), modified)
+    }
+
+    @concurrent
+    private nonisolated static func replaceCache(at url: URL, with data: Data, compare: Bool) async throws -> Index? {
+        // Sem ETag ou Last-Modified, evita reindexar e reescrever milhares de células iguais.
+        if compare, let cached = try? Data(contentsOf: url, options: .mappedIfSafe), cached == data { return nil }
+        let index = try Index(data)
+        try data.write(to: url, options: .atomic)
+        return index
     }
 
     func address(for siteID: Int) -> String? { info[siteID]?.address }

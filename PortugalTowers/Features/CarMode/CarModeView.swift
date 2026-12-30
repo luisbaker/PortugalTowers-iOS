@@ -1,7 +1,7 @@
 import MapKit
 import SwiftUI
 
-/// Modo carro, como o do Android: mapa escuro a seguir o carro, o trajeto, as antenas à volta,
+/// Modo carro, como o do Android: mapa a seguir o carro, o trajeto, as antenas à volta,
 /// a antena provável ligada por uma linha, a tecnologia em grande com as trocas, e o speedtest
 /// (manual ou em série). Ecrã sempre ligado; com o ecrã bloqueado continua na Dynamic Island.
 struct CarModeView: View {
@@ -9,23 +9,50 @@ struct CarModeView: View {
     @Environment(RadioStatus.self) private var radio
     @Environment(AppSettings.self) private var settings
     @Environment(LocationService.self) private var locationService
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Namespace private var mapScope
     @State private var model = CarModeModel()
     @State private var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
     @State private var showChanges = false
+    @State private var showSeries = false
+    @State private var showServers = false
+    @State private var confirmWiFi = false
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var cardTint: Color { colorScheme == .dark ? .black.opacity(0.45) : .white.opacity(0.5) }
+    private var compact: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         ZStack {
             map
-            VStack(spacing: 12) {
-                topBar
-                Spacer()
-                towerCard
-                speedTestCard
+            VStack(spacing: 10) {
+                if compact {
+                    HStack(spacing: 14) {
+                        topBar
+                        mapButtons
+                    }
+                    Spacer(minLength: 0)
+                    HStack(alignment: .bottom, spacing: 10) {
+                        towerCard
+                        speedTestCard
+                    }
+                } else {
+                    topBar
+                    HStack {
+                        TowerLegendButton(mode: .car(model.currentOperator))
+                        Spacer(minLength: 4)
+                        mapButtons
+                    }
+                    Spacer(minLength: 0)
+                    towerCard
+                    speedTestCard
+                }
             }
+            .frame(maxWidth: compact ? .infinity : 620)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
         }
-        .preferredColorScheme(.dark)
+        .mapScope(mapScope)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             model.start(radio: radio, settings: settings, heading: { [locationService] in locationService.heading })
@@ -34,54 +61,90 @@ struct CarModeView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             model.stop()
         }
-        .sheet(isPresented: $showChanges) { changesSheet }
+        // Em paisagem as folhas não devem ocultar a viagem e acionar onDisappear.
+        .sheet(isPresented: $showChanges) { changesSheet.presentationCompactAdaptation(.sheet) }
+        .sheet(isPresented: $showServers) { ServerPickerSheet().presentationCompactAdaptation(.sheet) }
+        .sheet(isPresented: $showSeries) {
+            SpeedTestSeriesSheet(secondsPerPhase: model.speedTest.durationSeconds) { plan in
+                model.runSpeedTest(plan)
+            }
+            .presentationCompactAdaptation(.sheet)
+        }
+        .confirmationDialog("Estás ligado por Wi-Fi", isPresented: $confirmWiFi, titleVisibility: .visible) {
+            Button("Testar o Wi-Fi na mesma") { model.runSpeedTest() }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Para medir a rede móvel, desliga o Wi-Fi. Um teste em Wi-Fi não vai para a comunidade.")
+        }
         .sensoryFeedback(.impact(weight: .medium), trigger: model.changes.count)
     }
 
     // MARK: Mapa
 
     private var map: some View {
-        Map(position: $camera) {
+        let likely = model.likelyTower
+        let likelyID = likely?.id
+        return Map(position: $camera, scope: mapScope) {
             UserAnnotation()
             if model.trail.count > 1 {
                 MapPolyline(coordinates: model.trail)
                     .stroke(Color.cyan.opacity(0.75), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
-            if let tower = model.likelyTower, let here = model.location {
+            if let tower = likely, let here = model.location {
                 MapPolyline(coordinates: [here.coordinate, tower.site.coordinate])
                     .stroke(Color.green, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
             }
-            ForEach(model.nearby.sites) { nearby in
+            ForEach(model.operatorSites) { nearby in
                 Annotation("Antena", coordinate: nearby.site.coordinate) {
-                    TowerPin(site: nearby.site, highlighted: nearby.id == model.likelyTower?.id)
+                    CarTowerPin(tint: nearby.site.isShared ? Operator.sharedColor : model.currentOperator?.color ?? .gray,
+                                highlighted: nearby.id == likelyID)
                 }
+                .annotationTitles(.hidden)
             }
         }
-        .annotationTitles(.hidden)
         .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
-        .mapControls {
-            MapCompass()
-            MapPitchToggle()
-            MapUserLocationButton()
-        }
+        .mapControls { }
         .ignoresSafeArea()
+    }
+
+    // Os controlos e os cartões partilham a área segura. Só o mapa cobre a barra de estado.
+    private var mapButtons: some View {
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                if compact {
+                    TowerLegendButton(mode: .car(model.currentOperator))
+                }
+                MapUserLocationButton(scope: mapScope)
+                    .accessibilityLabel("Centrar no carro")
+                MapPitchToggle(scope: mapScope)
+                    .accessibilityLabel("Inclinar mapa")
+                MapCompass(scope: mapScope)
+                    .mapControlVisibility(.visible)
+                    .frame(width: 44, height: 44)
+                    .accessibilityLabel("Orientar para norte")
+            }
+            .buttonBorderShape(.circle)
+        }
     }
 
     // MARK: Topo
 
     private var topBar: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(spacing: 10) {
             Button("Sair do modo carro", systemImage: "xmark") { dismiss() }
                 .labelStyle(.iconOnly)
                 .font(.title3.weight(.semibold))
                 .frame(width: 48, height: 48)
                 .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
 
             Button { showChanges = true } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         if let op = model.currentOperator {
-                            Text(op.rawValue).font(.subheadline.weight(.bold)).foregroundStyle(op.color)
+                            Text(op.rawValue).font(.subheadline.weight(.bold))
+                                .foregroundStyle(.primary)
                         }
                         Text(model.technology.rawValue)
                             .font(.system(size: 34, weight: .heavy, design: .rounded))
@@ -102,11 +165,16 @@ struct CarModeView: View {
                         Text("Sem trocas de rede").font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(minHeight: 74)
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular, in: .rect(cornerRadius: 22))
+            .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 22))
+            .accessibilityInputLabels(["Trocas de rede"])
             .accessibilityHint("Mostra todas as trocas de rede")
 
             VStack(spacing: 0) {
@@ -117,7 +185,7 @@ struct CarModeView: View {
                 Text("km/h").font(.caption2).foregroundStyle(.secondary)
             }
             .frame(width: 74, height: 74)
-            .glassEffect(.regular, in: .rect(cornerRadius: 22))
+            .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 22))
             .accessibilityElement(children: .combine)
         }
     }
@@ -125,12 +193,12 @@ struct CarModeView: View {
     // MARK: Antena provável
 
     private var towerCard: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 10) {
             if let tower = model.likelyTower {
                 let reference = model.referenceHeading
                 Image(systemName: "location.north.fill")
                     .font(.title)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Color(light: 0x167248, dark: 0x68EB9D))
                     .rotationEffect(.degrees(reference.map { tower.bearing - $0 } ?? tower.bearing))
                     .animation(.smooth, value: tower.bearing)
                 VStack(alignment: .leading, spacing: 2) {
@@ -140,87 +208,170 @@ struct CarModeView: View {
                     Text("Antena provável · \(Formatters.relativeDirection(bearing: tower.bearing, heading: reference))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                 }
             } else {
                 Image(systemName: "antenna.radiowaves.left.and.right").font(.title2).foregroundStyle(.secondary)
-                Text(model.location == nil ? "À espera do GPS…" : "Sem antenas conhecidas por perto")
+                Text(towerStatus)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
                 Text("5G \(Int((model.share5G * 100).rounded()))%").font(.subheadline.weight(.semibold))
                 Text("\(model.changes.count) trocas").font(.caption).foregroundStyle(.secondary)
             }
+            .fixedSize(horizontal: true, vertical: false)
         }
-        .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .frame(maxWidth: .infinity)
+        .padding(compact ? 10 : 14)
+        .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 24))
+    }
+
+    private var towerStatus: String {
+        if locationService.isDenied { return "Localização desativada" }
+        if model.location == nil { return "À espera do GPS…" }
+        if model.currentOperator == nil { return "Escolhe o operador nas Definições" }
+        if model.nearby.isLoading { return "A procurar antenas…" }
+        if model.nearby.error != nil { return "Não foi possível obter as antenas" }
+        return "Sem antenas conhecidas por perto"
     }
 
     // MARK: Speedtest
 
     private var speedTestCard: some View {
         let test = model.speedTest
-        return VStack(spacing: 12) {
-            HStack(spacing: 16) {
-                result("Latência", test.pingMs.map { String(format: "%.0f", $0) }, "ms", .primary, test.phase == .ping)
-                result("Download", test.downloadMbps.map(CarModeFormat.mbps), "Mbps", .cyan, test.phase == .download)
-                result("Upload", test.uploadMbps.map(CarModeFormat.mbps), "Mbps", .purple, test.phase == .upload)
+        let showValues = test.isBusy || model.ownsTest
+        return VStack(spacing: compact ? 6 : 8) {
+            HStack(spacing: 8) {
+                result("Latência", showValues ? test.pingMs.map { String(format: "%.0f", $0) } : nil,
+                       "ms", .primary, test.phase == .ping)
+                result("Download", showValues ? test.downloadMbps.map(CarModeFormat.mbps) : nil,
+                       "Mbps", Color(light: 0x006486, dark: 0x52DCFE), test.phase == .download)
+                result("Upload", showValues ? test.uploadMbps.map(CarModeFormat.mbps) : nil,
+                       "Mbps", Color(light: 0x5C3BA0, dark: 0xD6A4FF), test.phase == .upload)
             }
-            if test.phase.isRunning {
-                ProgressView(value: test.overallProgress).tint(test.phase == .upload ? .purple : .cyan)
-            } else if let message = statusMessage {
-                Text(message).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            HStack(spacing: 10) {
-                if test.phase.isRunning {
-                    Button("Parar", systemImage: "stop.fill") { test.stop() }
-                        .buttonStyle(.glass)
-                } else {
-                    Button("Speedtest", systemImage: "gauge.with.dots.needle.67percent") { model.runSpeedTest() }
-                        .buttonStyle(.glassProminent)
-                        .disabled(radio.dataPath == .none)
+            if test.isBusy {
+                runningControls(test)
+            } else {
+                if let message = statusMessage {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Spacer()
-                Toggle(isOn: $model.autoTest) {
-                    Text("Em série").font(.subheadline.weight(.medium))
-                }
-                .fixedSize()
-                Menu {
-                    Picker("Intervalo", selection: $model.autoTestInterval) {
-                        ForEach(CarModeModel.intervals, id: \.self) { seconds in
-                            Text(seconds == 0 ? "Seguidos" : seconds < 60 ? "\(seconds) s" : "\(seconds / 60) min").tag(seconds)
+                chooseServer
+                HStack(spacing: 8) {
+                    let repeatTest = model.ownsTest && test.phase != .idle
+                    Button {
+                        if radio.dataPath == .wifi {
+                            confirmWiFi = true
+                        } else {
+                            model.runSpeedTest()
                         }
+                    } label: {
+                        Label(repeatTest ? "Repetir" : "Speedtest",
+                              systemImage: repeatTest ? "arrow.clockwise" : "gauge.with.dots.needle.67percent")
+                            .frame(maxWidth: .infinity)
                     }
-                } label: {
-                    Image(systemName: "timer")
-                        .accessibilityLabel("Intervalo entre testes")
+                    .buttonStyle(.glassProminent)
+                    .disabled(radio.dataPath == .none)
+                    .accessibilityLabel(repeatTest ? "Repetir teste" : "Speedtest")
+                    Button {
+                        showSeries = true
+                    } label: {
+                        Label("Em série", systemImage: "repeat").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
+                    .accessibilityHint("Escolhe o número de testes, o intervalo e o servidor.")
                 }
-                .buttonStyle(.glass)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .controlSize(compact ? .regular : .large)
             }
-            .controlSize(.large)
         }
-        .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .padding(compact ? 10 : 14)
+        .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 24))
+    }
+
+    private var chooseServer: some View {
+        let server = SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        let name = server?.label ?? "Servidor automático"
+        let region = server?.region.map { " · " + $0.rawValue } ?? ""
+        return Button {
+            showServers = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "server.rack")
+                Text(name + region).lineLimit(2).minimumScaleFactor(0.8)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2)
+            }
+            .font(.subheadline.weight(.medium))
+            .frame(maxWidth: .infinity, minHeight: compact ? 32 : 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Servidor")
+        .accessibilityValue(name + region)
+    }
+
+    private func runningControls(_ test: SpeedTestModel) -> some View {
+        let series = test.plan.isSeries
+        let progress = test.plan.units(test: test.currentTest, fraction: test.overallProgress, waiting: test.secondsUntilNext)
+        return VStack(spacing: 8) {
+            ProgressView(value: Double(progress), total: Double(test.plan.totalUnits))
+                .tint(test.phase == .upload ? .purple : .cyan)
+                .accessibilityLabel(series ? "Progresso da série" : "Progresso do teste")
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(series ? "Teste \(test.currentTest) de \(test.plan.count)" : "Teste em curso")
+                        .font(.subheadline.weight(.semibold))
+                    if let seconds = test.secondsUntilNext {
+                        Text("Próximo teste em \(seconds) s")
+                            .contentTransition(.numericText(countsDown: true))
+                    } else if test.phase == .done {
+                        Text("A concluir…")
+                    } else if let server = test.serverLabel {
+                        Text(server).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                .font(.caption)
+                .monospacedDigit()
+                Spacer(minLength: 0)
+                if model.ownsTest {
+                    Button("Parar", systemImage: "stop.fill", role: .cancel) { model.stopSpeedTest() }
+                        .buttonStyle(.glass)
+                        .tint(.red)
+                        .controlSize(compact ? .regular : .large)
+                        .fixedSize()
+                        .accessibilityLabel(series ? "Parar série" : "Parar teste")
+                }
+            }
+        }
     }
 
     private var statusMessage: String? {
-        switch model.speedTest.phase {
-        case .aborted(let why), .failed(let why): return why
+        guard model.ownsTest else { return nil }
+        let test = model.speedTest
+        switch test.phase {
+        case .aborted(let why), .failed(let why):
+            return why
         case .done:
-            if model.autoTest, let next = model.nextAutoTestAt {
-                return "Próximo teste \(next.formatted(.relative(presentation: .named))) · \(model.testsDone) feitos"
-            }
-            return model.testsDone > 0 ? "\(model.testsDone) testes nesta viagem" : nil
+            if let reason = test.stoppedAfterResult { return reason }
+            if model.testsDone == 0 { return nil }
+            let trip = model.testsDone == 1 ? "1 teste nesta viagem" : "\(model.testsDone) testes nesta viagem"
+            return test.plan.isSeries ? "Série concluída · \(trip)" : trip
         default:
-            return model.autoTest ? "Testes em série ligados" : nil
+            return nil
         }
     }
 
     private func result(_ title: String, _ value: String?, _ unit: String, _ tint: Color, _ active: Bool) -> some View {
         VStack(spacing: 2) {
-            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(tint == .primary ? .secondary : tint)
+            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(tint == .primary ? .primary : tint)
             Text(value ?? "—")
                 .font(.title3.weight(.bold))
                 .fontDesign(.rounded)
@@ -229,7 +380,9 @@ struct CarModeView: View {
             Text(unit).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
-        .opacity(active || value != nil ? 1 : 0.5)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .opacity(active || value != nil ? 1 : 0.95)
         .accessibilityElement(children: .combine)
     }
 
@@ -268,22 +421,21 @@ struct CarModeView: View {
 
     static func color(for technology: RadioStatus.Technology) -> Color {
         switch technology {
-        case .nr: Color(hex: 0x5BE38F)
-        case .nrNSA: Color(hex: 0x3DD6C6)
-        case .lte: Color(hex: 0x5AA9FF)
-        case .umts, .gsm: Color(hex: 0xF0A33A)
+        case .nr: Color(light: 0x116240, dark: 0x5BE38F)
+        case .nrNSA: Color(light: 0x006658, dark: 0x3DD6C6)
+        case .lte: Color(light: 0x155B9F, dark: 0x5AA9FF)
+        case .umts, .gsm: Color(light: 0x915012, dark: 0xF0A33A)
         case .unknown: .gray
         }
     }
 }
 
 /// Uma antena no mapa: cor do operador (roxo se partilhada); a provável maior e com anel verde.
-private struct TowerPin: View {
-    let site: Site
+struct CarTowerPin: View {
+    let tint: Color
     let highlighted: Bool
 
     var body: some View {
-        let tint = site.isShared ? Operator.sharedColor : (site.knownOperators.first?.color ?? .gray)
         Image(systemName: "antenna.radiowaves.left.and.right")
             .font(.system(size: highlighted ? 15 : 10, weight: .bold))
             .foregroundStyle(.white)

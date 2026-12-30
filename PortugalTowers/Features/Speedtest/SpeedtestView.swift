@@ -8,10 +8,13 @@ struct SpeedtestView: View {
     @Environment(RadioStatus.self) private var radio
     @Environment(AppSettings.self) private var settings
     @Environment(LocationService.self) private var location
-    @State private var model = SpeedTestModel()
+    @Environment(SpeedTestModel.self) private var model
+    @State private var showSeries = false
     @State private var history = SpeedTestHistory.shared
     @State private var confirmWiFi = false
-    @State private var shareImage: ShareCardImage?
+    @State private var shareImage: UIImage?
+    @State private var preparingImage = false
+    @State private var showServerPicker = false
 
     static let downloadTint = Palette.accent
     static let uploadTint = Color(light: 0x5B4BC4, dark: 0x9D90FF)
@@ -21,22 +24,35 @@ struct SpeedtestView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     SpeedGauge(value: gaugeValue, tint: gaugeTint, caption: gaugeCaption,
-                               showsStart: !model.phase.isRunning && model.phase != .done,
+                               showsStart: !model.isBusy && model.phase != .done,
                                startTitle: model.phase == .idle ? "Iniciar" : "Repetir",
                                startDisabled: radio.dataPath == .none,
                                onStart: requestStart)
+                    if model.isBusy {
+                        SpeedTestRunControls()
+                    } else {
+                        if model.phase == .done {
+                            Button("Repetir teste", systemImage: "arrow.clockwise", action: requestStart)
+                                .buttonStyle(.glassProminent)
+                                .controlSize(.large)
+                                .disabled(radio.dataPath == .none)
+                        }
+                        if model.plan.isSeries {
+                            Text(seriesSummary)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.secondary)
+                        }
+                        Button("Série automática", systemImage: "repeat") { showSeries = true }
+                            .buttonStyle(.glass)
+                            .accessibilityHint("Escolhe o número de testes e o intervalo entre medições")
+                    }
                     serverPicker
                     if model.phase != .idle {
                         PhaseSteps(phase: model.phase, progress: model.phaseProgress)
                     }
-                    metrics
+                    if model.secondsUntilNext == nil { metrics }
                     if model.phase.isRunning && !model.liveSamples.isEmpty { liveChart }
-                    if model.phase.isRunning {
-                        Button("Parar", role: .cancel) { model.stop() }
-                            .buttonStyle(.glass)
-                            .controlSize(.large)
-                    }
-                    if model.phase == .done { resultCard }
+                    if model.phase == .done && !model.isBusy { resultCard }
                     statusCard
                     if !history.records.isEmpty { historySection }
                 }
@@ -53,8 +69,16 @@ struct SpeedtestView: View {
             } message: {
                 Text("Para medir a rede móvel, desliga o Wi-Fi. Um teste em Wi-Fi não vai para a comunidade.")
             }
-            .sensoryFeedback(.success, trigger: model.phase == .done)
-            .task(id: model.finishedAt) { await prepareShareImage() }
+            .sheet(isPresented: $showSeries) {
+                SpeedTestSeriesSheet(secondsPerPhase: model.durationSeconds) { plan in
+                    start(plan)
+                }
+            }
+            .sensoryFeedback(.success, trigger: model.phase == .done && !model.isBusy) { _, done in done }
+            .task(id: model.isBusy ? nil : model.finishedAt) {
+                guard !model.isBusy else { return }
+                await prepareShareImage()
+            }
         }
     }
 
@@ -86,39 +110,40 @@ struct SpeedtestView: View {
         if radio.dataPath == .wifi { confirmWiFi = true } else { start() }
     }
 
-    private func start() {
+    private var seriesSummary: String {
+        if model.completedTests == model.plan.count { return "Série concluída · \(model.completedTests) testes" }
+        return "\(model.stoppedAfterResult ?? "Série interrompida.") \(model.completedTests) de \(model.plan.count) concluídos."
+    }
+
+    private func start(_ plan: SpeedTestPlan = .single) {
         shareImage = nil
-        model.start(radio: radio, settings: settings, locate: { location.location })
+        model.start(radio: radio, settings: settings, location: location, plan: plan)
     }
 
     // MARK: Servidor
 
-    /// Automático (o servidor de referência e os do operador, pela latência) ou um servidor da lista.
+    private var selectedServer: SpeedTestServer? {
+        SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+    }
+
     private var serverPicker: some View {
-        @Bindable var settings = settings
-        let chosen = SpeedTestServers.server(host: settings.speedTestServerHost)
-        let operators = SpeedTestServers.all.reduce(into: [String]()) { names, server in
-            if !names.contains(server.operatorName) { names.append(server.operatorName) }
-        }
-        return Menu {
-            Picker("Servidor", selection: $settings.speedTestServerHost) {
-                Label("Automático", systemImage: "wand.and.stars").tag("")
-                ForEach(operators, id: \.self) { name in
-                    Section(name) {
-                        ForEach(SpeedTestServers.all.filter { $0.operatorName == name }, id: \.host) { server in
-                            Text(server.city).tag(server.host)
-                        }
-                    }
-                }
-            }
+        let chosen = selectedServer
+        return Button {
+            showServerPicker = true
         } label: {
-            Label(chosen?.label ?? "Servidor automático", systemImage: "server.rack")
-                .font(.subheadline.weight(.medium))
-                .lineLimit(1)
+            HStack(spacing: 10) {
+                Image(systemName: "server.rack")
+                ServerTitle(title: chosen?.label ?? "Servidor automático", region: chosen?.region)
+                Image(systemName: "chevron.up.chevron.down").font(.caption)
+            }
+            .font(.subheadline.weight(.medium))
+            .padding(.vertical, 4)
         }
         .buttonStyle(.glass)
-        .disabled(model.phase.isRunning)
+        .disabled(model.isBusy)
+        .accessibilityIdentifier("speed.server")
         .accessibilityHint("Escolhe o servidor do teste de velocidade")
+        .sheet(isPresented: $showServerPicker) { ServerPickerSheet() }
     }
 
     // MARK: Métricas
@@ -197,24 +222,18 @@ struct SpeedtestView: View {
                     Text([model.ranOnWiFi ? nil : model.testedTechnology, model.serverLabel].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
-                if let shareImage {
-                    ShareLink(item: shareImage,
-                              preview: SharePreview("Teste de velocidade", image: Image(uiImage: shareImage.image))) {
-                        Label("Partilhar", systemImage: "square.and.arrow.up")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(Palette.accent)
-                } else {
+                if preparingImage {
                     ProgressView()
+                } else {
+                    SpeedTestShareButton { shareImage }
                 }
             }
 
             if let shareImage {
-                Image(uiImage: shareImage.image)
+                Image(uiImage: shareImage)
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: 14))
@@ -252,14 +271,16 @@ struct SpeedtestView: View {
 
     private func prepareShareImage() async {
         guard model.phase == .done, let download = model.download, let upload = model.upload else { return }
+        preparingImage = true
+        defer { if !Task.isCancelled { preparingImage = false } }
         let place = await SpeedTestShareCard.locality(for: location.location)
+        guard !Task.isCancelled, !model.isBusy else { return }
         let data = SpeedTestShareData(
             downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
-            pingMs: model.pingMs ?? 0, jitterMs: model.jitterMs ?? 0, peakDownloadMbps: download.peakMbps,
-            streams: download.serverCount > 0 ? max(download.serverCount, 1) : 1,
+            pingMs: model.pingMs ?? 0, jitterMs: model.jitterMs, peakDownloadMbps: download.peakMbps,
             operatorName: model.testedOperator?.rawValue, technology: model.testedTechnology,
             onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: model.finishedAt ?? .now)
-        if let image = SpeedTestShareCard.render(data) { shareImage = ShareCardImage(image: image) }
+        shareImage = SpeedTestShareCard.render(data)
     }
 
     // MARK: Estado
@@ -350,8 +371,99 @@ struct SpeedtestView: View {
         }
     }
 
-    static func format(_ mbps: Double) -> String {
+    nonisolated static func format(_ mbps: Double) -> String {
         mbps >= 100 ? String(format: "%.0f", mbps) : String(format: "%.1f", mbps).replacingOccurrences(of: ".", with: ",")
+    }
+}
+
+// MARK: - Escolha do servidor
+
+private struct ServerTitle: View {
+    let title: String
+    let region: SpeedTestServer.Region?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            if let region {
+                Text(region.rawValue).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct ServerPickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var settings
+    @State private var showManualServer = false
+    @State private var manualDraft = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    option("Automático", tag: "", symbol: "wand.and.stars")
+                    option("URL manual…", tag: SpeedTestServers.manualTag, symbol: "keyboard")
+                }
+                Section("Servidores em Portugal") {
+                    ForEach(SpeedTestServers.menuServers, id: \.host) { server in
+                        option(server.label, tag: server.host, region: server.region)
+                    }
+                }
+            }
+            .navigationTitle("Servidor")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Fechar", systemImage: "xmark") { dismiss() }
+                }
+            }
+            .alert("URL do servidor", isPresented: $showManualServer) {
+                TextField("speedtest.exemplo.pt:8080", text: $manualDraft)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                Button("Usar") {
+                    guard SpeedTestServer(custom: manualDraft) != nil else { return }
+                    settings.speedTestManualServer = manualDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    select(SpeedTestServers.manualTag)
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Indica um servidor Ookla. Se escreveres apenas o nome, a app usa HTTPS na porta 8080.")
+            }
+        }
+    }
+
+    private func option(_ title: String, tag: String, symbol: String? = nil,
+                        region: SpeedTestServer.Region? = nil) -> some View {
+        let selected = settings.speedTestServerHost == tag
+        return Button {
+            if tag == SpeedTestServers.manualTag {
+                manualDraft = settings.speedTestManualServer
+                showManualServer = true
+            } else {
+                select(tag)
+            }
+        } label: {
+            HStack {
+                if let symbol { Image(systemName: symbol).frame(width: 24) }
+                ServerTitle(title: title, region: region)
+                Spacer(minLength: 8)
+                if selected { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func select(_ tag: String) {
+        settings.speedTestServerHost = tag
+        dismiss()
     }
 }
 
@@ -535,8 +647,15 @@ struct SpeedTestHistoryRow: View {
             .font(.subheadline.weight(.semibold))
             .monospacedDigit()
             .labelStyle(.titleAndIcon)
+            SpeedTestShareButton(compact: true) {
+                SpeedTestShareCard.render(SpeedTestShareData(
+                    downloadMbps: record.downloadMbps, uploadMbps: record.uploadMbps,
+                    pingMs: record.pingMs, jitterMs: record.jitterMs, peakDownloadMbps: record.peakDownloadMbps,
+                    operatorName: record.operatorName, technology: record.technology, onWiFi: record.onWiFi,
+                    server: record.server, location: nil, date: record.date))
+            }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 

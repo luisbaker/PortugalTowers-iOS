@@ -49,17 +49,19 @@ nonisolated final class SpeedTestEngine: Sendable {
 
     private func abortIfRequested() throws {
         if let reason = abortReason() { throw SpeedTestAborted(reason: reason) }
+        try Task.checkCancellation()
     }
 
     // MARK: Latência
 
-    /// RTT por handshake TCP, como a Ookla; HTTP sobre a 443 como alternativa, porque há
-    /// operadoras que bloqueiam a 8080 dos servidores Ookla.
+    /// RTT por handshake TCP, com um pedido HTTP ao mesmo servidor como alternativa.
     func ping(progress: @escaping @Sendable (Double) -> Void) async throws -> PingResult {
+        try abortIfRequested()
         let budgetEnd = now() + SpeedTestTuning.pingTotalBudgetMillis * 1_000_000
         var stats = try await tcpPing(budgetEnd: budgetEnd, progress: progress)
         if stats == nil { stats = try await httpPing(budgetEnd: budgetEnd, progress: progress) }
         if stats == nil { stats = try await httpPing(budgetEnd: budgetEnd, progress: progress) }
+        try abortIfRequested()
         guard let stats else { throw SpeedTestFailure(message: "Sem resposta de \(config.pingURL.host() ?? "servidor")") }
         measuredPingMs.withLock { $0 = stats.roundTripMillis }
         progress(1)
@@ -84,7 +86,9 @@ nonisolated final class SpeedTestEngine: Sendable {
     }
 
     private func httpPing(budgetEnd: UInt64, progress: @Sendable (Double) -> Void) async throws -> PingResult? {
-        let session = URLSession(configuration: Self.sessionConfiguration(timeout: 0.8))
+        let configuration = Self.sessionConfiguration(timeout: 0.8)
+        configuration.allowsCellularAccess = !onWiFi
+        let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
         var rtts: [Double] = []
         for index in 0..<SpeedTestTuning.pingSamples {
@@ -140,6 +144,7 @@ nonisolated final class SpeedTestEngine: Sendable {
     /// pedido adapta-se ao débito confirmado de cada ligação.
     func upload(progress: @escaping @Sendable (Double) -> Void,
                 sample: @escaping @Sendable (Double) -> Void) async throws -> SpeedTestResult {
+        try abortIfRequested()
         try await Task.sleep(for: SpeedTestTuning.phaseTransitionDelay)
         try abortIfRequested()
         let streams = min(max(config.uploadStreams, 1), SpeedTestTuning.maxConcurrency)
@@ -163,6 +168,7 @@ nonisolated final class SpeedTestEngine: Sendable {
                          progress: @escaping @Sendable (Double) -> Void,
                          sample: @escaping @Sendable (Double) -> Void,
                          transfer: @escaping @Sendable (URL, TransferStream) async throws -> Bool) async throws -> SpeedTestResult {
+        try abortIfRequested()
         let durationNanos = UInt64(config.measurementSeconds) * 1_000_000_000
         let warmupMillis = min(max(Int64(Double(config.measurementSeconds) * 1000 * SpeedTestTuning.warmupFraction),
                                    SpeedTestTuning.warmupMinMillis), SpeedTestTuning.warmupMaxMillis)
@@ -175,7 +181,7 @@ nonisolated final class SpeedTestEngine: Sendable {
 
         return try await withThrowingTaskGroup(of: Void.self) { group in
             for index in 0..<streams {
-                let stream = TransferStream(counter: shared.counter, firstByte: shared.firstByte, shouldContinue: shouldContinue)
+                let stream = TransferStream(counter: shared.counter, firstByte: shared.firstByte, allowsCellular: !onWiFi, shouldContinue: shouldContinue)
                 shared.register(stream)
                 group.addTask {
                     await Self.runWorker(index: index, pool: pool, stream: stream, shared: shared,
@@ -270,7 +276,7 @@ nonisolated final class SpeedTestEngine: Sendable {
             // Uma ligação que não leva nada há 6 s não está lenta, está partida.
             if current - lastData >= SpeedTestTuning.noDataTimeoutNanos,
                shared.liveStreams.value < Int64(SpeedTestTuning.minSuccessfulConnections) {
-                throw SpeedTestFailure(message: "A transferência parou")
+                throw shared.failure ?? SpeedTestFailure(message: "A transferência parou")
             }
 
             window.record(now: current, totalBytes: bytes)
@@ -306,7 +312,10 @@ nonisolated final class SpeedTestEngine: Sendable {
         }
         progress(1)
 
-        guard window.bytes > 0 else { throw SpeedTestFailure(message: "Nenhuma transferência concluída depois do aquecimento") }
+        try abortIfRequested()
+        guard window.bytes > 0 else {
+            throw shared.failure ?? SpeedTestFailure(message: "Nenhuma transferência concluída depois do aquecimento")
+        }
         let average = window.mbps
         return SpeedTestResult(bytesTransferred: window.bytes, elapsedMillis: Int64(window.elapsedNanos / 1_000_000),
                                megabitsPerSecond: average, peakMbps: max(peak, average),
@@ -335,7 +344,7 @@ nonisolated final class SpeedTestEngine: Sendable {
     /// Parâmetro único por pedido: nenhum proxy pelo caminho pode responder da cache (há operadoras
     /// com proxies transparentes, que serviam o ficheiro à velocidade da rede deles).
     static func cacheBusted(_ url: URL) -> URL {
-        url.appending(queryItems: [URLQueryItem(name: "pt", value: "\(uptime())_\(Int.random(in: 10_000...99_999))")])
+        url.appending(queryItems: [URLQueryItem(name: "pt", value: UUID().uuidString)])
     }
 
     static func noCache(_ request: inout URLRequest) {
