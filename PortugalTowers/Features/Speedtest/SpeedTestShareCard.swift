@@ -94,12 +94,9 @@ struct SpeedTestShareCard: View {
                 Text("Portugal Towers")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(label)
-                HStack(spacing: 0) {
-                    Text("Teste de velocidade")
-                    Text(verbatim: " · portugaltowers.eu")
-                }
-                .font(.system(size: 12))
-                .foregroundStyle(secondary)
+                Text("Teste de velocidade")
+                    .font(.system(size: 12))
+                    .foregroundStyle(secondary)
             }
             Spacer(minLength: 12)
             if let op = networkOperator {
