@@ -15,168 +15,299 @@ struct SpeedTestShareData: Sendable {
     let server: String?
     let location: String?
     let date: Date
+    /// Débito ao longo de cada fase, para as curvas. Vazio nos testes do histórico, que não as guardam.
+    var downloadSamples: [Double] = []
+    var uploadSamples: [Double] = []
+    /// A antena provável do teste (nada em Wi-Fi ou sem posição).
+    var tower: Tower? = nil
+    /// «iPhone, iOS 27.3».
+    var device: String? = nil
+
+    struct Tower: Sendable {
+        let address: String?
+        let distance: Double
+        /// Rumo do telemóvel para a antena, em graus a partir do norte.
+        let bearing: Double
+        /// «4G/5G · 700, 1800, 3500 MHz».
+        let detail: String
+    }
 }
 
-/// Cartão 16:9 para partilhar nas redes, com o desenho da própria app: o fundo agrupado do iOS,
-/// um cartão branco como o do resultado no separador Velocidade (logo do operador, nome, tecnologia
-/// e servidor), o download e o upload grandes nas cores do ecrã do teste e os pormenores numa grelha.
-/// Cores fixas do modo claro, porque uma imagem partilhada não segue o tema de quem a vê.
+/// Cartão 16:9 para partilhar nas redes, escuro, com o que só esta app sabe: a antena que serviu o
+/// teste (bússola, distância, morada, bandas). Download e upload em cartões com a curva do teste e
+/// uma barra de gradiente numa escala até 2 Gbps; por baixo a latência e a ficha do teste (local,
+/// telemóvel, servidor). Cores fixas, porque uma imagem partilhada não segue o tema de quem a vê.
 struct SpeedTestShareCard: View {
     let data: SpeedTestShareData
 
     static let size = CGSize(width: 800, height: 450)   // renderizado a 2× → 1600×900
 
-    // Os valores claros da Palette e do SpeedtestView.
-    private let ground = Color(hex: 0xF2F2F7)      // systemGroupedBackground
-    private let surface = Color.white              // secondarySystemGroupedBackground
-    private let label = Color(hex: 0x1C1C1E)
-    private let secondary = Color(hex: 0x6C6C70)
-    private let separator = Color(hex: 0xC6C6C8)
-    private let fill = Color(hex: 0xE9E9EB)        // tertiarySystemFill sobre branco
-    private let downloadTint = Color(hex: 0x1F5FD1)
-    private let uploadTint = Color(hex: 0x5B4BC4)
+    private let ground = Color(hex: 0x0F1115)
+    private let panel = Color(hex: 0x1A1D23)
+    private let hairline = Color.white.opacity(0.08)
+    private let label = Color(hex: 0xF5F5F7)
+    private let secondary = Color(hex: 0x8E8E93)
+    private let downloadTint = Color(hex: 0x6FA6FF)   // destaque azul da app, modo escuro
+    private let uploadTint = Color(hex: 0x9D90FF)
+    private let towerTint = Color(hex: 0x5BE38F)      // verde da antena provável no modo carro
 
     private var networkOperator: Operator? {
         data.onWiFi ? nil : data.operatorName.flatMap(Operator.init(apiName:))
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            card
-            footer
+        VStack(spacing: 12) {
+            header
+                .padding(.bottom, 4)
+            HStack(spacing: 12) {
+                speedPanel("Download", symbol: "arrow.down.circle.fill", tint: downloadTint,
+                           value: data.downloadMbps, samples: data.downloadSamples)
+                speedPanel("Upload", symbol: "arrow.up.circle.fill", tint: uploadTint,
+                           value: data.uploadMbps, samples: data.uploadSamples)
+                towerPanel
+            }
+            HStack(spacing: 12) {
+                latencyPanel
+                factsPanel
+            }
+            .frame(height: 92)
         }
-        .padding(.horizontal, 32)
-        .padding(.top, 28)
-        .padding(.bottom, 20)
+        .padding(.horizontal, 28)
+        .padding(.vertical, 24)
         .frame(width: Self.size.width, height: Self.size.height)
         .background(ground)
-        .environment(\.colorScheme, .light)
+        .environment(\.colorScheme, .dark)
     }
 
-    // MARK: Cartão
-
-    private var card: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            Spacer(minLength: 12)
-            HStack(alignment: .top, spacing: 0) {
-                figure("Download", symbol: "arrow.down.circle.fill", tint: downloadTint, value: data.downloadMbps)
-                Rectangle().fill(separator).frame(width: 0.5).padding(.vertical, 6)
-                figure("Upload", symbol: "arrow.up.circle.fill", tint: uploadTint, value: data.uploadMbps)
-                    .padding(.leading, 28)
-            }
-            Spacer(minLength: 12)
-            Rectangle().fill(separator).frame(height: 0.5)
-            details
-                .padding(.top, 14)
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(surface, in: .rect(cornerRadius: 22, style: .continuous))
-    }
+    // MARK: Topo
 
     private var header: some View {
-        HStack(spacing: 12) {
-            if let op = networkOperator {
-                OperatorBadge(op: op, size: 40)
-            } else {
-                Image(systemName: data.onWiFi ? "wifi" : "antenna.radiowaves.left.and.right")
-                    .font(.system(size: 18))
-                    .foregroundStyle(label)
-                    .frame(width: 40, height: 40)
-                    .background(fill, in: .circle)
+        HStack(spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color(hex: 0x1F5FD1))
+                TowerGlyph()
+                    .stroke(.white, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    .padding(5)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(data.onWiFi ? "Wi-Fi" : (data.operatorName ?? String(localized: "Rede móvel")))
-                    .font(.system(size: 19, weight: .semibold))
+            .frame(width: 28, height: 28)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Portugal Towers")
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(label)
-                if let server = data.server {
-                    Text(verbatim: server)
-                        .font(.system(size: 13))
-                        .foregroundStyle(secondary)
-                        .lineLimit(1)
-                }
+                Text("Teste de velocidade")
+                    .font(.system(size: 12))
+                    .foregroundStyle(secondary)
             }
             Spacer(minLength: 12)
-            if !data.onWiFi, let tech = data.technology {
-                // A mesma etiqueta da tecnologia do separador Rede.
-                Text(verbatim: tech)
-                    .font(.system(size: 15, weight: .semibold))
+            if let op = networkOperator {
+                OperatorBadge(op: op, size: 30)
+            } else {
+                Image(systemName: data.onWiFi ? "wifi" : "antenna.radiowaves.left.and.right")
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(label)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(fill, in: .capsule)
+                    .frame(width: 30, height: 30)
+                    .background(panel, in: .circle)
+            }
+            Text(data.onWiFi ? "Wi-Fi" : (data.operatorName ?? String(localized: "Rede móvel")))
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(label)
+            if !data.onWiFi, let tech = data.technology {
+                Text(verbatim: tech)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(label)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(networkOperator?.color ?? panel, in: .capsule)
             }
         }
     }
 
-    private func figure(_ title: LocalizedStringKey, symbol: String, tint: Color, value: Double) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    // MARK: Painéis
+
+    private func panelBackground() -> some View {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(panel)
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(hairline, lineWidth: 1))
+    }
+
+    private func speedPanel(_ title: LocalizedStringKey, symbol: String, tint: Color,
+                            value: Double, samples: [Double]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(tint)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(Self.speed(value))
-                    .font(.system(size: 76, weight: .bold, design: .rounded))
+                    .font(.system(size: 46, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(label)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text("Mbps")
-                    .font(.system(size: 19, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(secondary)
+            }
+            Spacer(minLength: 4)
+            if samples.count > 2 {
+                ShareCurve(samples: samples)
+                    .fill(LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .overlay(ShareCurve(samples: samples, closed: false)
+                        .stroke(tint, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)))
+                    .frame(height: 40)
+                    .padding(.bottom, 10)
+            }
+            SpeedScaleBar(fraction: Self.scaleFraction(value), track: Color.white.opacity(0.08))
+                .frame(height: 8)
+            HStack {
+                Text(verbatim: "0")
+                Spacer()
+                Text(verbatim: "2 Gbps")
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(secondary)
+            .padding(.top, 4)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(panelBackground())
+    }
+
+    private var towerPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Antena provável", systemImage: "antenna.radiowaves.left.and.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(towerTint)
+            if let tower = data.tower {
+                HStack(spacing: 12) {
+                    ShareCompass(bearing: tower.bearing, tint: towerTint, ink: label, faint: secondary)
+                        .frame(width: 64, height: 64)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: Self.distance(tower.distance))
+                            .font(.system(size: 26, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(label)
+                        Text(verbatim: Self.direction(tower.bearing))
+                            .font(.system(size: 12))
+                            .foregroundStyle(secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                if let address = tower.address {
+                    Text(verbatim: address)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(label)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                }
+                if !tower.detail.isEmpty {
+                    Text(verbatim: tower.detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                }
+            } else {
+                Spacer(minLength: 0)
+                Image(systemName: data.onWiFi ? "wifi" : "antenna.radiowaves.left.and.right.slash")
+                    .font(.system(size: 30))
+                    .foregroundStyle(secondary)
+                Text(data.onWiFi ? "Wi-Fi" : "Sem antenas conhecidas por perto")
+                    .font(.system(size: 13))
+                    .foregroundStyle(secondary)
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(panelBackground())
+    }
+
+    private var latencyPanel: some View {
+        HStack(spacing: 0) {
+            stat("Latência", Self.milliseconds(data.pingMs), unit: "ms")
+            if let jitter = data.jitterMs { stat("Variação da latência", Self.milliseconds(jitter), unit: "ms") }
+            if let peak = data.peakDownloadMbps { stat("Pico de download", Self.speed(peak), unit: "Mbps") }
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(panelBackground())
+    }
+
+    private func stat(_ title: LocalizedStringKey, _ value: String, unit: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.system(size: 11))
+                .foregroundStyle(secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(verbatim: value)
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(label)
+                Text(verbatim: unit)
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var details: some View {
-        HStack(alignment: .top, spacing: 0) {
-            detail("Latência", Self.milliseconds(data.pingMs) + " ms")
-            if let jitter = data.jitterMs { detail("Variação da latência", Self.milliseconds(jitter) + " ms") }
-            if let peak = data.peakDownloadMbps { detail("Pico de download", Self.speed(peak) + " Mbps") }
-        }
-    }
-
-    private func detail(_ title: LocalizedStringKey, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.system(size: 13))
-                .foregroundStyle(secondary)
-            Text(verbatim: value)
-                .font(.system(size: 19, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(label)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: Rodapé
-
-    private var footer: some View {
-        HStack(spacing: 8) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(downloadTint)
-                TowerGlyph()
-                    .stroke(.white, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
-                    .padding(4)
+    private var factsPanel: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if let place = data.location { fact("location.fill", place) }
+            fact("calendar", data.date.formatted(.dateTime.day().month(.wide).year().hour().minute()))
+            HStack(spacing: 12) {
+                if let device = data.device { fact("iphone", device) }
+                if let server = data.server { fact("server.rack", server) }
             }
-            .frame(width: 22, height: 22)
-            Text("Portugal Towers")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(label)
-            Text(verbatim: [data.location, data.date.formatted(.dateTime.day().month(.wide).year().hour().minute())]
-                .compactMap { $0 }.joined(separator: ", "))
-                .font(.system(size: 13))
+        }
+        .overlay(alignment: .bottomTrailing) {
+            Text(verbatim: "portugaltowers.eu")
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(secondary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(panelBackground())
+    }
+
+    private func fact(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 11))
+                .foregroundStyle(secondary)
+                .frame(width: 14)
+            Text(verbatim: text)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Spacer(minLength: 12)
-            Text(verbatim: "portugaltowers.eu")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(secondary)
         }
-        .padding(.horizontal, 4)
+    }
+
+    // MARK: Contas
+
+    /// Escala logarítmica até 2 Gbps: 10 Mbps já se vê e 1 Gbps fica perto do fim.
+    static func scaleFraction(_ mbps: Double) -> Double {
+        min(max(log10(max(mbps, 0) + 1) / log10(2001), 0), 1)
+    }
+
+    static func distance(_ meters: Double) -> String {
+        meters < 1000
+            ? Measurement(value: (meters / 10).rounded() * 10, unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+            : Measurement(value: meters / 1000, unit: UnitLength.kilometers).formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
+    }
+
+    /// «Para nordeste» — a mesma rosa dos ventos do separador Rede.
+    static func direction(_ bearing: Double) -> String {
+        Formatters.relativeDirection(bearing: bearing, heading: nil)
+    }
+
+    /// «iPhone, iOS 27.3».
+    static func deviceLine() -> String {
+        "\(UIDevice.current.model), iOS \(UIDevice.current.systemVersion)"
     }
 
     static func speed(_ mbps: Double) -> String {
@@ -224,6 +355,94 @@ struct SpeedTestShareCard: View {
     }
 }
 
+/// Barra de gradiente à nPerf (azul → verde → amarelo → vermelho), preenchida até ao valor.
+private struct SpeedScaleBar: View {
+    let fraction: Double
+    let track: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(track)
+                Capsule()
+                    .fill(LinearGradient(colors: [Color(hex: 0x2F6BFF), Color(hex: 0x2EC4B6), Color(hex: 0x9BE15D),
+                                                  Color(hex: 0xF9D423), Color(hex: 0xFF4E50)],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .mask(alignment: .leading) {
+                        Capsule().frame(width: max(proxy.size.height, proxy.size.width * fraction))
+                    }
+            }
+        }
+    }
+}
+
+/// Bússola pequena como a do separador Rede: anel com marcas, «N» em cima e a seta para a antena.
+private struct ShareCompass: View {
+    let bearing: Double
+    let tint: Color
+    let ink: Color
+    let faint: Color
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.white.opacity(0.06))
+            ForEach(0..<24) { tick in
+                Capsule()
+                    .fill(faint.opacity(tick % 6 == 0 ? 0.9 : 0.4))
+                    .frame(width: 1.2, height: tick % 6 == 0 ? 6 : 3)
+                    .offset(y: -28)
+                    .rotationEffect(.degrees(Double(tick) * 15))
+            }
+            Text(verbatim: "N")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(ink)
+                .offset(y: -18)
+            Image(systemName: "location.north.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(tint)
+                .rotationEffect(.degrees(bearing))
+        }
+    }
+}
+
+/// Curva do débito de uma fase: escala de 0 a 110 % do máximo, suavizada a ~48 pontos.
+private struct ShareCurve: Shape {
+    let samples: [Double]
+    var closed = true
+
+    func path(in rect: CGRect) -> Path {
+        let points = Self.resample(samples, to: 48)
+        guard points.count > 1, let top = points.max(), top > 0 else { return Path() }
+        let ceiling = top * 1.1
+        let step = rect.width / CGFloat(points.count - 1)
+        let positions = points.enumerated().map { index, value in
+            CGPoint(x: rect.minX + CGFloat(index) * step, y: rect.maxY - rect.height * CGFloat(value / ceiling))
+        }
+        var path = Path()
+        path.move(to: positions[0])
+        for (previous, point) in zip(positions, positions.dropFirst()) {
+            path.addQuadCurve(to: CGPoint(x: (previous.x + point.x) / 2, y: (previous.y + point.y) / 2), control: previous)
+        }
+        path.addLine(to: positions[positions.count - 1])
+        if closed {
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+        }
+        return path
+    }
+
+    /// Médias por grupos, para a curva não tremer com centenas de amostras.
+    static func resample(_ values: [Double], to count: Int) -> [Double] {
+        guard values.count > count else { return values }
+        let size = Double(values.count) / Double(count)
+        return (0..<count).map { bucket in
+            let slice = values[Int(Double(bucket) * size)..<min(values.count, Int(Double(bucket + 1) * size))]
+            return slice.isEmpty ? 0 : slice.reduce(0, +) / Double(slice.count)
+        }
+    }
+}
+
 #if DEBUG
 extension SpeedTestShareCard {
     /// Só para as capturas do GitHub Actions (`-captureShareCard YES`, compilação Debug): grava um
@@ -233,7 +452,12 @@ extension SpeedTestShareCard {
         let sample = SpeedTestShareData(
             downloadMbps: 905.8, uploadMbps: 80.4, pingMs: 34, jitterMs: 26, peakDownloadMbps: 1005.9,
             operatorName: "NOS", technology: "5G NSA", onWiFi: false, server: "NOS - Carnaxide",
-            location: "Marco de Canaveses, distrito do Porto", date: .now)
+            location: "Marco de Canaveses, distrito do Porto", date: .now,
+            downloadSamples: (0..<80).map { 120 + 840 * (1 - exp(-Double($0) / 9)) + 45 * sin(Double($0) / 3) },
+            uploadSamples: (0..<80).map { 30 + 52 * (1 - exp(-Double($0) / 7)) + 6 * sin(Double($0) / 2) },
+            tower: .init(address: "Rua Alves Redol 15, Lisboa", distance: 204, bearing: 92,
+                         detail: "4G/5G · 700, 1800, 3500 MHz"),
+            device: deviceLine())
         guard let png = render(sample)?.pngData(),
               let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
         try? png.write(to: folder.appendingPathComponent("partilha.png"))

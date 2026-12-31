@@ -39,6 +39,9 @@ final class SpeedTestModel {
     private(set) var download: SpeedTestResult?
     private(set) var upload: SpeedTestResult?
     private(set) var liveSamples: [Double] = []
+    /// Todas as amostras de cada fase do último teste, para as curvas da imagem de partilha.
+    private(set) var downloadSamples: [Double] = []
+    private(set) var uploadSamples: [Double] = []
     private(set) var serverLabel: String?
     private(set) var ranOnWiFi = false
     private(set) var submission: Submission = .none
@@ -206,7 +209,7 @@ final class SpeedTestModel {
         pingMs = nil; jitterMs = nil
         downloadMbps = nil; uploadMbps = nil
         download = nil; upload = nil
-        liveSamples = []
+        liveSamples = []; downloadSamples = []; uploadSamples = []
         serverLabel = nil
         submission = .none
         finishedAt = nil
@@ -239,6 +242,7 @@ final class SpeedTestModel {
             serverLabel = extras.isEmpty ? server.label : "\(server.label) +\(extras.count)"
             download = nil; upload = nil; jitterMs = nil
             pingMs = nil; downloadMbps = nil; uploadMbps = nil; liveSamples = []
+            downloadSamples = []; uploadSamples = []
             do {
                 phase = .ping; phaseProgress = 0
                 let ping = try await engine.ping(progress: progressHandler(for: .ping))
@@ -321,6 +325,7 @@ final class SpeedTestModel {
                 self.reportProgress()
                 self.liveSamples.append(value)
                 if self.liveSamples.count > 120 { self.liveSamples.removeFirst() }
+                if expected == .download { self.downloadSamples.append(value) } else { self.uploadSamples.append(value) }
             }
         }
     }

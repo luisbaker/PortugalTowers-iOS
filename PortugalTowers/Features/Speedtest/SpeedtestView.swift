@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import Charts
 
@@ -9,6 +10,7 @@ struct SpeedtestView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(LocationService.self) private var location
     @Environment(SpeedTestModel.self) private var model
+    @Environment(SiteDirectory.self) private var directory
     @State private var showSeries = false
     @State private var history = SpeedTestHistory.shared
     @State private var confirmWiFi = false
@@ -275,13 +277,34 @@ struct SpeedtestView: View {
         preparingImage = true
         defer { if !Task.isCancelled { preparingImage = false } }
         let place = await SpeedTestShareCard.locality(for: location.location)
+        let tower = await shareTower(near: location.location)
         guard !Task.isCancelled, !model.isBusy else { return }
         let data = SpeedTestShareData(
             downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
             pingMs: model.pingMs ?? 0, jitterMs: model.jitterMs, peakDownloadMbps: download.peakMbps,
             operatorName: model.testedOperator?.rawValue, technology: model.testedTechnology,
-            onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: model.finishedAt ?? .now)
+            onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: model.finishedAt ?? .now,
+            downloadSamples: model.downloadSamples, uploadSamples: model.uploadSamples,
+            tower: tower, device: SpeedTestShareCard.deviceLine())
         shareImage = SpeedTestShareCard.render(data)
+    }
+
+    /// A antena provável do teste, como a do separador Rede: a mais próxima do operador testado
+    /// que tenha a tecnologia em que o teste correu. Nada em Wi-Fi ou sem posição.
+    private func shareTower(near here: CLLocation?) async -> SpeedTestShareData.Tower? {
+        guard !model.ranOnWiFi, let here, let op = model.testedOperator,
+              let sites = try? await APIClient.shared.sites(in: BoundingBox(center: here.coordinate, radius: 4000))
+        else { return nil }
+        let tech = model.testedTechnology ?? ""
+        let filter = tech.contains("5G") ? "5g" : tech.contains("4G") ? "4g" : nil
+        let ranked = NearbySitesModel.ranked(sites, from: here)
+        guard let likely = NearbySitesModel.selection(in: ranked, for: op, technology: filter, catalog: directory.info).primary
+        else { return nil }
+        var address = directory.address(for: likely.site.id)
+        if address == nil { address = await directory.address(for: likely.site) }
+        let detail = likely.subtitle(for: op, catalog: directory.info)
+            .components(separatedBy: " · ").dropFirst().joined(separator: " · ")
+        return .init(address: address, distance: likely.distance, bearing: likely.bearing, detail: detail)
     }
 
     // MARK: Estado
