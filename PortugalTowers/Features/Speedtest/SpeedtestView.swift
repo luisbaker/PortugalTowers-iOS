@@ -15,6 +15,7 @@ struct SpeedtestView: View {
     @State private var history = SpeedTestHistory.shared
     @State private var confirmWiFi = false
     @State private var shareImage: UIImage?
+    @State private var shareText: String?
     @State private var preparingImage = false
     @State private var showServerPicker = false
 
@@ -120,6 +121,7 @@ struct SpeedtestView: View {
 
     private func start(_ plan: SpeedTestPlan = .single) {
         shareImage = nil
+        shareText = nil
         model.start(radio: radio, settings: settings, location: location, plan: plan)
     }
 
@@ -231,7 +233,7 @@ struct SpeedtestView: View {
                 if preparingImage {
                     ProgressView()
                 } else {
-                    SpeedTestShareButton { shareImage }
+                    SpeedTestShareButton(text: { shareText }) { shareImage }
                 }
             }
 
@@ -287,6 +289,7 @@ struct SpeedtestView: View {
             downloadSamples: model.downloadSamples, uploadSamples: model.uploadSamples,
             tower: tower, device: SpeedTestShareCard.deviceLine())
         shareImage = SpeedTestShareCard.render(data)
+        shareText = SpeedTestShareCard.shareText(data)
     }
 
     /// A antena provável do teste, como a do separador Rede: a mais próxima do operador testado
@@ -622,6 +625,14 @@ private struct PhaseSteps: View {
 struct SpeedTestHistoryRow: View {
     let record: SpeedTestRecord
 
+    private var shareData: SpeedTestShareData {
+        SpeedTestShareData(
+            downloadMbps: record.downloadMbps, uploadMbps: record.uploadMbps,
+            pingMs: record.pingMs, jitterMs: record.jitterMs, peakDownloadMbps: record.peakDownloadMbps,
+            operatorName: record.operatorName, technology: record.technology, onWiFi: record.onWiFi,
+            server: record.server, location: nil, date: record.date)
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             Group {
@@ -652,12 +663,8 @@ struct SpeedTestHistoryRow: View {
             .font(.subheadline.weight(.semibold))
             .monospacedDigit()
             .labelStyle(.titleAndIcon)
-            SpeedTestShareButton(compact: true) {
-                SpeedTestShareCard.render(SpeedTestShareData(
-                    downloadMbps: record.downloadMbps, uploadMbps: record.uploadMbps,
-                    pingMs: record.pingMs, jitterMs: record.jitterMs, peakDownloadMbps: record.peakDownloadMbps,
-                    operatorName: record.operatorName, technology: record.technology, onWiFi: record.onWiFi,
-                    server: record.server, location: nil, date: record.date))
+            SpeedTestShareButton(compact: true, text: { SpeedTestShareCard.shareText(shareData) }) {
+                SpeedTestShareCard.render(shareData)
             }
         }
         .accessibilityElement(children: .contain)

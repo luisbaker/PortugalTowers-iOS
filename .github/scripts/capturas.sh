@@ -84,9 +84,9 @@ capture() {
 # Rápido (cada push): só o iPhone em português, uns 3 minutos. Completo (à mão, ou com
 # "[capturas]" na mensagem do commit): também inglês, francês e o iPad.
 if [ "${CAPTURAS:-rapido}" = completas ]; then
-  capture "$(pick iPhone Pro Max)" "" pt-PT en-GB fr-FR
+  capture "$(pick iPhone "Pro Max")" "" pt-PT en-GB fr-FR
   # O iPad só em português: o desenho é o mesmo nas outras línguas.
   capture "$(pick iPad Pro)" ipad pt-PT
 else
-  capture "$(pick iPhone Pro Max)" "" pt-PT
+  capture "$(pick iPhone "Pro Max")" "" pt-PT
 fi

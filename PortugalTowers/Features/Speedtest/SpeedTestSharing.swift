@@ -6,6 +6,8 @@ import UIKit
 /// O ficheiro pertence a esta apresentação e fica disponível até a extensão terminar.
 final class SpeedTestShareFile: Identifiable {
     let url: URL
+    /// Texto que segue com a imagem (mensagens, redes sociais).
+    var text: String?
 
     static func pngData(for image: UIImage) throws -> Data {
         guard let data = image.pngData(), !data.isEmpty, UIImage(data: data)?.cgImage != nil else {
@@ -29,7 +31,8 @@ private struct SpeedTestActivitySheet: UIViewControllerRepresentable {
     let finish: @MainActor (Bool) -> Void
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: [file.url], applicationActivities: nil)
+        let items: [Any] = [file.url] + (file.text.map { [$0] } ?? [])
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
         controller.completionWithItemsHandler = { [file, finish] _, _, _, error in
             let failed = error != nil
             Task { @MainActor in
@@ -44,6 +47,8 @@ private struct SpeedTestActivitySheet: UIViewControllerRepresentable {
 
 struct SpeedTestShareButton: View {
     var compact = false
+    /// Texto que acompanha a imagem: «↓ 905,8 Mbps · ↑ 80,4 Mbps · ⇄ 34 ms…».
+    var text: () -> String? = { nil }
     let image: () -> UIImage?
     @Environment(\.openURL) private var openURL
     @State private var file: SpeedTestShareFile?
@@ -115,11 +120,18 @@ struct SpeedTestShareButton: View {
         Button("Partilhar…", systemImage: "square.and.arrow.up", action: share)
         Button("Guardar nas Fotografias", systemImage: "photo.badge.plus", action: savePhoto)
         Button("Copiar imagem", systemImage: "doc.on.doc", action: copyImage)
+        if text() != nil {
+            Button("Copiar texto", systemImage: "text.quote") { UIPasteboard.general.string = text() }
+        }
     }
 
     private func share() {
         guard let image = image() else { notice = .shareError; return }
-        do { file = try SpeedTestShareFile(image: image) }
+        do {
+            let shared = try SpeedTestShareFile(image: image)
+            shared.text = text()
+            file = shared
+        }
         catch { notice = .shareError }
     }
 

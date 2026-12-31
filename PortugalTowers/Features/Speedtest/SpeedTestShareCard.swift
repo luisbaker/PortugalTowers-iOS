@@ -303,6 +303,29 @@ struct SpeedTestShareCard: View {
         Formatters.relativeDirection(bearing: bearing, heading: nil)
     }
 
+    /// O texto que segue com a imagem, só com números e símbolos (serve em qualquer língua):
+    ///
+    ///     ↓ 905,8 Mbps · ↑ 80,4 Mbps · ⇄ 34 ms
+    ///     NOS 5G NSA · 📍 Marco de Canaveses, distrito do Porto
+    ///     📡 200 m · 4G/5G · 700, 1800, 3500 MHz
+    ///     #PortugalTowers #NOS #5G #speedtest
+    ///     portugaltowers.eu
+    static func shareText(_ data: SpeedTestShareData) -> String {
+        var lines = ["↓ \(speed(data.downloadMbps)) Mbps · ↑ \(speed(data.uploadMbps)) Mbps · ⇄ \(milliseconds(data.pingMs)) ms"]
+        let network = data.onWiFi ? "Wi-Fi" : [data.operatorName, data.technology].compactMap { $0 }.joined(separator: " ")
+        lines.append([network.isEmpty ? nil : network, data.location.map { "📍 \($0)" }].compactMap { $0 }.joined(separator: " · "))
+        if let tower = data.tower {
+            lines.append((["📡 \(distance(tower.distance))"] + (tower.detail.isEmpty ? [] : [tower.detail])).joined(separator: " · "))
+        }
+        var tags = ["PortugalTowers"]
+        if !data.onWiFi, let op = data.operatorName { tags.append(op.replacingOccurrences(of: " ", with: "")) }
+        if !data.onWiFi, let tech = data.technology, tech.hasPrefix("5G") || tech.hasPrefix("4G") { tags.append(String(tech.prefix(2))) }
+        tags.append("speedtest")
+        lines.append(tags.map { "#" + $0 }.joined(separator: " "))
+        lines.append("portugaltowers.eu")
+        return lines.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
     /// «iPhone, iOS 27.3».
     static func deviceLine() -> String {
         "\(UIDevice.current.model), iOS \(UIDevice.current.systemVersion)"
