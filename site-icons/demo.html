@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Ícones do mapa</title>
+<style>body{font-family:system-ui;background:#EEF1E8;padding:24px}div.row{display:flex;gap:18px;align-items:center;margin:14px 0}span{font-size:13px;color:#555;width:120px}</style>
+</head>
+<body>
+<div class="row"><span>Antenas</span><i id="t"></i></div>
+<div class="row"><span>Selecionada</span><i id="s"></i></div>
+<div class="row"><span>Com setores</span><i id="w"></i></div>
+<div class="row"><span>Bolhas</span><i id="c"></i></div>
+<div class="row"><span>Pontos</span><i id="d"></i></div>
+<script src="portugaltowers-icons.js"></script>
+<script>
+const P = PTIcons;
+t.innerHTML = [["MEO"],["NOS"],["Vodafone"],["DIGI"],["MEO","NOS"],["NOS","Vodafone"],["MEO","DIGI","Vodafone"]].map(o => P.towerPin(o)).join("");
+s.innerHTML = P.towerPin(["MEO","NOS"], { selected: true });
+w.innerHTML = [
+  P.towerPinWithSectors(["MEO"], [{operador:"MEO",azimute:20,medido:true},{operador:"MEO",azimute:140,medido:true},{operador:"MEO",azimute:260,medido:false}]),
+  P.towerPinWithSectors(["NOS","Vodafone"], [{operador:"NOS",azimute:60,medido:true},{operador:"Vodafone",azimute:200,medido:true},{operador:"NOS",azimute:310,medido:false}]),
+].join("");
+c.innerHTML = [{MEO:7},{MEO:30,NOS:20,Vodafone:12},{MEO:400,NOS:300,Vodafone:250,DIGI:120}].map(P.clusterPin).join("");
+d.innerHTML = [["MEO"],["Vodafone"],["MEO","NOS"]].map(P.dotPin).join("");
+</script>
+</body>
+</html>
