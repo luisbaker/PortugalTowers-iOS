@@ -15,6 +15,22 @@ struct RootView: View {
     @State private var tab: AppTab = .network
     @State private var showSettings = false
 
+    /// Abre um ecrã por nome: os links `portugaltowers://…` dos widgets e da Live Activity e, nas
+    /// compilações Debug, o `-captureScreen` das capturas automáticas.
+    private func open(_ screen: String?) {
+        switch screen {
+        case "speedtest": tab = .speedtest
+        case "towers": tab = .community
+        case "nearby", "network": tab = .network
+        case "map": tab = .map
+        case "settings":
+            showSettings = true
+            return
+        default: return
+        }
+        showSettings = false
+    }
+
     var body: some View {
         TabView(selection: $tab) {
             Tab("Rede", systemImage: "antenna.radiowaves.left.and.right", value: .network) {
@@ -36,23 +52,14 @@ struct RootView: View {
         }
         .onOpenURL { url in
             guard url.scheme == "portugaltowers" else { return }
-            // `map` e `settings` servem também às capturas automáticas do GitHub Actions
-            // (`xcrun simctl openurl … portugaltowers://map`).
-            switch url.host {
-            case "speedtest": tab = .speedtest
-            case "towers": tab = .community
-            case "nearby": tab = .network
-            case "map": tab = .map
-            case "settings":
-                showSettings = true
-                return
-            default: return
-            }
-            showSettings = false
+            open(url.host)
         }
         .task { WidgetUpdates.shared.speed(SpeedTestHistory.shared.records.first) }
         #if DEBUG
         .task { SpeedTestShareCard.captureSampleIfRequested() }
+        // Capturas do GitHub Actions: `-captureScreen map` abre logo nesse ecrã (o `simctl openurl`
+        // mostra um aviso «Abrir em…» por cima da app).
+        .task { open(UserDefaults.standard.string(forKey: "captureScreen")) }
         #endif
         .onChange(of: directory.updatedAt, initial: true) { _, _ in WidgetUpdates.shared.mapped(directory) }
         .onChange(of: directory.checkedAt) { _, _ in WidgetUpdates.shared.mapped(directory) }
