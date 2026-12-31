@@ -1,11 +1,41 @@
 # Changelog — Portugal Towers iOS
 
-## Por publicar — traduções
+## 0.3.0 (compilação 16)
+
+### Novidades
+
+- **Imagem de partilha nova**, escura: download e upload com a curva do teste e uma barra de gradiente até 2 Gbps; a antena provável com bússola, distância, morada e bandas; latência, variação e pico; local com o distrito («Marco de Canaveses, distrito do Porto»), data, iPhone e servidor.
+- **Texto de partilha** que segue com a imagem (e «Copiar texto» no menu): velocidades, operador e rede, local e hashtags.
+- **Mapa**: estilo normal por omissão (era híbrido); afastado, mostra todas as antenas do país em bolhas em vez de pedir para aproximar; setores de cada antena (`GET /api/setores`) em traços na cor do operador com um ponto na ponta, tracejados quando estimados; ícone com anel grosso, dividido em cima e em baixo nas antenas partilhadas.
+- **Rede na Dynamic Island** (Definições › Dynamic Island, desligada de origem): ao sair da app, a ilha mostra o operador e a rede, sem som nem vibração. Atualiza com as mudanças significativas de local; uma troca só aparece depois de se manter 30 s; fica em pausa no Modo carro. Pede a localização «Sempre» só quando se liga.
+- **Modo carro** com Liquid Glass a sério e o logótipo do operador na barra de cima.
+- Cor da app passa de terracota a azul.
+
+### Correções
+
+- Operador do SIM: escolher «Automático» depois de um operador manual não funcionava, a app voltava sempre ao operador escolhido à mão.
+- Teste de velocidade: a imagem de partilha podia mostrar o endereço do servidor e «Manual». A opção de escrever um servidor à mão saiu; só ficam os servidores da lista da app.
+- Mapa: abria em satélite e, afastado, não mostrava antenas («Aproxima para ver as antenas»). Os setores só apareciam muito perto.
+- Modo carro: os cartões tinham um véu branco por cima do vidro e o operador aparecia em texto em vez do logótipo.
+- Imagem de partilha: o pico de download partia-se em duas linhas e o endereço do site ficava por cima do servidor.
+- Português: várias expressões corrigidas (ver Traduções).
+
+### Traduções
 
 - A app e os widgets estão em oito línguas: inglês, chinês simplificado, hindi, espanhol, árabe, francês, bengali e português. A língua segue a escolhida nas Definições do iPhone; sem correspondência, a app abre em inglês.
 - Distâncias, alturas, velocidades, percentagens, datas e pausas usam os formatos de cada língua.
 - Correções ao português: «Ajustes» passa a «Definições», «Direções»/«Obter direções» passam a «Itinerário»/«Obter itinerário», «Não deu para enviar» passa a «Não foi possível enviar», «Ativa o GPS para widgets» passa a «Ativa a localização para os widgets», «speedtests» passa a «testes de velocidade» e «foto» passa a «fotografia» no pedido de acesso à câmara.
 - `Tests/verificar_traducoes.py` verifica os catálogos e corre no fim de `Tests/verificar.sh`.
+
+### Por verificar num iPhone verdadeiro
+
+A compilação e os testes passam no GitHub Actions (Xcode 26.6, Simulador iOS 26.5), e as capturas
+foram vistas, mas o Simulador não tem rede móvel nem Dynamic Island a sério. Antes de enviar:
+
+- Ligar «Mostrar a rede na Dynamic Island», sair da app e andar uns quilómetros: a ilha deve mostrar o operador e a rede e mudar ao trocar de 4G para 5G.
+- Fazer um teste em rede móvel e partilhar: a imagem deve trazer a antena e as curvas, e o texto deve ir junto (WhatsApp, Mensagens, X).
+- No mapa, aproximar até ~3 km: devem aparecer os traços dos setores.
+- Compilar no Xcode 27 (o CI usa o 26.6 com as ações do iOS 27 substituídas por versões vazias).
 
 ## 0.2.0 (compilação 15)
 

@@ -280,8 +280,8 @@ struct SitePin: View {
 
     private var full: some View {
         let ops = operators
-        let size: CGFloat = selected ? 50 : 40
-        let ring: CGFloat = selected ? 10 : 8
+        let size: CGFloat = selected ? 48 : 34
+        let ring: CGFloat = selected ? 9 : 7
         return ZStack {
             // Anel grosso por operador; nas partilhadas, metades de cima e de baixo (começa às 9 h).
             if ops.isEmpty {
@@ -405,9 +405,9 @@ nonisolated enum SectorWedge {
         return [center] + arc + [center]
     }
 
-    /// Ponta do traço de um setor: na direção do azimute, a ~150 m do mastro (menos se o alcance
+    /// Ponta do traço de um setor: na direção do azimute, a ~200 m do mastro (menos se o alcance
     /// medido for mais curto).
-    static let lineMeters = 150.0
+    static let lineMeters = 200.0
 
     static func tip(for sector: Sector) -> CLLocationCoordinate2D {
         let center = sector.coordinate

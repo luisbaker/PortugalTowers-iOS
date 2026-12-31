@@ -17,7 +17,7 @@ As capturas estão em [`capturas/`](capturas), já no tamanho que a Apple pede.
 |---|---|
 | Nome | `Portugal Towers` |
 | ID do pacote | `com.bakertelekom.portugaltowers` |
-| Versão | `0.2.0` |
+| Versão | `0.3.0` (compilação 16) |
 | Categoria principal | Utilitários |
 | Categoria secundária | Navegação |
 | Classificação etária | 4+ (responder «Não» a todas as perguntas) |
@@ -110,8 +110,9 @@ Portugal Towers é um projeto comunitário e sem fins comerciais. Não está ass
 
 ```
 • Imagem de partilha nova, com a antena que serviu o teste, curvas e barras de velocidade, e um texto pronto a publicar.
-• Setores das antenas no mapa.
+• Mapa novo: estilo normal por omissão, todas as antenas do país em bolhas e os setores de cada antena.
 • Opção para mostrar a rede na Dynamic Island quando sais da app.
+• App em oito línguas.
 • Modo carro com Liquid Glass e o logótipo do operador.
 • Nova cor da app.
 ```
@@ -192,8 +193,9 @@ Portugal Towers is a non-profit community project and isn't affiliated with any 
 
 ```
 • New share image with the mast that served the test, speed curves and bars, plus ready-to-post text.
-• Mast sectors on the map.
+• A new map: standard style by default, every mast in the country grouped into bubbles, and each mast's sectors.
 • Option to show your network in the Dynamic Island when you leave the app.
+• The app now speaks eight languages.
 • Car mode with Liquid Glass and your operator's logo.
 • A fresh new colour.
 ```

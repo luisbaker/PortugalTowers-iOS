@@ -6,7 +6,7 @@
 
 <p align="center">
   As antenas de rede móvel de Portugal, o teste de velocidade e o modo carro, numa app nativa para iPhone.<br>
-  Versão 0.2.0 (15) · <a href="https://portugaltowers.eu">portugaltowers.eu</a>
+  Versão 0.3.0 (16) · <a href="https://portugaltowers.eu">portugaltowers.eu</a>
 </p>
 
 <p align="center">
