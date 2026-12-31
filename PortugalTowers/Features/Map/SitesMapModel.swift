@@ -91,7 +91,7 @@ final class SitesMapModel {
 
     /// Faces das antenas que estão desenhadas (respeita os filtros de operador e de partilha).
     var visibleSectors: [Sector] {
-        guard !isCompact else { return [] }
+        guard let region, region.span.latitudeDelta <= Self.sectorSpan else { return [] }
         let shown = Set(items.compactMap { if case .site(let site) = $0 { site.id } else { nil } })
         return sectors.filter { sector in
             shown.contains(sector.siteID)
@@ -100,7 +100,11 @@ final class SitesMapModel {
     }
 
     /// Abaixo disto (mapa perto) cada antena tem o seu ícone; acima, as próximas juntam-se em bolhas.
-    static let clusterSpan = 0.02
+    static let clusterSpan = 0.06
+    /// Abaixo disto (~6 km de altura) desenham-se os setores de cada antena.
+    static let sectorSpan = 0.06
+    /// Acima disto as antenas soltas passam ao ponto pequeno, para não se taparem.
+    static let compactSpan = 0.025
     /// Quantas células da grelha cabem na altura do mapa: ~12 dá bolhas a ~60 pt umas das outras.
     static let gridRows = 12.0
 
@@ -130,7 +134,7 @@ final class SitesMapModel {
 
     func regionChanged(_ region: MKCoordinateRegion) {
         self.region = region
-        let compact = region.span.latitudeDelta > Self.clusterSpan
+        let compact = region.span.latitudeDelta > Self.compactSpan
         if compact != isCompact { isCompact = compact }
         rebuildItems()
         let tooFar = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
