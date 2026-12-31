@@ -280,7 +280,8 @@ struct SpeedtestView: View {
             downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
             pingMs: model.pingMs ?? 0, jitterMs: model.jitterMs, peakDownloadMbps: download.peakMbps,
             operatorName: model.testedOperator?.rawValue, technology: model.testedTechnology,
-            onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: model.finishedAt ?? .now)
+            onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: model.finishedAt ?? .now,
+            latitude: location.location?.coordinate.latitude, longitude: location.location?.coordinate.longitude)
         shareImage = SpeedTestShareCard.render(data)
     }
 

@@ -14,6 +14,13 @@ struct SitesMapView: View {
         NavigationStack {
             Map(position: $position, selection: $selection, scope: mapScope) {
                 UserAnnotation()
+                ForEach(model.visibleSectors) { sector in
+                    let tint = Operator(apiName: sector.operatorName)?.color ?? .gray
+                    MapPolygon(coordinates: SectorWedge.coordinates(for: sector))
+                        .foregroundStyle(tint.opacity(sector.measured ? 0.32 : 0.16))
+                        .stroke(tint.opacity(sector.measured ? 0.9 : 0.6),
+                                style: StrokeStyle(lineWidth: 1.2, lineJoin: .round, dash: sector.measured ? [] : [4, 3]))
+                }
                 ForEach(model.items) { item in
                     switch item {
                     case .site(let site):
@@ -357,4 +364,24 @@ extension MKCoordinateRegion {
         center: CLLocationCoordinate2D(latitude: 39.5, longitude: -8.0),
         span: MKCoordinateSpan(latitudeDelta: 6.0, longitudeDelta: 4.5)
     )
+}
+
+/// Leque de uma face no mapa, como nas apps de rádio: ±30° à volta do azimute (as três faces
+/// ficam separadas por um vão) e um raio curto, porque o alcance real tapava o mapa todo.
+nonisolated enum SectorWedge {
+    static let halfAngle = 30.0
+    static let radiusMeters = 260.0
+
+    static func coordinates(for sector: Sector) -> [CLLocationCoordinate2D] {
+        let center = sector.coordinate
+        let radius = min(radiusMeters, sector.rangeMeters ?? radiusMeters)
+        let metersPerDegreeLat = 111_320.0
+        let metersPerDegreeLon = metersPerDegreeLat * max(cos(center.latitude * .pi / 180), 0.2)
+        let arc = stride(from: sector.azimuth - halfAngle, through: sector.azimuth + halfAngle, by: 6).map { bearing in
+            let radians = bearing * .pi / 180
+            return CLLocationCoordinate2D(latitude: center.latitude + radius * cos(radians) / metersPerDegreeLat,
+                                          longitude: center.longitude + radius * sin(radians) / metersPerDegreeLon)
+        }
+        return [center] + arc + [center]
+    }
 }

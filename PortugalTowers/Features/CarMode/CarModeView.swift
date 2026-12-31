@@ -18,8 +18,6 @@ struct CarModeView: View {
     @State private var showServers = false
     @State private var confirmWiFi = false
 
-    @Environment(\.colorScheme) private var colorScheme
-    private var cardTint: Color { colorScheme == .dark ? .black.opacity(0.45) : .white.opacity(0.5) }
     private var compact: Bool { verticalSizeClass == .compact }
 
     var body: some View {
@@ -143,8 +141,8 @@ struct CarModeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         if let op = model.currentOperator {
-                            Text(op.rawValue).font(.subheadline.weight(.bold))
-                                .foregroundStyle(.primary)
+                            OperatorBadge(op: op, size: 30)
+                                .accessibilityLabel(op.rawValue)
                         }
                         Text(model.technology.rawValue)
                             .font(.system(size: 34, weight: .heavy, design: .rounded))
@@ -173,7 +171,7 @@ struct CarModeView: View {
                 .frame(minHeight: 74)
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 22))
+            .glassEffect(.regular, in: .rect(cornerRadius: 22))
             .accessibilityInputLabels(["Trocas de rede"])
             .accessibilityHint("Mostra todas as trocas de rede")
 
@@ -185,7 +183,7 @@ struct CarModeView: View {
                 Text("km/h").font(.caption2).foregroundStyle(.secondary)
             }
             .frame(width: 74, height: 74)
-            .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 22))
+            .glassEffect(.regular, in: .rect(cornerRadius: 22))
             .accessibilityElement(children: .combine)
         }
     }
@@ -226,7 +224,7 @@ struct CarModeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(compact ? 10 : 14)
-        .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 24))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     private var towerStatus: LocalizedStringKey {
@@ -294,7 +292,7 @@ struct CarModeView: View {
             }
         }
         .padding(compact ? 10 : 14)
-        .glassEffect(.regular.tint(cardTint), in: .rect(cornerRadius: 24))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     private var chooseServer: some View {

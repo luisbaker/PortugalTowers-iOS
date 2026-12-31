@@ -250,7 +250,7 @@ private struct HeroCard: View {
     }
 }
 
-/// Anel com marcas de bússola; o triângulo terracota aponta para a antena e o "N" para norte.
+/// Anel com marcas de bússola; o triângulo azul aponta para a antena e o "N" para norte.
 struct CompassDial: View {
     let bearing: Double
     let heading: Double?

@@ -39,6 +39,35 @@ nonisolated struct SitesResponse: Decodable, Sendable {
     let sites: [Site]
 }
 
+/// Uma face de uma antena 4G, de `GET /api/setores`: o servidor calcula o azimute a partir das
+/// medições. Há sempre três por eNB (`cara` 1, 2 e 3 = S1, S2, S3); `medido` diz se esta face
+/// teve medições próprias ou se foi deduzida das outras duas.
+nonisolated struct Sector: Identifiable, Hashable, Sendable, Decodable {
+    let siteID: Int
+    let operatorName: String
+    let mnc: Int
+    let enb: Int
+    let face: Int
+    let azimuth: Double
+    let uncertainty: Double?
+    let rangeMeters: Double?
+    let measured: Bool
+    let lat: Double
+    let lon: Double
+
+    var id: String { "\(mnc)-\(enb)-\(face)" }
+    var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
+
+    enum CodingKeys: String, CodingKey {
+        case siteID = "site_id", operatorName = "operador", mnc, enb, face = "cara", azimuth = "azimute"
+        case uncertainty = "incerteza", rangeMeters = "alcance_m", measured = "medido", lat, lon
+    }
+}
+
+nonisolated struct SectorsResponse: Decodable, Sendable {
+    let setores: [Sector]
+}
+
 /// Uma célula confirmada, do array `cells` de `GET /api/sites/{id}`.
 nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
     let id: Int

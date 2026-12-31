@@ -49,6 +49,8 @@ final class SitesMapModel {
     private(set) var sites: [Site] = [] { didSet { rebuildItems() } }
     /// Antenas e bolhas a desenhar, refeitas quando muda a área, as antenas ou os filtros.
     private(set) var items: [SiteMapItem] = []
+    /// Faces das antenas (azimutes), pedidas com as antenas; só se desenham com o mapa perto.
+    private(set) var sectors: [Sector] = []
     private(set) var isLoading = false
     private(set) var tooFarOut = false
     private(set) var error: String?
@@ -80,6 +82,16 @@ final class SitesMapModel {
         guard base.count > Self.maxPins, let center = region?.center else { return base }
         // Demasiadas antenas: mostrar as mais próximas do centro do ecrã.
         return Array(base.sorted { center.distance(to: $0.coordinate) < center.distance(to: $1.coordinate) }.prefix(Self.maxPins))
+    }
+
+    /// Faces das antenas que estão desenhadas (respeita os filtros de operador e de partilha).
+    var visibleSectors: [Sector] {
+        guard !isCompact else { return [] }
+        let shown = Set(items.compactMap { if case .site(let site) = $0 { site.id } else { nil } })
+        return sectors.filter { sector in
+            shown.contains(sector.siteID)
+                && (operators.isEmpty || Operator(apiName: sector.operatorName).map(operators.contains) == true)
+        }
     }
 
     /// Abaixo disto (mapa perto) cada antena tem o seu ícone; acima, as próximas juntam-se em bolhas.
@@ -158,6 +170,10 @@ final class SitesMapModel {
             loadedFilterKey = key
             if result.map(\.id) != sites.map(\.id) { sites = result }
             if error != nil { error = nil }
+            // Os setores são um extra: se falharem, as antenas ficam na mesma.
+            if let faces = try? await APIClient.shared.sectors(in: box), !Task.isCancelled, faces != sectors {
+                sectors = faces
+            }
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {
         } catch {

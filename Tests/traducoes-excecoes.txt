@@ -24,4 +24,10 @@ content-length
 transfer-encoding
 speedTestHistory
 NOS - Carnaxide
-Lisboa
+ ms
+ Mbps
+Aveiro;Beja;Braga;Bragança;Castelo Branco;Coimbra;Évora;Faro;Guarda;Leiria;Lisboa;Portalegre;Porto;Santarém;Setúbal;Viana do Castelo;Vila Real;Viseu
+Porto
+Guarda
+, distrito 
+Marco de Canaveses, distrito do Porto

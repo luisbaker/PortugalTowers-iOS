@@ -33,6 +33,12 @@ nonisolated struct APIClient: Sendable {
         return response.sites
     }
 
+    /// `GET /api/setores` na área: as faces 4G com azimute calculado.
+    func sectors(in region: BoundingBox) async throws -> [Sector] {
+        let response: SectorsResponse = try await get("/api/setores", query: [.init(name: "bbox", value: region.queryValue)])
+        return response.setores
+    }
+
     func site(id: Int) async throws -> SiteDetail {
         try await get("/api/sites/\(id)")
     }
