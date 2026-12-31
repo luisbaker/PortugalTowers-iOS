@@ -435,14 +435,29 @@ struct CarTowerPin: View {
     let tint: Color
     let highlighted: Bool
 
+    /// O mesmo desenho do `SitePin` do Mapa (disco claro, torre, anel na cor), com a cor do modo
+    /// carro: a do operador, ou roxo nas partilhadas. A antena provável leva o contorno verde.
     var body: some View {
-        Image(systemName: "antenna.radiowaves.left.and.right")
-            .font(.system(size: highlighted ? 15 : 10, weight: .bold))
-            .foregroundStyle(.white)
-            .frame(width: highlighted ? 34 : 22, height: highlighted ? 34 : 22)
-            .background(tint, in: .circle)
-            .overlay { if highlighted { Circle().stroke(Color.green, lineWidth: 3) } }
-            .shadow(radius: highlighted ? 6 : 2)
-            .accessibilityLabel(highlighted ? "Antena provável" : "Antena")
+        let size: CGFloat = highlighted ? 40 : 28
+        let ring: CGFloat = highlighted ? 5 : 4
+        ZStack {
+            Circle().stroke(tint, lineWidth: ring)
+            Circle()
+                .fill(RadialGradient(colors: [.white, Color(white: 0.84)], center: .init(x: 0.4, y: 0.35),
+                                     startRadius: 0, endRadius: size * 0.5))
+                .padding(ring / 2)
+            TowerGlyph()
+                .stroke(Color(white: 0.32), style: StrokeStyle(lineWidth: highlighted ? 1.4 : 1.1,
+                                                               lineCap: .round, lineJoin: .round))
+                .padding(size * 0.24)
+        }
+        .frame(width: size, height: size)
+        .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(-ring / 2 - 0.75))
+        .overlay {
+            if highlighted { Circle().stroke(Color.green, lineWidth: 3).padding(-ring / 2 - 3) }
+        }
+        .shadow(color: .black.opacity(highlighted ? 0.4 : 0.3), radius: highlighted ? 5 : 2, y: 1)
+        .animation(.snappy, value: highlighted)
+        .accessibilityLabel(highlighted ? "Antena provável" : "Antena")
     }
 }
