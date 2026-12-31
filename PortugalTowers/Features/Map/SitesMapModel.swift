@@ -106,8 +106,8 @@ final class SitesMapModel {
     static let sectorSpan = 0.03
     /// Acima disto as antenas soltas passam ao ponto pequeno, para não se taparem.
     static let compactSpan = 0.025
-    /// Quantas células da grelha cabem na altura do mapa: ~12 dá bolhas a ~60 pt umas das outras.
-    static let gridRows = 12.0
+    /// Quantas células da grelha cabem na altura do mapa: 8 deixa as bolhas (até 42 pt) sem se taparem.
+    static let gridRows = 8.0
 
     /// Junta as antenas numa grelha fixa ao globo (não ao ecrã), para que as bolhas não saltem
     /// ao arrastar o mapa; só o tamanho da célula muda com o zoom.

@@ -75,6 +75,15 @@ struct SitesMapView: View {
             }
             .overlay(alignment: .bottom) { statusBanner }
             .mapScope(mapScope)
+            #if DEBUG
+            // Capturas do GitHub Actions: o mapa perto do Saldanha, para se verem os setores.
+            .task {
+                if UserDefaults.standard.string(forKey: "captureScreen") == "map" {
+                    position = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 38.7369, longitude: -9.1427),
+                                                          span: MKCoordinateSpan(latitudeDelta: 0.014, longitudeDelta: 0.014)))
+                }
+            }
+            #endif
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selection) { site in
                 NavigationStack {
