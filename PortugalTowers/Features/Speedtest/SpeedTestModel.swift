@@ -117,9 +117,8 @@ final class SpeedTestModel {
         runID = UUID()
         inCar = carLocation != nil
         let onWiFi = radio.dataPath == .wifi
-        let manual = settings.speedTestServerHost == SpeedTestServers.manualTag
         let firstSIM = radio.sims.first(where: \.carriesData)?.id
-        let chosen = SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        let chosen = SpeedTestServers.chosen(tag: settings.speedTestServerHost)
         let monitor = CellularGuard()
         networkGuard = monitor
         monitor.start(onWiFi: onWiFi)
@@ -180,9 +179,7 @@ final class SpeedTestModel {
                     pingMs: pingMs ?? 0, operatorName: testedOperator?.rawValue, technology: testedTechnology,
                     onWiFi: onWiFi, server: serverLabel, jitterMs: jitterMs, peakDownloadMbps: download.peakMbps))
                 onResult?()
-                if manual {
-                    submission = .skipped(String(localized: "Servidor manual. O resultado fica apenas no iPhone."))
-                } else if onWiFi {
+                if onWiFi {
                     submission = .skipped(String(localized: "Feito em Wi-Fi, por isso não vai para a comunidade."))
                 } else {
                     await submit(download: download, upload: upload, technology: dataSim?.technology,

@@ -124,7 +124,7 @@ struct SpeedtestView: View {
     // MARK: Servidor
 
     private var selectedServer: SpeedTestServer? {
-        SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        SpeedTestServers.chosen(tag: settings.speedTestServerHost)
     }
 
     private var serverPicker: some View {
@@ -402,15 +402,12 @@ private struct ServerTitle: View {
 struct ServerPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
-    @State private var showManualServer = false
-    @State private var manualDraft = ""
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
                     option(String(localized: "Automático"), tag: "", symbol: "wand.and.stars")
-                    option(String(localized: "URL manual…"), tag: SpeedTestServers.manualTag, symbol: "keyboard")
                 }
                 Section("Servidores em Portugal") {
                     ForEach(SpeedTestServers.menuServers, id: \.host) { server in
@@ -425,20 +422,6 @@ struct ServerPickerSheet: View {
                     Button("Fechar", systemImage: "xmark") { dismiss() }
                 }
             }
-            .alert("URL do servidor", isPresented: $showManualServer) {
-                TextField("speedtest.exemplo.pt:8080", text: $manualDraft)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-                Button("Usar") {
-                    guard SpeedTestServer(custom: manualDraft) != nil else { return }
-                    settings.speedTestManualServer = manualDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                    select(SpeedTestServers.manualTag)
-                }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("Indica um servidor Ookla. Se escreveres apenas o nome, a app usa HTTPS na porta 8080.")
-            }
         }
     }
 
@@ -446,12 +429,7 @@ struct ServerPickerSheet: View {
                         region: SpeedTestServer.Region? = nil) -> some View {
         let selected = settings.speedTestServerHost == tag
         return Button {
-            if tag == SpeedTestServers.manualTag {
-                manualDraft = settings.speedTestManualServer
-                showManualServer = true
-            } else {
-                select(tag)
-            }
+            select(tag)
         } label: {
             HStack {
                 if let symbol { Image(systemName: symbol).frame(width: 24) }

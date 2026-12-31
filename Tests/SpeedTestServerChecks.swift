@@ -24,7 +24,7 @@ struct SpeedTestServerChecks {
         for server in menu {
             precondition(server.label == "\(server.operatorName) - \(server.city)")
             precondition(localities[server.region?.rawValue ?? ""]?.contains(server.city) == true, server.label)
-            precondition(SpeedTestServers.chosen(tag: server.host, manualText: "") == server)
+            precondition(SpeedTestServers.chosen(tag: server.host) == server)
             precondition(server.downloadURL.host == server.host && server.uploadURL.host == server.host)
             precondition(server.downloadURL.port == 8080 && server.uploadURL.port == 8080)
             precondition(server.downloadURL.scheme == "https" && server.uploadURL.scheme == "https")
@@ -42,17 +42,12 @@ struct SpeedTestServerChecks {
             ("speedtest-ga1.meo.pt", "MEO - Vila Nova de Gaia"),
             ("speedtest.digi.pt", "DIGI - Lisboa")
         ] {
-            precondition(SpeedTestServers.chosen(tag: host, manualText: "")?.label == expected)
+            precondition(SpeedTestServers.chosen(tag: host)?.label == expected)
         }
 
-        precondition(SpeedTestServers.chosen(tag: "", manualText: "example.com") == nil)
-        precondition(SpeedTestServers.chosen(tag: SpeedTestServers.manualTag, manualText: "") == nil)
-        let manual = SpeedTestServers.chosen(tag: SpeedTestServers.manualTag, manualText: " example.com:8090 ")
-        precondition(manual?.region == nil && manual?.label == "Manual - example.com")
-        precondition(manual?.uploadURL.absoluteString == "https://example.com:8090/upload")
-        for invalid in ["https://example.com:70000", "example.com:0", "https://user:pass@example.com"] {
-            precondition(SpeedTestServer(custom: invalid) == nil)
-        }
-        print("OK — \(menu.count) servidores, nomes completos, 7 zonas, escolha guardada, automático e URL manual")
+        precondition(SpeedTestServers.chosen(tag: "") == nil)
+        // O "manual" das versões antigas, guardado nas definições, passa ao automático.
+        precondition(SpeedTestServers.chosen(tag: "manual") == nil)
+        print("OK — \(menu.count) servidores, nomes completos, 7 zonas, escolha guardada e automático")
     }
 }

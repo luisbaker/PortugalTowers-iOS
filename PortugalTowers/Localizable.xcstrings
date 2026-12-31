@@ -9047,58 +9047,6 @@
         }
       }
     },
-    "Indica um servidor Ookla. Se escreveres apenas o nome, a app usa HTTPS na porta 8080." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أدخل خادم Ookla. إذا كتبت الاسم فقط، يستخدم التطبيق HTTPS على المنفذ 8080."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "একটি Ookla সার্ভার লিখুন। শুধু নাম লিখলে অ্যাপ পোর্ট ৮০৮০-তে HTTPS ব্যবহার করে।"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter an Ookla server. If you type only the name, the app uses HTTPS on port 8080."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indica un servidor Ookla. Si escribes solo el nombre, la app usa HTTPS en el puerto 8080."
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indiquez un serveur Ookla. Si vous saisissez seulement le nom, l’app utilise HTTPS sur le port 8080."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कोई Ookla सर्वर दर्ज करें। अगर आप केवल नाम लिखते हैं, तो ऐप पोर्ट 8080 पर HTTPS का उपयोग करता है।"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indica um servidor Ookla. Se escreveres apenas o nome, a app usa HTTPS na porta 8080."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "输入 Ookla 服务器。如果只填写名称，App 会使用 8080 端口上的 HTTPS。"
-          }
-        }
-      }
-    },
     "Iniciar" : {
       "localizations" : {
         "ar" : {
@@ -10423,58 +10371,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请保持 App 打开。iOS 未允许后台运行。"
-          }
-        }
-      }
-    },
-    "Manual" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يدوي"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ম্যানুয়াল"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual"
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manuel"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मैन्युअल"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手动"
           }
         }
       }
@@ -17872,58 +17768,6 @@
         }
       }
     },
-    "Servidor manual. O resultado fica apenas no iPhone." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خادم يدوي. تبقى النتيجة على iPhone فقط."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ম্যানুয়াল সার্ভার। ফলাফল শুধু iPhone-এ থাকে।"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual server. The result stays on the iPhone only."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Servidor manual. El resultado se queda solo en el iPhone."
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serveur manuel. Le résultat reste uniquement sur l’iPhone."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मैन्युअल सर्वर। परिणाम केवल iPhone पर रहता है।"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Servidor manual. O resultado fica apenas no iPhone."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手动服务器。结果只保存在 iPhone 上。"
-          }
-        }
-      }
-    },
     "Servidores em Portugal" : {
       "localizations" : {
         "ar" : {
@@ -19928,110 +19772,6 @@
         }
       }
     },
-    "URL do servidor" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عنوان URL للخادم"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সার্ভারের URL"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Server URL"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL del servidor"
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL du serveur"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सर्वर URL"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL do servidor"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服务器 URL"
-          }
-        }
-      }
-    },
-    "URL manual…" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عنوان URL يدوي…"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ম্যানুয়াল URL…"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual URL…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL manual…"
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL manuelle…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मैन्युअल URL…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL manual…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手动 URL…"
-          }
-        }
-      }
-    },
     "Uma cor por operador" : {
       "localizations" : {
         "ar" : {
@@ -20392,58 +20132,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "典型上传速度"
-          }
-        }
-      }
-    },
-    "Usar" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استخدام"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ব্যবহার করুন"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar"
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "उपयोग करें"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用"
           }
         }
       }
@@ -22042,58 +21730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未及时响应"
-          }
-        }
-      }
-    },
-    "speedtest.exemplo.pt:8080" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.example.com:8080"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.example.com:8080"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.example.com:8080"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.ejemplo.es:8080"
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.exemple.fr:8080"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.example.com:8080"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.exemplo.pt:8080"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "speedtest.example.com:8080"
           }
         }
       }

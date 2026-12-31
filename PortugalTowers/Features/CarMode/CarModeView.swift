@@ -298,7 +298,7 @@ struct CarModeView: View {
     }
 
     private var chooseServer: some View {
-        let server = SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        let server = SpeedTestServers.chosen(tag: settings.speedTestServerHost)
         let name = server?.label ?? String(localized: "Servidor automático")
         let region = server?.region.map { " · " + $0.rawValue } ?? ""
         return Button {

@@ -16,7 +16,7 @@ struct SpeedTestSeriesSheet: View {
     private var count: Int? { SpeedTestPlan.parseCount(countText) }
     private var plan: SpeedTestPlan? { count.map { SpeedTestPlan(count: $0, interval: interval) } }
     private var selectedServer: SpeedTestServer? {
-        SpeedTestServers.chosen(tag: settings.speedTestServerHost, manualText: settings.speedTestManualServer)
+        SpeedTestServers.chosen(tag: settings.speedTestServerHost)
     }
     private var estimate: String {
         guard let plan else { return "—" }
