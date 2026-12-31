@@ -56,6 +56,58 @@
         }
       }
     },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "localizations" : {
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localização «Sempre» só é usada se ligares «Mostrar a rede na Dynamic Island»: a app acorda quando te deslocas para atualizar a rede na ilha, sem GPS contínuo."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Always” location is only used if you turn on “Show the network in the Dynamic Island”: the app wakes when you move to update the network in the island, without continuous GPS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación «Siempre» solo se usa si activas «Mostrar la red en la Dynamic Island»: la app se activa cuando te desplazas para actualizar la red en la isla, sin GPS continuo."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation « Toujours » ne sert que si tu actives « Afficher le réseau dans la Dynamic Island » : l’app se réveille quand tu te déplaces pour mettre à jour le réseau dans l’île, sans GPS continu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有开启“在灵动岛显示网络”时才会使用“始终”定位：你移动时应用会被唤醒以更新灵动岛中的网络，不会持续使用 GPS。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"हमेशा\" स्थान का उपयोग केवल तब होता है जब आप \"Dynamic Island में नेटवर्क दिखाएँ\" चालू करते हैं: आपके चलने पर ऐप आइलैंड में नेटवर्क अपडेट करने के लिए जागता है, लगातार GPS के बिना।"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُستخدم الموقع «دائمًا» إلا إذا فعّلت «عرض الشبكة في Dynamic Island»: يستيقظ التطبيق عند تنقّلك لتحديث الشبكة في الجزيرة، دون GPS مستمر."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"সবসময়\" লোকেশন শুধু তখনই ব্যবহার হয় যখন আপনি \"Dynamic Island-এ নেটওয়ার্ক দেখান\" চালু করেন: আপনি চলাফেরা করলে আইল্যান্ডে নেটওয়ার্ক আপডেট করতে অ্যাপ জেগে ওঠে, অবিরাম GPS ছাড়াই।"
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "localizations" : {
         "ar" : {

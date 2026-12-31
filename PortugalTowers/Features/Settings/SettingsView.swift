@@ -27,6 +27,13 @@ struct SettingsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
+                Section {
+                    Toggle("Mostrar a rede na Dynamic Island", isOn: $settings.networkWatchEnabled)
+                } header: {
+                    Text(verbatim: "Dynamic Island")
+                } footer: {
+                    Text("Quando sais da app, a ilha mostra o operador e a rede (5G, 4G…), sem som nem vibração. Atualiza quando te deslocas e precisa da localização «Sempre».")
+                }
                 permissionsSection
                 databaseSection
                 aboutSection

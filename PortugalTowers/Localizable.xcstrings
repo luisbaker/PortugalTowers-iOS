@@ -10742,6 +10742,58 @@
         }
       }
     },
+    "Mostrar a rede na Dynamic Island" : {
+      "localizations" : {
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar a rede na Dynamic Island"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the network in the Dynamic Island"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la red en la Dynamic Island"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le réseau dans la Dynamic Island"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在灵动岛显示网络"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dynamic Island में नेटवर्क दिखाएँ"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الشبكة في Dynamic Island"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dynamic Island-এ নেটওয়ার্ক দেখান"
+          }
+        }
+      }
+    },
     "N" : {
       "localizations" : {
         "ar" : {
@@ -15372,6 +15424,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 秒后进行下一次测试"
+          }
+        }
+      }
+    },
+    "Quando sais da app, a ilha mostra o operador e a rede (5G, 4G…), sem som nem vibração. Atualiza quando te deslocas e precisa da localização «Sempre»." : {
+      "localizations" : {
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando sais da app, a ilha mostra o operador e a rede (5G, 4G…), sem som nem vibração. Atualiza quando te deslocas e precisa da localização «Sempre»."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you leave the app, the island shows your operator and network (5G, 4G…), with no sound or vibration. It updates as you move and needs “Always” location access."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando sales de la app, la isla muestra el operador y la red (5G, 4G…), sin sonido ni vibración. Se actualiza cuando te desplazas y necesita la ubicación «Siempre»."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand tu quittes l’app, l’île affiche l’opérateur et le réseau (5G, 4G…), sans son ni vibration. Elle se met à jour quand tu te déplaces et demande la localisation « Toujours »."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开应用后，灵动岛会显示运营商和网络（5G、4G…），无声音也无振动。移动时更新，需要“始终”定位权限。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप छोड़ने पर आइलैंड ऑपरेटर और नेटवर्क (5G, 4G…) दिखाता है, बिना आवाज़ या कंपन के। यह आपके चलने पर अपडेट होता है और \"हमेशा\" स्थान अनुमति चाहिए।"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرة التطبيق، تعرض الجزيرة المشغّل والشبكة (5G و4G…) دون صوت أو اهتزاز. تتحدّث عند تنقّلك وتحتاج إلى إذن الموقع «دائمًا»."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপ ছেড়ে গেলে আইল্যান্ড অপারেটর ও নেটওয়ার্ক (5G, 4G…) দেখায়, কোনো শব্দ বা কম্পন ছাড়াই। আপনি চলাফেরা করলে এটি আপডেট হয় এবং \"সবসময়\" লোকেশন অনুমতি লাগে।"
           }
         }
       }

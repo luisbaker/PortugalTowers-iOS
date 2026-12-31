@@ -21,7 +21,7 @@ struct RootView: View {
         switch screen {
         case "speedtest": tab = .speedtest
         case "towers": tab = .community
-        case "nearby", "network": tab = .network
+        case "nearby", "network", "car": tab = .network
         case "map": tab = .map
         case "settings":
             showSettings = true
@@ -85,6 +85,7 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
                 location.start()
+                NetworkWatch.shared.refresh(radio: radio, settings: settings)
                 if needsDirectoryCheck && !speedTest.isBusy {
                     needsDirectoryCheck = false
                     directory.load()
@@ -96,6 +97,9 @@ struct RootView: View {
                     speedTest.enteredBackground()
                 }
             }
+        }
+        .onChange(of: settings.networkWatchEnabled) {
+            NetworkWatch.shared.refresh(radio: radio, settings: settings)
         }
         .onChange(of: speedTest.isBusy) { _, busy in
             if !busy && scenePhase == .active && needsDirectoryCheck {

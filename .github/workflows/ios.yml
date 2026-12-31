@@ -1,5 +1,6 @@
-# Compila a app num Mac do GitHub, corre os testes e tira capturas de ecrã no Simulador, em português,
-# inglês e francês. As capturas ficam no ramo `capturas` e também em cada execução, para transferir.
+# Compila a app num Mac do GitHub, corre os testes e tira capturas de ecrã no Simulador. Em cada push
+# só o iPhone em português (rápido); as capturas completas (inglês, francês e iPad) correm à mão em
+# «Run workflow» ou com "[capturas]" na mensagem do commit. Ficam no ramo `capturas` e em cada execução.
 #
 # A compilação é feita sem assinatura e sem o segredo da API, por isso não envia nada para a comunidade.
 name: Compilação e capturas
@@ -11,6 +12,11 @@ on:
   pull_request:
     paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
+    inputs:
+      completas:
+        description: "Capturas completas (inglês, francês e iPad)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -70,6 +76,8 @@ jobs:
 
       - name: Tirar as capturas de ecrã
         timeout-minutes: 20
+        env:
+          CAPTURAS: ${{ (inputs.completas || contains(github.event.head_commit.message, '[capturas]')) && 'completas' || 'rapido' }}
         run: bash .github/scripts/capturas.sh build/Build/Products/Debug-iphonesimulator/PortugalTowers.app capturas
 
       - name: Guardar as capturas e o registo
@@ -88,6 +96,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           DEST=$(mktemp -d)
+          # As capturas rápidas só trazem o iPhone em português: as outras ficam as da última vez.
+          git clone -q --depth 1 -b capturas "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$DEST" 2>/dev/null \
+            && rm -rf "$DEST/.git" || true
           cp -R capturas/. "$DEST/"
           cd "$DEST"
           {

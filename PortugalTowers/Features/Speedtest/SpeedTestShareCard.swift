@@ -94,9 +94,12 @@ struct SpeedTestShareCard: View {
                 Text("Portugal Towers")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(label)
-                Text("Teste de velocidade")
-                    .font(.system(size: 12))
-                    .foregroundStyle(secondary)
+                HStack(spacing: 0) {
+                    Text("Teste de velocidade")
+                    Text(verbatim: " · portugaltowers.eu")
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(secondary)
             }
             Spacer(minLength: 12)
             if let op = networkOperator {
@@ -147,13 +150,14 @@ struct SpeedTestShareCard: View {
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundStyle(secondary)
             }
-            Spacer(minLength: 4)
+            if samples.count <= 2 { Spacer(minLength: 4) }
             if samples.count > 2 {
                 ShareCurve(samples: samples)
                     .fill(LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0)], startPoint: .top, endPoint: .bottom))
                     .overlay(ShareCurve(samples: samples, closed: false)
                         .stroke(tint, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)))
-                    .frame(height: 40)
+                    .frame(minHeight: 40, maxHeight: .infinity)
+                    .padding(.top, 8)
                     .padding(.bottom, 10)
             }
             SpeedScaleBar(fraction: Self.scaleFraction(value), track: Color.white.opacity(0.08))
@@ -180,7 +184,7 @@ struct SpeedTestShareCard: View {
             if let tower = data.tower {
                 HStack(spacing: 12) {
                     ShareCompass(bearing: tower.bearing, tint: towerTint, ink: label, faint: secondary)
-                        .frame(width: 64, height: 64)
+                        .frame(width: 84, height: 84)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: Self.distance(tower.distance))
                             .font(.system(size: 26, weight: .bold, design: .rounded))
@@ -245,6 +249,8 @@ struct SpeedTestShareCard: View {
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(label)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Text(verbatim: unit)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(secondary)
@@ -261,11 +267,6 @@ struct SpeedTestShareCard: View {
                 if let device = data.device { fact("iphone", device) }
                 if let server = data.server { fact("server.rack", server) }
             }
-        }
-        .overlay(alignment: .bottomTrailing) {
-            Text(verbatim: "portugaltowers.eu")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(secondary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -390,15 +391,15 @@ private struct ShareCompass: View {
                 Capsule()
                     .fill(faint.opacity(tick % 6 == 0 ? 0.9 : 0.4))
                     .frame(width: 1.2, height: tick % 6 == 0 ? 6 : 3)
-                    .offset(y: -28)
+                    .offset(y: -38)
                     .rotationEffect(.degrees(Double(tick) * 15))
             }
             Text(verbatim: "N")
                 .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(ink)
-                .offset(y: -18)
+                .offset(y: -25)
             Image(systemName: "location.north.fill")
-                .font(.system(size: 18))
+                .font(.system(size: 24))
                 .foregroundStyle(tint)
                 .rotationEffect(.degrees(bearing))
         }

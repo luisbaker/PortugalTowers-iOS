@@ -84,6 +84,7 @@ final class CarModeModel {
             }
         }
 
+        NetworkWatch.shared.pause()
         let op = currentOperator
         activity.start(
             attributes: CarModeActivityAttributes(operatorName: op?.rawValue, operatorColorHex: op?.hex, startedAt: .now),
@@ -100,6 +101,7 @@ final class CarModeModel {
         backgroundSession?.invalidate(); backgroundSession = nil
         serviceSession?.invalidate(); serviceSession = nil
         activity.end()
+        NetworkWatch.shared.resume()
     }
 
     func runSpeedTest(_ plan: SpeedTestPlan = .single) {

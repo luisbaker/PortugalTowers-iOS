@@ -38,6 +38,10 @@ struct NetworkView: View {
                 SettingsToolbar(showSettings: $showSettings)
             }
             .fullScreenCover(isPresented: $showCarMode) { CarModeView() }
+            #if DEBUG
+            // Capturas do GitHub Actions: `-captureScreen car` abre o modo carro.
+            .task { if UserDefaults.standard.string(forKey: "captureScreen") == "car" { showCarMode = true } }
+            #endif
             .sheet(isPresented: $showExplanation) { ExplanationSheet() }
             .navigationDestination(for: Site.self) { SiteDetailView(site: $0) }
             .navigationDestination(for: NearbyListRoute.self) { route in

@@ -73,6 +73,7 @@ capture() {
     launch towers;    shot 3-comunidade 6
     launch speedtest; shot 4-velocidade 4
     launch settings;  shot 5-definicoes 4
+    launch car;       shot 7-modo-carro 8
     # Cartão de partilha de exemplo, gravado pela app (só Debug) na sua pasta Documents.
     CARD="$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents/partilha.png"
     if [ -f "$CARD" ]; then cp "$CARD" "$DIR/6-partilha.png"; echo "  $DIR/6-partilha.png"; fi
@@ -80,6 +81,12 @@ capture() {
   xcrun simctl shutdown "$UDID" || true
 }
 
-capture "$(pick iPhone Pro Max)" "" pt-PT en-GB fr-FR
-# O iPad só em português: o desenho é o mesmo nas outras línguas e poupa minutos ao Mac do GitHub.
-capture "$(pick iPad Pro)" ipad pt-PT
+# Rápido (cada push): só o iPhone em português, uns 3 minutos. Completo (à mão, ou com
+# "[capturas]" na mensagem do commit): também inglês, francês e o iPad.
+if [ "${CAPTURAS:-rapido}" = completas ]; then
+  capture "$(pick iPhone Pro Max)" "" pt-PT en-GB fr-FR
+  # O iPad só em português: o desenho é o mesmo nas outras línguas.
+  capture "$(pick iPad Pro)" ipad pt-PT
+else
+  capture "$(pick iPhone Pro Max)" "" pt-PT
+fi
