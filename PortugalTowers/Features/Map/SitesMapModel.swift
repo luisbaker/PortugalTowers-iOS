@@ -40,7 +40,7 @@ final class SitesMapModel {
 
     func regionChanged(_ region: MKCoordinateRegion) {
         self.region = region
-        let compact = region.span.latitudeDelta > 0.012
+        let compact = region.span.latitudeDelta > 0.02
         if compact != isCompact { isCompact = compact }
         let tooFar = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
         // Dentro da área já carregada e com os mesmos filtros: não há nada a pedir.

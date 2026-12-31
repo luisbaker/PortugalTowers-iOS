@@ -170,7 +170,8 @@ struct SitePin: View {
         if compact { dot } else { full }
     }
 
-    /// Versão pequena para o mapa afastado: só as cores do operador.
+    /// Versão pequena para o mapa afastado: disco na cor do operador (em fatias nas partilhadas)
+    /// com a antena a branco. Continua a ler-se como uma antena, não como um ponto solto.
     private var dot: some View {
         let ops = operators
         return ZStack {
@@ -180,15 +181,18 @@ struct SitePin: View {
                 ForEach(Array(ops.enumerated()), id: \.offset) { index, op in
                     Circle()
                         .trim(from: CGFloat(index) / CGFloat(ops.count), to: CGFloat(index + 1) / CGFloat(ops.count))
-                        .stroke(op.color, lineWidth: 6)
+                        .stroke(op.color, lineWidth: 9)
                         .rotationEffect(.degrees(-90))
-                        .padding(3)
+                        .padding(4.5)
                 }
             }
+            Image(systemName: "antenna.radiowaves.left.and.right")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(.white)
         }
-        .frame(width: 12, height: 12)
+        .frame(width: 18, height: 18)
         .overlay(Circle().stroke(.white, lineWidth: 1.5))
-        .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
+        .shadow(color: .black.opacity(0.3), radius: 1.5, y: 0.5)
     }
 
     private var full: some View {
