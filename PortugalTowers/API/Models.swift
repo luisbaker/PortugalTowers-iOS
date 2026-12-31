@@ -1,7 +1,7 @@
 import Foundation
 import CoreLocation
 
-// Modelos da API https://portugaltowers.eu — ver a secção "Portugal Towers API" do CLAUDE.md na raiz.
+// Modelos da API https://portugaltowers.eu.
 //
 // ATENÇÃO à armadilha de nomes: em JSON o campo `enb_gnb_id` contém o **CID** (identidade
 // completa da célula), não o eNB. O eNB/gNB verdadeiro vem em `enb`.

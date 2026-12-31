@@ -3,7 +3,7 @@ import MapKit
 import Observation
 
 /// Resumo de uma antena física tirado da base de dados `GET /database/268.pto`
-/// (formato documentado no CLAUDE.md da raiz: 13 campos separados por `;`, o 12.º é o NodeID = id do site).
+/// (13 campos separados por `;`, o 12.º é o NodeID = id do site).
 nonisolated struct SiteInfo: Sendable, Hashable {
     let address: String?
     let operators: Set<Operator>
