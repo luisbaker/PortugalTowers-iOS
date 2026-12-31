@@ -2,9 +2,53 @@ import MapKit
 import Observation
 
 /// Carrega as antenas da área visível do mapa, com filtros de operador e tecnologia.
+/// Antenas próximas desenhadas como uma bolha com o número (mapa afastado).
+struct SiteCluster: Identifiable, Hashable {
+    let id: String
+    let coordinate: CLLocationCoordinate2D
+    let sites: [Site]
+
+    /// Quantas antenas de cada operador, pela ordem de `Operator.allCases`; um mastro partilhado
+    /// conta para cada operador. Dá as fatias do anel.
+    var operatorCounts: [(op: Operator, count: Int)] {
+        let all = sites.flatMap(\.knownOperators)
+        return Operator.allCases.compactMap { op in
+            let n = all.filter { $0 == op }.count
+            return n > 0 ? (op, n) : nil
+        }
+    }
+
+    /// Região que mostra todas as antenas da bolha, com margem.
+    var region: MKCoordinateRegion {
+        let lats = sites.map(\.lat), lons = sites.map(\.lon)
+        let span = MKCoordinateSpan(latitudeDelta: max((lats.max()! - lats.min()!) * 1.6, 0.004),
+                                    longitudeDelta: max((lons.max()! - lons.min()!) * 1.6, 0.004))
+        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: (lats.max()! + lats.min()!) / 2,
+                                                                 longitude: (lons.max()! + lons.min()!) / 2), span: span)
+    }
+
+    static func == (a: SiteCluster, b: SiteCluster) -> Bool { a.id == b.id && a.sites.count == b.sites.count }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
+/// O que o mapa desenha: uma antena ou uma bolha de antenas.
+enum SiteMapItem: Identifiable {
+    case site(Site)
+    case cluster(SiteCluster)
+
+    var id: String {
+        switch self {
+        case .site(let site): String(site.id)  // as bolhas têm «:» no id, nunca colidem
+        case .cluster(let cluster): cluster.id
+        }
+    }
+}
+
 @Observable
 final class SitesMapModel {
-    private(set) var sites: [Site] = []
+    private(set) var sites: [Site] = [] { didSet { rebuildItems() } }
+    /// Antenas e bolhas a desenhar, refeitas quando muda a área, as antenas ou os filtros.
+    private(set) var items: [SiteMapItem] = []
     private(set) var isLoading = false
     private(set) var tooFarOut = false
     private(set) var error: String?
@@ -13,7 +57,7 @@ final class SitesMapModel {
 
     var operators: Set<Operator> = [] { didSet { scheduleReload() } }
     var technologies: Set<String> = [] { didSet { scheduleReload() } }
-    var sharedOnly = false
+    var sharedOnly = false { didSet { rebuildItems() } }
 
     private var filterKey: String {
         operators.map(\.rawValue).sorted().joined(separator: ",") + "|" + technologies.sorted().joined(separator: ",")
@@ -38,10 +82,40 @@ final class SitesMapModel {
         return Array(base.sorted { center.distance(to: $0.coordinate) < center.distance(to: $1.coordinate) }.prefix(Self.maxPins))
     }
 
+    /// Abaixo disto (mapa perto) cada antena tem o seu ícone; acima, as próximas juntam-se em bolhas.
+    static let clusterSpan = 0.02
+    /// Quantas células da grelha cabem na altura do mapa: ~12 dá bolhas a ~60 pt umas das outras.
+    static let gridRows = 12.0
+
+    /// Junta as antenas numa grelha fixa ao globo (não ao ecrã), para que as bolhas não saltem
+    /// ao arrastar o mapa; só o tamanho da célula muda com o zoom.
+    private func rebuildItems() {
+        let base = sharedOnly ? sites.filter(\.isShared) : sites
+        guard let region, region.span.latitudeDelta > Self.clusterSpan else {
+            items = visibleSites.map(SiteMapItem.site)
+            return
+        }
+        let cellLat = region.span.latitudeDelta / Self.gridRows
+        let cellLon = cellLat / max(cos(region.center.latitude * .pi / 180), 0.2)
+        var cells: [String: [Site]] = [:]
+        for site in base {
+            let key = "\(Int((site.lat / cellLat).rounded(.down))):\(Int((site.lon / cellLon).rounded(.down)))"
+            cells[key, default: []].append(site)
+        }
+        items = cells.map { key, group in
+            if group.count == 1 { return .site(group[0]) }
+            let lat = group.map(\.lat).reduce(0, +) / Double(group.count)
+            let lon = group.map(\.lon).reduce(0, +) / Double(group.count)
+            return .cluster(SiteCluster(id: key, coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                                        sites: group))
+        }
+    }
+
     func regionChanged(_ region: MKCoordinateRegion) {
         self.region = region
-        let compact = region.span.latitudeDelta > 0.02
+        let compact = region.span.latitudeDelta > Self.clusterSpan
         if compact != isCompact { isCompact = compact }
+        rebuildItems()
         let tooFar = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
         // Dentro da área já carregada e com os mesmos filtros: não há nada a pedir.
         if !tooFar, let loadedBox, loadedFilterKey == filterKey, loadedBox.contains(region) { return }

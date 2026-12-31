@@ -14,12 +14,25 @@ struct SitesMapView: View {
         NavigationStack {
             Map(position: $position, selection: $selection, scope: mapScope) {
                 UserAnnotation()
-                ForEach(model.visibleSites) { site in
-                    Annotation("", coordinate: site.coordinate, anchor: .center) {
-                        SitePin(site: site, selected: selection == site, compact: model.isCompact && selection != site)
+                ForEach(model.items) { item in
+                    switch item {
+                    case .site(let site):
+                        Annotation("", coordinate: site.coordinate, anchor: .center) {
+                            SitePin(site: site, selected: selection == site, compact: model.isCompact && selection != site)
+                        }
+                        .tag(site)
+                        .annotationTitles(.hidden)
+                    case .cluster(let cluster):
+                        Annotation("", coordinate: cluster.coordinate, anchor: .center) {
+                            Button {
+                                withAnimation(.smooth) { position = .region(cluster.region) }
+                            } label: {
+                                ClusterPin(cluster: cluster)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .annotationTitles(.hidden)
                     }
-                    .tag(site)
-                    .annotationTitles(.hidden)
                 }
             }
             .mapStyle(style.mapStyle)
@@ -156,6 +169,49 @@ private struct FilterChip: View {
         .buttonStyle(.plain)
         .glassEffect(isOn ? .regular.tint(color.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Bolha de antenas próximas: disco claro com o número e um anel com a parte de cada operador.
+/// Tocar aproxima o mapa até as antenas se separarem.
+struct ClusterPin: View {
+    let cluster: SiteCluster
+
+    var body: some View {
+        let counts = cluster.operatorCounts
+        let total = max(counts.map(\.count).reduce(0, +), 1)
+        let n = cluster.sites.count
+        let size: CGFloat = n < 10 ? 30 : n < 100 ? 36 : 42
+        let ring: CGFloat = 4.5
+        let starts = counts.indices.map { i in counts[..<i].map(\.count).reduce(0, +) }
+        ZStack {
+            if counts.isEmpty {
+                Circle().stroke(Color.gray, lineWidth: ring)
+            } else {
+                ForEach(Array(counts.enumerated()), id: \.offset) { i, entry in
+                    Circle()
+                        .trim(from: CGFloat(starts[i]) / CGFloat(total),
+                              to: CGFloat(starts[i] + entry.count) / CGFloat(total))
+                        .stroke(entry.op.color, style: StrokeStyle(lineWidth: ring, lineCap: .butt))
+                        .rotationEffect(.degrees(-90))
+                }
+            }
+            Circle()
+                .fill(RadialGradient(colors: [.white, Color(white: 0.86)], center: .init(x: 0.4, y: 0.35),
+                                     startRadius: 0, endRadius: size * 0.5))
+                .padding(ring / 2)
+            Text(n.formatted())
+                .font(.system(size: n < 100 ? 13 : 12, weight: .bold, design: .rounded))
+                .foregroundStyle(Color(white: 0.2))
+                .minimumScaleFactor(0.6)
+                .padding(ring + 1)
+        }
+        .frame(width: size, height: size)
+        .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(-ring / 2 - 0.75))
+        .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+        .contentShape(Circle())
+        .accessibilityLabel(String(localized: "\(n) antenas"))
+        .accessibilityAddTraits(.isButton)
     }
 }
 
