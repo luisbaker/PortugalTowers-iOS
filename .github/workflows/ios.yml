@@ -69,7 +69,7 @@ jobs:
           test -d build/Build/Products/Debug-iphonesimulator/PortugalTowers.app
 
       - name: Tirar as capturas de ecrã
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: bash .github/scripts/capturas.sh build/Build/Products/Debug-iphonesimulator/PortugalTowers.app capturas
 
       - name: Guardar as capturas e o registo
@@ -93,7 +93,7 @@ jobs:
           {
             echo "# Capturas de ecrã"
             echo
-            echo "Tiradas automaticamente no Simulador do iPhone, em $(date -u '+%d/%m/%Y às %H:%M') (UTC),"
+            echo "Tiradas automaticamente no Simulador do iPhone e do iPad, em $(date -u '+%d/%m/%Y às %H:%M') (UTC),"
             echo "a partir do commit [\`${GITHUB_SHA:0:7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})."
             echo "Posição simulada em Lisboa e cartão simulado da NOS em 5G NSA."
             for LOC in pt-PT en-GB fr-FR; do
@@ -104,6 +104,12 @@ jobs:
                 echo "<img src=\"$IMG\" width=\"240\" alt=\"$IMG\">"
               done
             done
+            if [ -d ipad/pt-PT ]; then
+              echo; echo "## iPad"; echo
+              for IMG in ipad/pt-PT/*.png; do
+                echo "<img src=\"$IMG\" width=\"360\" alt=\"$IMG\">"
+              done
+            fi
           } > README.md
           git init -q -b capturas
           git config user.name "github-actions[bot]"
