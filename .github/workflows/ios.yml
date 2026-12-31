@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Servidores de speedtest e logótipos
         run: python3 .github/scripts/verificar_servidores.py
       - name: Traduções
@@ -42,7 +42,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # A app usa APIs do iOS 27 (com @available): precisa do Xcode mais recente da imagem.
       - name: Escolher o Xcode mais recente
@@ -83,7 +83,7 @@ jobs:
 
       - name: Guardar capturas e registo da compilação
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: capturas-${{ github.sha }}
           path: |

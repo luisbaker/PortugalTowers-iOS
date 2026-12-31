@@ -62,7 +62,9 @@ nonisolated struct SpeedTestServer: Hashable, Sendable {
     }
 }
 
-/// Os mesmos servidores do `PortugalSpeedTestServers.kt`, pela mesma ordem.
+/// Os servidores portugueses da lista oficial da Ookla (speedtest.net, dezembro de 2026), mais o
+/// Palmela 2 da NOWO, que funciona mas não aparece na pesquisa. O NOS Ponta Delgada saiu: já não está
+/// na lista e recusa ligações. O GitHub Actions testa-os todos os dias (`verificar_servidores.py`).
 nonisolated enum SpeedTestServers {
     /// Servidor de referência: é sempre o primeiro a tentar (como no Android).
     static let preferred = SpeedTestServer("LigaT Telecom", "Lisboa", region: .lisbon, host: "speedtest-ls1.ligat.cloud")
@@ -79,6 +81,7 @@ nonisolated enum SpeedTestServers {
         SpeedTestServer("MEO", "Vila Nova de Gaia", region: .north, host: "speedtest-ga1.meo.pt"),
         SpeedTestServer("DIGI", "Lisboa", region: .lisbon, host: "speedtest.digi.pt"),
         SpeedTestServer("NOS", "Lisboa", region: .lisbon, host: "lisboa.speedtest.net.zon.pt.prod.hosts.ooklaserver.net"),
+        SpeedTestServer("NOS", "Carnaxide", region: .lisbon, host: "test.speedtest.net.zon.pt.prod.hosts.ooklaserver.net"),
         SpeedTestServer("MEO", "Lisboa", region: .lisbon, host: "speedtest-pcs1.meo.pt", downloadSize: 38_872_001),
         SpeedTestServer("MEO", "Oeiras", region: .lisbon, host: "speedtest3-lab.meo.pt"),
         SpeedTestServer("MEO", "Funchal", region: .madeira, host: "speedtest-fx1.meo.pt"),
@@ -91,7 +94,6 @@ nonisolated enum SpeedTestServers {
         SpeedTestServer("Vodafone", "Aveiro", region: .centre, host: "speedtest-avei.vodafone.pt.prod.hosts.ooklaserver.net"),
         SpeedTestServer("Vodafone", "Vila Nova de Gaia", region: .north, host: "speedtest-ranh.vodafone.pt.prod.hosts.ooklaserver.net"),
         SpeedTestServer("NOS", "Madeira", region: .madeira, host: "speedtest.nosmadeira.com"),
-        SpeedTestServer("NOS", "Ponta Delgada", region: .azores, host: "smiguel.speedtest.nos-acores.pt.prod.hosts.ooklaserver.net"),
         SpeedTestServer("MEO", "Coimbra", region: .centre, host: "speedtest-coi1.meo.pt"),
         SpeedTestServer("MEO", "Portimão", region: .algarve, host: "speedtest-ptm1.meo.pt"),
         SpeedTestServer("CLOUD Telecom", "Lisboa", region: .lisbon, host: "speed.net.cloudtelecom.pt.prod.hosts.ooklaserver.net"),
@@ -102,6 +104,8 @@ nonisolated enum SpeedTestServers {
         SpeedTestServer("Edgoo Networks", "Riba de Ave", region: .north, host: "speedtest.rav1.edgoo.net.prod.hosts.ooklaserver.net"),
         SpeedTestServer("Cloudity", "Vila Nova de Famalicão", region: .north, host: "speedtest.cloudity.net.prod.hosts.ooklaserver.net"),
         SpeedTestServer("OTNETVTEL", "Vila Nova de Paiva", region: .centre, host: "speedtest.netvtel.pt.prod.hosts.ooklaserver.net"),
+        // O fdcservers tem certificado próprio no nome curto (não existe o `.prod.hosts.ooklaserver.net`).
+        SpeedTestServer("fdcservers", "Lisboa", region: .lisbon, host: "speedtest.lis.fdcservers.net"),
     ]
 
     /// Só a lista agrupa os servidores por operador. O modo automático mantém a ordem original.

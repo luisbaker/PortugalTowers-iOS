@@ -1,6 +1,56 @@
-# Portugal Towers para iOS
+<p align="center">
+  <img src="PortugalTowers/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="128" alt="Ícone da Portugal Towers">
+</p>
 
-Versão 0.2.0 (15). Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 15 por Gustavo Encarnação.
+<h1 align="center">Portugal Towers para iPhone</h1>
+
+<p align="center">
+  Antenas de rede móvel em Portugal, teste de velocidade e modo carro, em SwiftUI para o iOS 26.<br>
+  Versão 0.2.0 (15) · <a href="https://portugaltowers.eu">portugaltowers.eu</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/luisbaker/PortugalTowers-iOS/actions/workflows/ios.yml"><img src="https://github.com/luisbaker/PortugalTowers-iOS/actions/workflows/ios.yml/badge.svg" alt="Estado do GitHub Actions"></a>
+  <img src="https://img.shields.io/badge/iOS-26%2B-0A84FF" alt="iOS 26 ou mais recente">
+  <img src="https://img.shields.io/badge/l%C3%ADnguas-8-34C759" alt="8 línguas">
+</p>
+
+Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 15 por Gustavo Encarnação.
+
+## O que faz
+
+- **Rede** — a antena provável de cada SIM, com distância e direção (bússola), e as antenas à volta.
+- **Mapa** — todas as antenas confirmadas da comunidade, por operador e tecnologia, incluindo as partilhadas.
+- **Comunidade** — ranking de operadores (nacional e por região), melhores testes, contribuidores e fotografias.
+- **Velocidade** — teste com o protocolo Ookla em 32 servidores portugueses, em série ou isolado, com envio para o ranking.
+- **Modo carro** — antena provável, trocas de tecnologia (5G SA ↔ 5G NSA ↔ 4G) e speedtest, com Live Activity na Dynamic Island.
+- **Widgets** — último teste, antenas próximas e série de testes.
+
+## Capturas
+
+As capturas são tiradas automaticamente no Simulador a cada alteração, em português, inglês e francês:
+**[ver todas no ramo `capturas`](https://github.com/luisbaker/PortugalTowers-iOS/tree/capturas)**.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/1-rede.png" width="19%" alt="Rede">
+  <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/2-mapa.png" width="19%" alt="Mapa">
+  <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/3-comunidade.png" width="19%" alt="Comunidade">
+  <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/4-velocidade.png" width="19%" alt="Velocidade">
+  <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/5-definicoes.png" width="19%" alt="Definições">
+</p>
+
+## Testes automáticos (GitHub Actions)
+
+O ficheiro `.github/workflows/ios.yml` tem dois trabalhos, que correm em paralelo a cada push e pull request:
+
+| Trabalho | Onde | Duração | O que verifica |
+|---|---|---|---|
+| `servidores` | Linux | ~1 min | Cada servidor de speedtest (DNS, porta 8080, certificado TLS, descarga e envio), os logótipos dos operadores e as traduções. Corre também **todos os dias às 6h**, para avisar quando um servidor cai. |
+| `ios` | macOS | ~5–10 min | `Tests/verificar.sh`, compilação para o Simulador e capturas dos cinco ecrãs em três línguas, publicadas no ramo `capturas`. |
+
+A compilação no GitHub é feita sem assinatura e sem o segredo, por isso não envia nada para a comunidade.
+Os servidores vêm da [lista oficial da Ookla](https://www.speedtest.net/api/js/servers?engine=js&search=Portugal&limit=100);
+para os testar à mão, correr `python3 .github/scripts/verificar_servidores.py`.
 
 ## Abrir e compilar
 

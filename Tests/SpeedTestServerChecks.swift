@@ -6,7 +6,7 @@ struct SpeedTestServerChecks {
     static func main() {
         let all = SpeedTestServers.all
         let menu = SpeedTestServers.menuServers
-        precondition(all.count == 31 && all.first == SpeedTestServers.preferred)
+        precondition(all.count == 32 && all.first == SpeedTestServers.preferred)
         precondition(menu.count == all.count && Set(menu) == Set(all))
         precondition(Set(menu.map(\.host)).count == all.count)
         precondition(Set(menu.map(\.label)).count == all.count)
