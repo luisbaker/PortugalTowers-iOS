@@ -4,12 +4,16 @@
 #
 # Sem segredo nem assinatura: compila em Debug para o Simulador com CODE_SIGNING_ALLOWED=NO, por isso
 # os envios para portugaltowers.eu dão 401 — não interessa para as capturas.
-name: iOS — compilar, testar e capturas
+name: iOS — servidores, testes, compilação e capturas
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   pull_request:
+    paths-ignore: ["**.md"]
+  schedule:
+    - cron: "0 6 * * *"   # todos os dias às 6h: só os servidores de speedtest
   workflow_dispatch:
 
 permissions:
@@ -20,15 +24,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Linux, ~1 minuto: cada servidor de speedtest (DNS, certificado, descarga, envio), os logótipos
+  # e os catálogos de traduções. Corre também todos os dias, para saber quando um servidor cai.
+  servidores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Servidores de speedtest e logótipos
+        run: python3 .github/scripts/verificar_servidores.py
+      - name: Traduções
+        if: always()
+        run: python3 Tests/verificar_traducoes.py
+
   ios:
+    if: github.event_name != 'schedule'
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      - name: Escolher o Xcode 26 mais recente
+      # A app usa APIs do iOS 27 (com @available): precisa do Xcode mais recente da imagem.
+      - name: Escolher o Xcode mais recente
         run: |
-          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          ls -d /Applications/Xcode_*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           echo "A usar $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
@@ -36,11 +56,19 @@ jobs:
       - name: Testes (Tests/verificar.sh)
         run: bash Tests/verificar.sh
 
+      # Compilação incremental: guarda o DerivedData entre execuções.
+      - uses: actions/cache@v4
+        with:
+          path: build
+          key: dd-${{ runner.os }}-${{ hashFiles('PortugalTowers.xcodeproj/project.pbxproj') }}-${{ github.sha }}
+          restore-keys: dd-${{ runner.os }}-${{ hashFiles('PortugalTowers.xcodeproj/project.pbxproj') }}-
+
       - name: Compilar para o Simulador
         run: |
           if ! xcodebuild -project PortugalTowers.xcodeproj -scheme PortugalTowers -configuration Debug \
                  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-                 -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; then
+                 -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+                 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO build > build.log 2>&1; then
             echo "::group::Erros de compilação"
             grep -E "error:" build.log | sort -u | head -100 || tail -100 build.log
             echo "::endgroup::"
@@ -64,7 +92,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publicar as capturas no ramo `capturas`
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

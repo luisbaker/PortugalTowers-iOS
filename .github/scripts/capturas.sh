@@ -60,11 +60,11 @@ for LOC in pt-PT en-GB fr-FR; do
     -AppleLanguages "($LOC)" -AppleLocale "${LOC/-/_}" \
     -simulateSIM "5G NSA" -simulateOperator NOS >/dev/null
   # O primeiro arranque espera pela posição e pelas antenas de /api/sites.
-  shot 1-rede 15
-  open_url map;        shot 2-mapa 8
-  open_url towers;     shot 3-comunidade 8
-  open_url speedtest;  shot 4-velocidade 5
-  open_url settings;   shot 5-definicoes 4
+  shot 1-rede 10
+  open_url map;        shot 2-mapa 6
+  open_url towers;     shot 3-comunidade 5
+  open_url speedtest;  shot 4-velocidade 3
+  open_url settings;   shot 5-definicoes 3
 done
 
 xcrun simctl shutdown "$UDID" || true
