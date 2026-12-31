@@ -101,8 +101,9 @@ final class SitesMapModel {
 
     /// Abaixo disto (mapa perto) cada antena tem o seu ícone; acima, as próximas juntam-se em bolhas.
     static let clusterSpan = 0.06
-    /// Abaixo disto (~6 km de altura) desenham-se os setores de cada antena.
-    static let sectorSpan = 0.06
+    /// Abaixo disto (~3 km de altura) desenham-se os setores de cada antena; mais longe os traços
+    /// ficavam escondidos debaixo dos ícones.
+    static let sectorSpan = 0.03
     /// Acima disto as antenas soltas passam ao ponto pequeno, para não se taparem.
     static let compactSpan = 0.025
     /// Quantas células da grelha cabem na altura do mapa: ~12 dá bolhas a ~60 pt umas das outras.

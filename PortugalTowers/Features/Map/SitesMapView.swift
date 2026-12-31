@@ -14,12 +14,23 @@ struct SitesMapView: View {
         NavigationStack {
             Map(position: $position, selection: $selection, scope: mapScope) {
                 UserAnnotation()
+                // Cada setor é um traço na cor do operador, do mastro para onde a face aponta, com um
+                // ponto branco na ponta; tracejado quando o azimute ainda é estimado.
                 ForEach(model.visibleSectors) { sector in
                     let tint = Operator(apiName: sector.operatorName)?.color ?? .gray
-                    MapPolygon(coordinates: SectorWedge.coordinates(for: sector))
-                        .foregroundStyle(tint.opacity(sector.measured ? 0.32 : 0.16))
-                        .stroke(tint.opacity(sector.measured ? 0.9 : 0.6),
-                                style: StrokeStyle(lineWidth: 1.2, lineJoin: .round, dash: sector.measured ? [] : [4, 3]))
+                    MapPolyline(coordinates: [sector.coordinate, SectorWedge.tip(for: sector)])
+                        .stroke(tint, style: StrokeStyle(lineWidth: 3.5, lineCap: .round,
+                                                         dash: sector.measured ? [] : [6, 5]))
+                }
+                ForEach(model.visibleSectors) { sector in
+                    Annotation("", coordinate: SectorWedge.tip(for: sector), anchor: .center) {
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 9, height: 9)
+                            .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                            .allowsHitTesting(false)
+                    }
+                    .annotationTitles(.hidden)
                 }
                 ForEach(model.items) { item in
                     switch item {
@@ -260,32 +271,32 @@ struct SitePin: View {
 
     private var full: some View {
         let ops = operators
-        let size: CGFloat = selected ? 44 : 32
-        let ring: CGFloat = selected ? 5 : 4
+        let size: CGFloat = selected ? 50 : 40
+        let ring: CGFloat = selected ? 10 : 8
         return ZStack {
-            // Anel por operador
+            // Anel grosso por operador; nas partilhadas, metades de cima e de baixo (começa às 9 h).
             if ops.isEmpty {
-                Circle().stroke(Color.gray, lineWidth: ring)
+                Circle().stroke(Color.gray, lineWidth: ring).padding(ring / 2)
             } else {
                 ForEach(Array(ops.enumerated()), id: \.offset) { index, op in
                     Circle()
                         .trim(from: CGFloat(index) / CGFloat(ops.count), to: CGFloat(index + 1) / CGFloat(ops.count))
                         .stroke(op.color, style: StrokeStyle(lineWidth: ring, lineCap: .butt))
-                        .rotationEffect(.degrees(-90))
+                        .rotationEffect(.degrees(180))
+                        .padding(ring / 2)
                 }
             }
-            // Disco interior
+            // Disco interior cinzento claro, com um fio branco a separá-lo do anel
             Circle()
-                .fill(RadialGradient(colors: [.white, Color(white: 0.84)], center: .init(x: 0.4, y: 0.35),
-                                     startRadius: 0, endRadius: size * 0.5))
-                .padding(ring / 2)
+                .fill(LinearGradient(colors: [Color(white: 0.96), Color(white: 0.82)], startPoint: .top, endPoint: .bottom))
+                .overlay(Circle().stroke(.white, lineWidth: 1.2))
+                .padding(ring)
             TowerGlyph()
-                .stroke(Color(white: 0.32), style: StrokeStyle(lineWidth: selected ? 1.4 : 1.1, lineCap: .round, lineJoin: .round))
-                .padding(size * 0.24)
+                .stroke(Color(white: 0.38), style: StrokeStyle(lineWidth: selected ? 1.6 : 1.3, lineCap: .round, lineJoin: .round))
+                .padding(ring + size * 0.12)
         }
         .frame(width: size, height: size)
-        .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(-ring / 2 - 0.75))
-        .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+        .shadow(color: .black.opacity(0.35), radius: 2.5, y: 1)
         .animation(.snappy, value: selected)
         .accessibilityLabel(ops.isEmpty ? String(localized: "Antena") : String(localized: "Antena \(ops.map(\.rawValue).formatted(.list(type: .and)))"))
     }
@@ -383,5 +394,19 @@ nonisolated enum SectorWedge {
                                           longitude: center.longitude + radius * sin(radians) / metersPerDegreeLon)
         }
         return [center] + arc + [center]
+    }
+
+    /// Ponta do traço de um setor: na direção do azimute, a ~150 m do mastro (menos se o alcance
+    /// medido for mais curto).
+    static let lineMeters = 150.0
+
+    static func tip(for sector: Sector) -> CLLocationCoordinate2D {
+        let center = sector.coordinate
+        let length = min(lineMeters, sector.rangeMeters ?? lineMeters)
+        let radians = sector.azimuth * .pi / 180
+        let metersPerDegreeLat = 111_320.0
+        let metersPerDegreeLon = metersPerDegreeLat * max(cos(center.latitude * .pi / 180), 0.2)
+        return CLLocationCoordinate2D(latitude: center.latitude + length * cos(radians) / metersPerDegreeLat,
+                                      longitude: center.longitude + length * sin(radians) / metersPerDegreeLon)
     }
 }
