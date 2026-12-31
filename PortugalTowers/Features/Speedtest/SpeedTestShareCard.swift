@@ -224,7 +224,7 @@ struct SpeedTestShareCard: View {
     }
 
     private var latencyPanel: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 8) {
             stat("Latência", Self.milliseconds(data.pingMs), unit: "ms")
             if let jitter = data.jitterMs { stat("Variação da latência", Self.milliseconds(jitter), unit: "ms") }
             if let peak = data.peakDownloadMbps { stat("Pico de download", Self.speed(peak), unit: "Mbps") }
@@ -463,7 +463,8 @@ extension SpeedTestShareCard {
     /// Só para as capturas do GitHub Actions (`-captureShareCard YES`, compilação Debug): grava um
     /// cartão de exemplo em Documents/partilha.png, que o `capturas.sh` junta às capturas.
     static func captureSampleIfRequested() {
-        guard UserDefaults.standard.bool(forKey: "captureShareCard") else { return }
+        let check = ProcessInfo.processInfo.arguments.contains("-ptCheckShare")
+        guard check || UserDefaults.standard.bool(forKey: "captureShareCard") else { return }
         let steps: [Double] = (0..<80).map(Double.init)
         let downloadCurve: [Double] = steps.map { step in
             let ramp: Double = 1 - exp(-step / 9)
@@ -481,7 +482,18 @@ extension SpeedTestShareCard {
             tower: .init(address: "Rua Alves Redol 15, Lisboa", distance: 204, bearing: 92,
                          detail: "4G/5G · 700, 1800, 3500 MHz"),
             device: deviceLine())
-        guard let png = render(sample)?.pngData(),
+        guard let image = render(sample) else { return }
+        if check {
+            // Ensaio local com dados de demonstração e o mesmo PNG que vai para a folha de partilha.
+            guard let file = try? SpeedTestShareFile(image: image) else { return }
+            file.text = shareText(sample)
+            let folder = URL.cachesDirectory.appending(path: "PTEnsaioPartilha", directoryHint: .isDirectory)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? Data(contentsOf: file.url).write(to: folder.appending(path: "cartao.png"), options: .atomic)
+            try? file.text?.write(to: folder.appending(path: "texto.txt"), atomically: true, encoding: .utf8)
+            return
+        }
+        guard let png = image.pngData(),
               let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
         try? png.write(to: folder.appendingPathComponent("partilha.png"))
     }

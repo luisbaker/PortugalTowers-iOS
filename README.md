@@ -6,7 +6,7 @@
 
 <p align="center">
   As antenas de rede móvel de Portugal, o teste de velocidade e o modo carro, numa app nativa para iPhone.<br>
-  Versão 0.3.0 (16) · <a href="https://portugaltowers.eu">portugaltowers.eu</a>
+  Versão 0.3.0 (21) · <a href="https://portugaltowers.eu">portugaltowers.eu</a>
 </p>
 
 <p align="center">
@@ -18,11 +18,19 @@
 ## Funcionalidades
 
 - **Rede** — a antena provável de cada cartão SIM, com a distância e a direção na bússola, e as antenas à volta.
+- **Dynamic Island** — nas Definições, podes ativar a apresentação do operador e da tecnologia de rede quando sais da app. Em Modo carro, a atividade da viagem tem prioridade.
+- **Dados móveis** — consumo estimado do aparelho, dia de renovação, plafond ou dados ilimitados, histórico local de 12 ciclos e avisos opcionais.
 - **Mapa** — as antenas confirmadas pela comunidade, por operador e tecnologia, agrupadas quando o mapa está afastado.
 - **Comunidade** — classificação dos operadores (nacional e por região), melhores testes, contribuidores e fotografias.
 - **Velocidade** — teste com o protocolo da Ookla em 32 servidores portugueses, isolado ou em série, com envio para a classificação.
 - **Modo carro** — antena provável, mudanças de tecnologia (5G SA, 5G NSA, 4G) e teste de velocidade, com atividade em direto na Dynamic Island.
 - **Widgets** — último teste, antenas próximas e série de testes.
+
+Em Definições, abre Dados móveis. A estimativa começa na primeira leitura e soma os cartões, excluindo o Wi-Fi. Para a acertar com o valor da operadora, toca num ciclo e indica o total já gasto. As leituras seguintes são somadas a esse total. Os valores ficam no iPhone. Se o dia de renovação escolhido não existir num mês, o ciclo começa no último dia desse mês.
+
+Em cada ciclo podes ver uma estimativa do consumo global por posição do SIM. Com uma só linha, os contadores móveis de 64 bits permitem contabilizar também intervalos em que a app esteve suspensa ou fechada, desde que o iPhone identifique o mesmo serviço antes e depois da pausa. Uma etiqueta aleatória local permite comparar as leituras. Com duas linhas, a app só atribui tráfego ao mesmo serviço de dados móveis em leituras contínuas separadas por até 35 segundos. Trocas de cartão que o iOS não sinalize podem afetar a estimativa. O histórico anterior, os acertos manuais e os intervalos sem identificação segura aparecem em «Por atribuir». O plafond e os avisos continuam a usar o total.
+
+A app usa os bytes dos seus pedidos confirmados em rede móvel como valor mínimo por SIM. Evita somar esses bytes duas vezes quando o contador do iPhone já os inclui. Um reinício ou uma mudança de ligação pode deixar lacunas. Quando há vários dias entre leituras, o consumo é repartido pelo tempo decorrido em cada dia. A notificação surge na leitura seguinte permitida pelo iOS. A operadora confirma o valor faturado.
 
 ## Capturas de ecrã
 
@@ -98,5 +106,5 @@ Tests/                   testes de rede, servidores, GPS, base offline, séries,
 
 ## Créditos
 
-Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 15 por Gustavo Encarnação.
+Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 21 por Gustavo Encarnação.
 Os dados das antenas vêm da comunidade do [portugaltowers.eu](https://portugaltowers.eu).

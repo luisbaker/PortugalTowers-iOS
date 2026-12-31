@@ -73,6 +73,7 @@ final class SitesMapModel {
     /// Área já carregada (com margem) e os filtros com que foi pedida.
     @ObservationIgnored private var loadedBox: BoundingBox?
     @ObservationIgnored private var loadedFilterKey = ""
+    @ObservationIgnored private var sectorBox: BoundingBox?
     /// Todas as antenas do país (~11 000, ~1 MB), para o mapa afastado em bolhas. Pedidas uma vez
     /// por combinação de filtros e guardadas em memória.
     @ObservationIgnored private var national: (key: String, sites: [Site])?
@@ -139,8 +140,12 @@ final class SitesMapModel {
         if compact != isCompact { isCompact = compact }
         rebuildItems()
         let tooFar = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
-        // Dentro da área já carregada e com os mesmos filtros: não há nada a pedir.
-        if !tooFar, let loadedBox, loadedFilterKey == filterKey, loadedBox.contains(region) { return }
+        // Os setores podem ter falhado ou ainda não ter sido pedidos neste nível de zoom.
+        if !tooFar, let loadedBox, loadedFilterKey == filterKey, loadedBox.contains(region),
+           region.span.latitudeDelta > Self.sectorSpan || sectorBox?.contains(region) == true {
+            loadTask?.cancel()
+            return
+        }
         scheduleReload()
     }
 
@@ -191,16 +196,20 @@ final class SitesMapModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await APIClient.shared.sites(in: box, operators: Array(operators).sorted { $0.rawValue < $1.rawValue },
-                                                          technologies: Array(technologies).sorted())
-            guard !Task.isCancelled else { return }
-            loadedBox = box
-            loadedFilterKey = key
-            if result.map(\.id) != sites.map(\.id) { sites = result }
+            if loadedBox?.contains(region) != true || loadedFilterKey != key {
+                let result = try await APIClient.shared.sites(in: box, operators: Array(operators).sorted { $0.rawValue < $1.rawValue },
+                                                              technologies: Array(technologies).sorted())
+                guard !Task.isCancelled else { return }
+                loadedBox = box
+                loadedFilterKey = key
+                if result.map(\.id) != sites.map(\.id) { sites = result }
+            }
             if error != nil { error = nil }
-            // Os setores são um extra: se falharem, as antenas ficam na mesma.
-            if let faces = try? await APIClient.shared.sectors(in: box), !Task.isCancelled, faces != sectors {
-                sectors = faces
+            // Carregar só a área próxima e guardar a cobertura apenas após uma resposta válida.
+            if region.span.latitudeDelta <= Self.sectorSpan, sectorBox?.contains(region) != true,
+               let faces = try? await APIClient.shared.sectors(in: box), !Task.isCancelled {
+                sectorBox = box
+                if faces != sectors { sectors = faces }
             }
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {

@@ -91,6 +91,11 @@ nonisolated final class SpeedTestEngine: Sendable {
         configuration.allowsCellularAccess = !onWiFi
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
+        #if os(iOS) && !PT_WIDGET
+        let delegate = MobileTaskMetrics.shared
+        #else
+        let delegate: URLSessionTaskDelegate? = nil
+        #endif
         var rtts: [Double] = []
         for index in 0..<SpeedTestTuning.pingSamples {
             try abortIfRequested()
@@ -99,7 +104,7 @@ nonisolated final class SpeedTestEngine: Sendable {
             request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
             Self.noCache(&request)
             let start = now()
-            if let (_, response) = try? await session.data(for: request),
+            if let (_, response) = try? await session.data(for: request, delegate: delegate),
                let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) {
                 let rtt = Double(now() - start) / 1_000_000
                 if (0.1...2_000).contains(rtt) { rtts.append(rtt) }

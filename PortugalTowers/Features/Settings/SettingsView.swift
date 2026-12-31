@@ -19,6 +19,7 @@ struct SettingsView: View {
             Form {
                 communitySection(nickname: $settings.nickname)
                 simSection
+                Section { UsageLink() }
                 Section("Aspeto") {
                     Picker("Tema", selection: $settings.appearance) {
                         ForEach(AppSettings.Appearance.allCases) { Text($0.label).tag($0) }
@@ -91,7 +92,7 @@ struct SettingsView: View {
                 // (manual ou detetado) impedia que "Automático" ficasse escolhido.
                 Picker(selection: Binding(
                     get: { settings.manualOperator(slot: slot) },
-                    set: { chooseOperator($0, slot: slot) }
+                    set: { settings.setOperator($0, slot: slot) }
                 )) {
                     (settings.detectedOperator(slot: slot).map { Text("Automático (\($0.rawValue))") } ?? Text("Automático"))
                         .tag(Operator?.none)
@@ -121,19 +122,23 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.menu)
                 .tint(.secondary)
+                .accessibilityIdentifier("settings.operator.\(slot)")
+            }
+            if let sim = radio.sims.first(where: \.carriesData), settings.manualOperator(slot: sim.slot) == nil {
+                Button("Voltar a detetar o operador") {
+                    radio.refresh()
+                    Task { await operatorDetector.detect(radio: radio, settings: settings) }
+                }
+                .disabled(operatorDetector.state == .detecting)
             }
         } header: {
             Text("Operador de cada SIM")
         } footer: {
-            Text("O iOS não diz às apps qual é o operador do cartão. A app descobre o do cartão de dados pela rede móvel, como o nPerf; o outro escolhes tu. A WTF e a WOO usam a rede da NOS, a UZO e a Moche a da MEO, e a Yorn a da Vodafone.")
-        }
-    }
-
-    private func chooseOperator(_ op: Operator?, slot: Int) {
-        settings.setOperator(op, slot: slot)
-        // Automático no cartão de dados: detetar já, sem esperar pelo intervalo.
-        if op == nil, radio.sims.first(where: \.carriesData)?.slot == slot {
-            Task { await operatorDetector.detect(radio: radio, settings: settings, force: true) }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Em modo automático, a app tenta identificar o operador do SIM que está a usar os dados móveis. Para o outro SIM, escolhe o operador na lista.")
+                Text("A WTF e a WOO usam a rede da NOS. A UZO e a MOCHE usam a rede da MEO. A amigo e a Yorn usam a rede da Vodafone.")
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

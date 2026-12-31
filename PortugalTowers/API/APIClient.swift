@@ -21,6 +21,13 @@ nonisolated struct APIClient: Sendable {
 
     var baseURL: URL = APIConfig.baseURL
     var session: URLSession = .shared
+    private var metricsDelegate: URLSessionTaskDelegate? {
+        #if os(iOS) && !PT_WIDGET
+        MobileTaskMetrics.shared
+        #else
+        nil
+        #endif
+    }
 
     // MARK: Leituras
 
@@ -107,7 +114,7 @@ nonisolated struct APIClient: Sendable {
         body.append(jpeg)
         append("\r\n--\(boundary)--\r\n")
 
-        let (data, response) = try await session.upload(for: request, from: body)
+        let (data, response) = try await session.upload(for: request, from: body, delegate: metricsDelegate)
         try check(response, data: data)
     }
 
@@ -173,7 +180,7 @@ nonisolated struct APIClient: Sendable {
         if !query.isEmpty { url.append(queryItems: query) }
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session.data(for: request, delegate: metricsDelegate)
         try check(response, data: data)
         do {
             return try JSONDecoder().decode(T.self, from: data)

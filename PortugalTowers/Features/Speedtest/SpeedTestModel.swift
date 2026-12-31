@@ -126,6 +126,7 @@ final class SpeedTestModel {
         networkGuard = monitor
         monitor.start(onWiFi: onWiFi)
         self.plan = plan
+        if !onWiFi { UsageStore.shared.startSpeedSampling() }
         currentTest = 1
         completedTests = 0
         stoppedAfterResult = nil
@@ -145,6 +146,7 @@ final class SpeedTestModel {
                     }
                 }
                 monitor.stop()
+                if !onWiFi { UsageStore.shared.stopSpeedSampling() }
                 background.finish(success: completedTests == plan.count && monitor.abortReason == nil)
                 networkGuard = nil
                 secondsUntilNext = nil
@@ -154,10 +156,15 @@ final class SpeedTestModel {
                 runTask = nil
             }
 
+            // O widget pode iniciar a app sem passar pela vista Rede.
+            if !onWiFi, firstSIM != nil {
+                await AppServices.operatorDetector.detect(radio: radio, settings: settings, ifNeeded: true)
+            }
             for number in 1...plan.count {
                 guard monitor.abortReason == nil else { return }
                 let dataSim = radio.sims.first(where: \.carriesData)
                 guard onWiFi || firstSIM == dataSim?.id else { monitor.cancel(.changedSIM); return }
+                let detection = OperatorDetector.Request(radio: radio, settings: settings)
                 let op = dataSim.flatMap { settings.operatorFor(slot: $0.slot) }
                 currentTest = number
                 reset()
@@ -186,7 +193,7 @@ final class SpeedTestModel {
                     submission = .skipped(String(localized: "Feito em Wi-Fi, por isso não vai para a comunidade."))
                 } else {
                     await submit(download: download, upload: upload, technology: dataSim?.technology,
-                                 op: op, slot: onWiFi ? nil : dataSim?.slot, settings: settings,
+                                 op: op, slot: dataSim?.slot, settings: settings, radio: radio, detection: detection,
                                  fix: carLocation?() ?? location.location)
                 }
                 guard number < plan.count else { return }
@@ -333,7 +340,15 @@ final class SpeedTestModel {
     // MARK: Envio para a comunidade
 
     private func submit(download: SpeedTestResult, upload: SpeedTestResult, technology: RadioStatus.Technology?,
-                        op: Operator?, slot: Int?, settings: AppSettings, fix: CLLocation?) async {
+                        op: Operator?, slot: Int?, settings: AppSettings, radio: RadioStatus,
+                        detection: OperatorDetector.Request?, fix: CLLocation?) async {
+        #if DEBUG
+        // Os testes de interface no dispositivo validam o cartão sem publicar a posição.
+        if UserDefaults.standard.bool(forKey: "ptLocalSpeedCheck") {
+            submission = .skipped(String(localized: "O resultado ficou guardado no iPhone."))
+            return
+        }
+        #endif
         // Um resultado a 0 é um teste falhado, não uma medição.
         guard download.megabitsPerSecond > 0, upload.megabitsPerSecond > 0 else {
             submission = .skipped(String(localized: "O resultado ficou a zero e não foi enviado."))
@@ -372,8 +387,12 @@ final class SpeedTestModel {
             // O servidor vê o operador pelo IP. Em Automático, isso corrige um operador detetado
             // antes que já não é o do cartão (troca de eSIM na mesma ranhura).
             let serverOp = response.operatorName.flatMap(Operator.init(apiName:))
-            if let serverOp, let slot, settings.manualOperator(slot: slot) == nil {
-                settings.setDetectedOperator(serverOp, slot: slot)
+            if let detection, detection == OperatorDetector.Request(radio: radio, settings: settings) {
+                if let serverOp {
+                    settings.setDetectedOperator(serverOp, slot: detection.slot)
+                } else if response.reason == "operator_mismatch" {
+                    await AppServices.operatorDetector.detect(radio: radio, settings: settings)
+                }
             }
             if response.ranked == false {
                 if response.reason == "operator_mismatch", let slot, settings.manualOperator(slot: slot) != nil {

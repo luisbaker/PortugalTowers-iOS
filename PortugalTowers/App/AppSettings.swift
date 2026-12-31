@@ -28,9 +28,10 @@ final class AppSettings {
     var nickname: String { didSet { defaults.set(nickname, forKey: "nickname") } }
     var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
     private var simOperatorRaw: [String: String] { didSet { defaults.set(simOperatorRaw, forKey: "simOperators") } }
-    /// Operador detetado pelo IP da rede móvel (`OperatorDetector`), por posição do SIM.
-    /// A escolha manual tem sempre prioridade sobre isto.
-    private var detectedOperatorRaw: [String: String] { didSet { defaults.set(detectedOperatorRaw, forKey: "detectedOperators") } }
+    // O IP só identifica o cartão de dados no momento da consulta. Uma troca de eSIM pode
+    // reutilizar a mesma posição, por isso só a escolha manual é guardada entre arranques.
+    private var detection: (slot: Int, network: Operator)?
+    private var operatorChanges: [Int: Int] = [:]
     /// Servidor do teste de velocidade escolhido pelo utilizador (o `host`); vazio = automático.
     var speedTestServerHost: String { didSet { defaults.set(speedTestServerHost, forKey: "speedTestServerHost") } }
     /// «Mostrar a rede na Dynamic Island» (`NetworkWatch`). Desligado de origem.
@@ -41,7 +42,7 @@ final class AppSettings {
         nickname = defaults.string(forKey: "nickname") ?? ""
         appearance = Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .automatic
         simOperatorRaw = (defaults.dictionary(forKey: "simOperators") as? [String: String]) ?? [:]
-        detectedOperatorRaw = (defaults.dictionary(forKey: "detectedOperators") as? [String: String]) ?? [:]
+        defaults.removeObject(forKey: "detectedOperators")
         speedTestServerHost = defaults.string(forKey: "speedTestServerHost") ?? ""
         networkWatchEnabled = defaults.bool(forKey: "networkWatchEnabled")
         // O servidor escrito à mão deixou de existir: quem o tinha passa ao automático.
@@ -57,7 +58,7 @@ final class AppSettings {
             if slot <= names.count, let op = Operator(apiName: names[slot - 1]) { return op }
         }
         #endif
-        return manualOperator(slot: slot) ?? detectedOperator(slot: slot)
+        return manualOperator(slot: slot) ?? (detection?.slot == slot ? detection?.network : nil)
     }
 
     func manualOperator(slot: Int) -> Operator? {
@@ -65,24 +66,25 @@ final class AppSettings {
     }
 
     func detectedOperator(slot: Int) -> Operator? {
-        detectedOperatorRaw["\(slot)"].flatMap(Operator.init(rawValue:))
+        manualOperator(slot: slot) == nil ? operatorFor(slot: slot) : nil
     }
 
-    /// true quando o operador mostrado veio da deteção automática e não de uma escolha do utilizador.
-    func isOperatorDetected(slot: Int) -> Bool {
-        manualOperator(slot: slot) == nil && detectedOperator(slot: slot) != nil
+    func operatorRevision(slot: Int) -> Int {
+        operatorChanges[slot, default: 0]
     }
 
-    /// `nil` = Automático. Escolher Automático apaga também o operador detetado antes: podia ser de
-    /// outro cartão na mesma ranhura (trocar de eSIM não muda a ranhura) e, se ficasse, o seletor
-    /// voltava a mostrá-lo como se a escolha manual não tivesse saído. A deteção seguinte decide.
     func setOperator(_ op: Operator?, slot: Int) {
+        if detection?.slot == slot { detection = nil }
         simOperatorRaw["\(slot)"] = op?.rawValue
-        if op == nil { detectedOperatorRaw["\(slot)"] = nil }
+        operatorChanges[slot, default: 0] += 1
     }
 
     func setDetectedOperator(_ op: Operator?, slot: Int) {
-        guard detectedOperatorRaw["\(slot)"] != op?.rawValue else { return }
-        detectedOperatorRaw["\(slot)"] = op?.rawValue
+        guard manualOperator(slot: slot) == nil else { return }
+        detection = op.map { (slot, $0) }
+    }
+
+    func clearDetection() {
+        if detection != nil { detection = nil }
     }
 }

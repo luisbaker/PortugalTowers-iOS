@@ -7,13 +7,13 @@ import Foundation
 /// atualiza a atividade, a extensão desenha-a.
 nonisolated struct NetworkWatchActivityAttributes: ActivityAttributes {
     nonisolated struct ContentState: Codable, Hashable, Sendable {
+        /// A deteção automática pode concluir depois de a atividade começar.
+        var operatorName: String?
+        var operatorColorHex: UInt32?
         /// "5G SA", "5G NSA", "4G", "3G"… ou "—" sem rede.
         var technology: String
         /// A tecnologia antes da última troca confirmada, para "4G → 5G NSA".
         var previousTechnology: String?
         var changedAt: Date?
     }
-
-    var operatorName: String?
-    var operatorColorHex: UInt32?
 }

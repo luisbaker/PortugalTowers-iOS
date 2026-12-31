@@ -1,5 +1,24 @@
 # Changelog — Portugal Towers iOS
 
+## 0.3.0 (compilação 21)
+
+Melhorias de Gustavo Encarnação.
+
+- Em Dados móveis, cada um dos 12 ciclos mostra uma estimativa para o SIM 1 e o SIM 2. Com um único SIM, a estimativa inclui as pausas entre leituras compatíveis do mesmo cartão. O consumo que não é possível distinguir fica em «Por atribuir». O histórico, o plafond e os avisos mantêm o total dos dois cartões.
+- As Definições explicam como escolher a rede de cada SIM e indicam que a amigo usa a rede da Vodafone.
+- O contador de Dados móveis fica disponível apenas nas Definições.
+- Os pedidos móveis da própria app ajudam a confirmar o consumo mínimo de cada cartão, sem voltar a somar os dados já contabilizados pelo iPhone.
+- O cartão de partilha do teste de velocidade deixa mais espaço entre os títulos das medições.
+
+## 0.3.0 (compilação 17)
+
+Integração de Gustavo Encarnação sobre a versão 0.3.0 de Luis Baker.
+
+- O contador de dados móveis mantém o histórico local dos últimos 12 ciclos, os acertos da operadora, o dia de renovação e os avisos por GB ou percentagem. Está disponível nas oito línguas da app.
+- A Dynamic Island acompanha a identificação do operador mesmo quando o cartão de dados muda sem mudar de tecnologia. A app reutiliza a atividade ao reabrir.
+- O modo Automático continua a distinguir as escolhas manuais das leituras da rede. Uma resposta tardia de outro cartão deixa de poder substituir a identificação atual.
+- O mapa pede os setores ao aproximar e permite repetir um pedido que tenha falhado sem voltar a descarregar as antenas da mesma zona.
+
 ## 0.3.0 (compilação 16)
 
 ### Novidades

@@ -61,6 +61,15 @@ struct RootView: View {
         // mostra um aviso «Abrir em…» por cima da app).
         .task { open(UserDefaults.standard.string(forKey: "captureScreen")) }
         #endif
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            let usage = UsageStore.shared
+            await usage.syncNotifications()
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(15)) } catch { break }
+                if !speedTest.isBusy { usage.sample() }
+            }
+        }
         .onChange(of: directory.updatedAt, initial: true) { _, _ in WidgetUpdates.shared.mapped(directory) }
         .onChange(of: directory.checkedAt) { _, _ in WidgetUpdates.shared.mapped(directory) }
         .task(id: scenePhase == .active && !speedTest.isBusy) {
@@ -84,6 +93,8 @@ struct RootView: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
+                radio.refresh()
+                UsageStore.shared.setForeground(true)
                 location.start()
                 NetworkWatch.shared.refresh(radio: radio, settings: settings)
                 if needsDirectoryCheck && !speedTest.isBusy {
@@ -91,12 +102,21 @@ struct RootView: View {
                     directory.load()
                 }
             } else {
+                UsageStore.shared.setForeground(false)
                 location.stop()
                 if phase == .background {
+                    UsageStore.shared.sample(forceSave: true)
+                    UsageStore.shared.scheduleRefresh()
                     needsDirectoryCheck = true
                     speedTest.enteredBackground()
                 }
             }
+        }
+        .onChange(of: radio.sims) {
+            UsageStore.shared.sample(forceSave: true)
+        }
+        .onChange(of: radio.dataPath) {
+            UsageStore.shared.sample()
         }
         .onChange(of: settings.networkWatchEnabled) {
             NetworkWatch.shared.refresh(radio: radio, settings: settings)
@@ -107,8 +127,8 @@ struct RootView: View {
                 directory.load()
             }
         }
-        // Volta a detetar o operador quando o cartão de dados muda ou a app regressa ao primeiro plano.
-        .task(id: DetectionTrigger(dataSlot: radio.sims.first(where: \.carriesData)?.slot, active: scenePhase == .active)) {
+        // Atualiza também ao voltar a Automático, mudar de eSIM ou recuperar a ligação.
+        .task(id: scenePhase == .active ? OperatorDetector.Request(radio: radio, settings: settings) : nil) {
             guard scenePhase == .active else { return }
             await operatorDetector.detect(radio: radio, settings: settings)
         }
@@ -125,11 +145,6 @@ private struct NearbyTrigger: Equatable {
     let active: Bool
     let denied: Bool
     let network: Operator?
-}
-
-private struct DetectionTrigger: Equatable {
-    let dataSlot: Int?
-    let active: Bool
 }
 
 /// Botão de Definições no canto superior direito, comum a todos os separadores.

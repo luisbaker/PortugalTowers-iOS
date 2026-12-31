@@ -1,5 +1,6 @@
 import ActivityKit
 import CoreLocation
+import Observation
 import OSLog
 
 /// «Mostrar a rede na Dynamic Island»: com a opção ligada, a app deixa uma Live Activity com o
@@ -21,6 +22,8 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
     private var settings: AppSettings?
     private var activity: Activity<NetworkWatchActivityAttributes>?
     private var paused = false
+    private var ending: Set<String> = []
+    private var observation: Task<Void, Never>?
 
     private var shown: NetworkWatchActivityAttributes.ContentState?
     /// Tecnologia nova ainda por confirmar e quando foi vista pela primeira vez.
@@ -28,7 +31,7 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
     private var confirmTask: Task<Void, Never>?
 
     private static let confirmDelay: TimeInterval = 30
-    private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "NetworkWatch")
+    nonisolated private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "NetworkWatch")
 
     override init() {
         super.init()
@@ -39,13 +42,26 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
     func refresh(radio: RadioStatus, settings: AppSettings) {
         self.radio = radio
         self.settings = settings
-        guard settings.networkWatchEnabled, !paused else { return stop() }
+        guard settings.networkWatchEnabled, !paused, ActivityAuthorizationInfo().areActivitiesEnabled else {
+            return stop()
+        }
         if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .notDetermined {
             manager.requestAlwaysAuthorization()
         }
-        manager.startMonitoringSignificantLocationChanges()
         radio.refresh()
-        if activity == nil || activity?.activityState != .active { begin() } else { sample() }
+        if activity?.activityState != .active { begin() }
+        guard activity != nil else { return stop() }
+        manager.startMonitoringSignificantLocationChanges()
+        sample(reading())
+        // A resposta à deteção e uma troca de SIM podem chegar sem mudar a tecnologia ou o GPS.
+        if observation == nil {
+            observation = Task {
+                for await value in Observations({ self.reading() }) {
+                    guard !Task.isCancelled else { return }
+                    self.sample(value)
+                }
+            }
+        }
     }
 
     /// O modo carro tem a sua atividade; enquanto está ativo, esta sai da ilha.
@@ -60,19 +76,22 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
     }
 
     private func begin() {
-        for old in Activity<NetworkWatchActivityAttributes>.activities {
-            Task { await old.end(nil, dismissalPolicy: .immediate) }
+        confirmTask?.cancel()
+        candidate = nil
+        // Uma atividade pode sobreviver ao processo. Retomar a que já estava na ilha.
+        let existing = Activity<NetworkWatchActivityAttributes>.activities.filter { !ending.contains($0.id) }
+        activity = existing.first { $0.activityState == .active }
+        for old in existing where old.id != activity?.id { finish(old) }
+        if let activity {
+            shown = activity.content.state
+            return
         }
-        guard ActivityAuthorizationInfo().areActivitiesEnabled, let radio, let settings else { return }
-        let sim = radio.sims.first(where: \.carriesData) ?? radio.sims.first
-        let op = sim.flatMap { settings.operatorFor(slot: $0.slot) }
-        let state = NetworkWatchActivityAttributes.ContentState(technology: currentTechnology(), previousTechnology: nil, changedAt: nil)
+        let state = reading()
         do {
             activity = try Activity.request(
-                attributes: NetworkWatchActivityAttributes(operatorName: op?.rawValue, operatorColorHex: op?.hex),
+                attributes: NetworkWatchActivityAttributes(),
                 content: .init(state: state, staleDate: nil))
             shown = state
-            candidate = nil
         } catch {
             Self.log.error("Live Activity: \(error.localizedDescription, privacy: .public)")
         }
@@ -80,48 +99,68 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
 
     private func stop() {
         manager.stopMonitoringSignificantLocationChanges()
+        observation?.cancel()
+        observation = nil
         confirmTask?.cancel(); confirmTask = nil
         candidate = nil
         shown = nil
-        guard let activity else { return }
+        if let activity { finish(activity) }
         self.activity = nil
-        Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        for old in Activity<NetworkWatchActivityAttributes>.activities { finish(old) }
     }
 
-    /// Lê a rede e decide se a ilha muda: só depois de a troca se manter 30 s.
-    private func sample() {
+    private func finish(_ old: Activity<NetworkWatchActivityAttributes>) {
+        guard ending.insert(old.id).inserted else { return }
+        Task {
+            await old.end(nil, dismissalPolicy: .immediate)
+            ending.remove(old.id)
+        }
+    }
+
+    private func reading() -> NetworkWatchActivityAttributes.ContentState {
+        let sim = radio?.sims.first(where: \.carriesData) ?? radio?.sims.first
+        let op = sim.flatMap { settings?.operatorFor(slot: $0.slot) }
+        return .init(operatorName: op?.rawValue, operatorColorHex: op?.hex,
+                     technology: sim?.technology.rawValue ?? "—")
+    }
+
+    /// O operador muda logo que é identificado. Só a tecnologia precisa de 30 s de estabilidade.
+    private func sample(_ value: NetworkWatchActivityAttributes.ContentState) {
         guard let activity, var state = shown else { return }
-        radio?.refresh()
-        let technology = currentTechnology()
-        guard technology != state.technology else { candidate = nil; return }
-        if let candidate, candidate.technology == technology,
-           Date.now.timeIntervalSince(candidate.since) >= Self.confirmDelay {
+        state.operatorName = value.operatorName
+        state.operatorColorHex = value.operatorColorHex
+        if value.technology == state.technology {
+            candidate = nil
+            confirmTask?.cancel()
+        } else if candidate?.technology != value.technology {
+            candidate = (value.technology, .now)
+            confirmTask?.cancel()
+            confirmTask = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(Self.confirmDelay + 1)) } catch { return }
+                self?.refreshSample()
+            }
+        } else if let candidate, Date.now.timeIntervalSince(candidate.since) >= Self.confirmDelay {
             state.previousTechnology = state.technology
-            state.technology = technology
+            state.technology = value.technology
             state.changedAt = .now
-            shown = state
             self.candidate = nil
-            Task { await activity.update(.init(state: state, staleDate: nil)) }
-            return
+            confirmTask?.cancel()
         }
-        if candidate?.technology != technology { candidate = (technology, .now) }
-        confirmTask?.cancel()
-        confirmTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.confirmDelay + 1))
-            guard !Task.isCancelled else { return }
-            self?.sample()
-        }
+        guard state != shown else { return }
+        shown = state
+        Task { await activity.update(.init(state: state, staleDate: nil)) }
     }
 
-    private func currentTechnology() -> String {
-        guard let radio else { return "—" }
-        return ((radio.sims.first(where: \.carriesData) ?? radio.sims.first)?.technology ?? .unknown).rawValue
+    private func refreshSample() {
+        guard activity != nil else { return }
+        radio?.refresh()
+        sample(reading())
     }
 
     // MARK: CLLocationManagerDelegate
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        Task { @MainActor in self.sample() }
+        Task { @MainActor in self.refreshSample() }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {

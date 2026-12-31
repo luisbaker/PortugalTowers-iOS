@@ -92,6 +92,12 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
 
     // MARK: URLSessionDataDelegate
 
+    #if os(iOS) && !PT_WIDGET
+    func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
+        MobileTaskMetrics.record(metrics)
+    }
+    #endif
+
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0

@@ -8,7 +8,7 @@ struct NetworkWatchLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: NetworkWatchActivityAttributes.self) { context in
             HStack(spacing: 12) {
-                WatchOperatorDisc(attributes: context.attributes, size: 30)
+                WatchOperatorDisc(state: context.state, size: 30)
                 VStack(alignment: .leading, spacing: 1) {
                     WatchTechnology(technology: context.state.technology, large: true)
                     WatchLastChange(state: context.state)
@@ -22,9 +22,9 @@ struct NetworkWatchLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 10) {
-                        WatchOperatorDisc(attributes: context.attributes, size: 32)
+                        WatchOperatorDisc(state: context.state, size: 32)
                         VStack(alignment: .leading, spacing: 0) {
-                            (context.attributes.operatorName.map { Text(verbatim: $0) } ?? Text("Rede"))
+                            (context.state.operatorName.map { Text(verbatim: $0) } ?? Text("Rede"))
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                             WatchTechnology(technology: context.state.technology, large: true)
@@ -38,7 +38,7 @@ struct NetworkWatchLiveActivity: Widget {
                         .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                WatchOperatorDisc(attributes: context.attributes, size: 20)
+                WatchOperatorDisc(state: context.state, size: 20)
             } compactTrailing: {
                 WatchTechnology(technology: context.state.technology, large: false)
             } minimal: {
@@ -52,19 +52,19 @@ struct NetworkWatchLiveActivity: Widget {
 
 /// Disco na cor do operador com a inicial (a extensão não tem os logótipos da app).
 private struct WatchOperatorDisc: View {
-    let attributes: NetworkWatchActivityAttributes
+    let state: NetworkWatchActivityAttributes.ContentState
     let size: CGFloat
 
     var body: some View {
         Circle()
-            .fill(attributes.operatorColorHex.map(Color.init(watchHex:)) ?? .gray)
+            .fill(state.operatorColorHex.map(Color.init(watchHex:)) ?? .gray)
             .overlay {
-                Text(verbatim: String((attributes.operatorName ?? "?").prefix(1)))
+                Text(verbatim: String((state.operatorName ?? "?").prefix(1)))
                     .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
             }
             .frame(width: size, height: size)
-            .accessibilityLabel(attributes.operatorName.map { Text(verbatim: $0) } ?? Text("Rede"))
+            .accessibilityLabel(state.operatorName.map { Text(verbatim: $0) } ?? Text("Rede"))
     }
 }
 

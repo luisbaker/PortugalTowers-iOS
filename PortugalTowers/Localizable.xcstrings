@@ -1,6 +1,58 @@
 {
   "sourceLanguage" : "en-GB",
   "strings" : {
+    "%@ de %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ من %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@-এর মধ্যে %1$@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de %@"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ में से %1$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@"
+          }
+        }
+      }
+    },
     "%@ de %@ torres" : {
       "localizations" : {
         "ar" : {
@@ -2180,6 +2232,58 @@
         }
       }
     },
+    "1 a 100" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من 1 إلى 100"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 থেকে 100"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 to 100"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 a 100"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 à 100"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 से 100"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 a 100"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 到 100"
+          }
+        }
+      }
+    },
     "2.º %@ · %@ Mbps" : {
       "localizations" : {
         "ar" : {
@@ -2235,6 +2339,58 @@
     "5G %@" : {
       "shouldTranslate" : false
     },
+    "A WTF e a WOO usam a rede da NOS. A UZO e a MOCHE usam a rede da MEO. A amigo e a Yorn usam a rede da Vodafone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم WTF وWOO شبكة NOS. تستخدم UZO وMOCHE شبكة MEO. تستخدم amigo وYorn شبكة Vodafone."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WTF ও WOO ব্যবহার করে NOS নেটওয়ার্ক। UZO ও MOCHE ব্যবহার করে MEO নেটওয়ার্ক। amigo ও Yorn ব্যবহার করে Vodafone নেটওয়ার্ক।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WTF and WOO use the NOS network. UZO and MOCHE use the MEO network. amigo and Yorn use the Vodafone network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WTF y WOO usan la red de NOS. UZO y MOCHE usan la red de MEO. amigo y Yorn usan la red de Vodafone."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WTF et WOO utilisent le réseau de NOS. UZO et MOCHE utilisent le réseau de MEO. amigo et Yorn utilisent le réseau de Vodafone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WTF और WOO, NOS का नेटवर्क इस्तेमाल करते हैं। UZO और MOCHE, MEO का नेटवर्क इस्तेमाल करते हैं। amigo और Yorn, Vodafone का नेटवर्क इस्तेमाल करते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A WTF e a WOO usam a rede da NOS. A UZO e a MOCHE usam a rede da MEO. A amigo e a Yorn usam a rede da Vodafone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WTF 和 WOO 使用 NOS 网络。UZO 和 MOCHE 使用 MEO 网络。amigo 和 Yorn 使用 Vodafone 网络。"
+          }
+        }
+      }
+    },
     "A app estima a antena pelo GPS e pela tecnologia de rede. O iPhone não confirma a ligação à torre." : {
       "localizations" : {
         "ar" : {
@@ -2283,6 +2439,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App 根据 GPS 和网络技术估算基站，iPhone 不会确认连接的是哪座基站。"
+          }
+        }
+      }
+    },
+    "A atualização em segundo plano está indisponível. Abre a app para atualizar o consumo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحديث في الخلفية غير متاح. افتح التطبيق لتحديث الاستهلاك."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকগ্রাউন্ডে আপডেট করা যাচ্ছে না। ব্যবহারের হিসাব আপডেট করতে অ্যাপ খুলুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background refresh is unavailable. Open the app to update your usage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La actualización en segundo plano no está disponible. Abre la app para actualizar el consumo."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’actualisation en arrière-plan est indisponible. Ouvre l’app pour mettre à jour ta consommation."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकग्राउंड में अपडेट उपलब्ध नहीं है। इस्तेमाल अपडेट करने के लिए ऐप खोलें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A atualização em segundo plano está indisponível. Abre a app para atualizar o consumo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台刷新不可用。请打开应用更新用量。"
           }
         }
       }
@@ -2547,6 +2755,58 @@
         }
       }
     },
+    "A contagem começa na primeira leitura. Se o ciclo já começou, introduz o total indicado pela operadora. Os novos consumos somam-se a esse valor." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ الحساب من القراءة الأولى. إذا بدأت الدورة بالفعل، فأدخل الإجمالي الذي يعرضه المشغّل. يُضاف الاستهلاك الجديد إلى هذه القيمة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রথম রিডিং থেকে হিসাব শুরু হয়। চক্র আগেই শুরু হয়ে থাকলে অপারেটরের দেখানো মোট ব্যবহার লিখুন। এরপরের ব্যবহার তার সঙ্গে যোগ হবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking starts with the first reading. If your cycle has already started, enter the total shown by your carrier. New usage is added to that amount."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recuento empieza con la primera lectura. Si el ciclo ya empezó, introduce el total que indica tu operador. Los nuevos consumos se sumarán a ese valor."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le suivi commence au premier relevé. Si le cycle a déjà commencé, saisis le total indiqué par ton opérateur. Les données utilisées par la suite s’y ajouteront."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गिनती पहली रीडिंग से शुरू होती है। अगर आपका चक्र पहले ही शुरू हो चुका है, तो ऑपरेटर का बताया कुल इस्तेमाल दर्ज करें। आगे का इस्तेमाल इसमें जुड़ता जाएगा।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A contagem começa na primeira leitura. Se o ciclo já começou, introduz o total indicado pela operadora. Os novos consumos somam-se a esse valor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从首次读取开始统计。如果本周期已经开始，请输入运营商显示的总用量。之后的用量会累加到此数值上。"
+          }
+        }
+      }
+    },
     "A deteção automática ainda não está disponível." : {
       "localizations" : {
         "ar" : {
@@ -2699,6 +2959,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在发送…"
+          }
+        }
+      }
+    },
+    "A identificar o operador pela rede móvel…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحديد المشغّل عبر شبكة الهاتف…"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোবাইল নেটওয়ার্কের মাধ্যমে অপারেটর শনাক্ত করা হচ্ছে…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifying the carrier over the mobile network…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identificando al operador mediante la red móvil…"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identification de l’opérateur via le réseau mobile…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मोबाइल नेटवर्क से ऑपरेटर की पहचान हो रही है…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A identificar o operador pela rede móvel…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在通过蜂窝网络识别运营商…"
           }
         }
       }
@@ -3115,6 +3427,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在获取地址…"
+          }
+        }
+      }
+    },
+    "A preparar a primeira leitura." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ إعداد القراءة الأولى."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রথম রিডিং প্রস্তুত করা হচ্ছে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing the first reading."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando la primera lectura."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation du premier relevé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहली रीडिंग की तैयारी हो रही है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preparar a primeira leitura."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备首次读取。"
           }
         }
       }
@@ -3639,6 +4003,58 @@
         }
       }
     },
+    "Acertar consumo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل الاستهلاك"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যবহারের হিসাব সংশোধন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust usage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar consumo"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger la conso"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस्तेमाल ठीक करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acertar consumo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校正用量"
+          }
+        }
+      }
+    },
     "Acesso às Fotografias desativado" : {
       "localizations" : {
         "ar" : {
@@ -4103,6 +4519,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无已确认的小区"
+          }
+        }
+      }
+    },
+    "Ajustado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معدّل"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংশোধিত"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjusted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संशोधित"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已校正"
           }
         }
       }
@@ -4887,6 +5355,58 @@
         }
       }
     },
+    "Atingiste o valor de aviso deste ciclo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلغت حد التنبيه لهذه الدورة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই চক্রে সতর্কতার সীমায় পৌঁছেছেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ve reached the alert threshold for this cycle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has alcanzado el umbral de aviso de este ciclo."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as atteint le seuil d’alerte de ce cycle."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस चक्र में अलर्ट की सीमा पूरी हो गई है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atingiste o valor de aviso deste ciclo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周期已达到提醒阈值。"
+          }
+        }
+      }
+    },
     "Ativa a localização para veres as antenas à tua volta e para que lado fica cada uma." : {
       "localizations" : {
         "ar" : {
@@ -5039,6 +5559,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立即刷新"
+          }
+        }
+      }
+    },
+    "Atualizar consumo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديث الاستهلاك"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যবহারের হিসাব আপডেট করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh usage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar consumo"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiser la consommation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस्तेमाल अपडेट करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar consumo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新用量"
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অটো"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑटो"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
           }
         }
       }
@@ -5351,6 +5975,266 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自动 · 只能检测数据 SIM 卡"
+          }
+        }
+      }
+    },
+    "Avisar ao atingir" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيهي عند بلوغ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সতর্কতার সীমা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert me at"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisar al alcanzar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M’avertir à"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अलर्ट की सीमा"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisar ao atingir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒阈值"
+          }
+        }
+      }
+    },
+    "Aviso" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيه"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সতর্কতা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अलर्ट"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
+        }
+      }
+    },
+    "Aviso (GB)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيه (GB)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সতর্কতা (GB)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert (GB)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso (GB)"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerte (Go)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अलर्ट (GB)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso (GB)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒阈值 (GB)"
+          }
+        }
+      }
+    },
+    "Aviso de consumo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيه الاستهلاك"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডেটা ব্যবহারের সতর্কতা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage alert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso de consumo"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerte de consommation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा उपयोग का अलर्ट"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso de consumo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流量提醒"
+          }
+        }
+      }
+    },
+    "Aviso de dados móveis" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيه بيانات الهاتف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোবাইল ডেটার সতর্কতা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile data alert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso de datos móviles"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerte de données mobiles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मोबाइल डेटा अलर्ट"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso de dados móveis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蜂窝数据提醒"
           }
         }
       }
@@ -5771,6 +6655,110 @@
         }
       }
     },
+    "Ciclo atual" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدورة الحالية"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বর্তমান চক্র"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current cycle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo actual"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycle actuel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौजूदा चक्र"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo atual"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周期"
+          }
+        }
+      }
+    },
+    "Ciclo atual · Todos os SIM" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدورة الحالية · كل الشرائح"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বর্তমান চক্র · সব সিম"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current cycle · All SIMs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo actual · Todas las SIM"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycle actuel · Toutes les SIM"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौजूदा चक्र · सभी सिम"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo atual · Todos os SIM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周期 · 所有 SIM 卡"
+          }
+        }
+      }
+    },
     "Claro" : {
       "localizations" : {
         "ar" : {
@@ -5927,6 +6915,110 @@
         }
       }
     },
+    "Configurar" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেট আপ করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेट अप करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
+    },
+    "Configurar tarifário" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد الباقة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্ল্যান সেট করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up data plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar tarifa"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer le forfait"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लान सेट करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar tarifário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置套餐"
+          }
+        }
+      }
+    },
     "Confirma a rede." : {
       "localizations" : {
         "ar" : {
@@ -6079,6 +7171,266 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确认"
+          }
+        }
+      }
+    },
+    "Consumo (GB)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستهلاك (GB)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যবহার (GB)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage (GB)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumo (GB)"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consommation (Go)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस्तेमाल (GB)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumo (GB)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量 (GB)"
+          }
+        }
+      }
+    },
+    "Consumo estimado por SIM" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستهلاك المقدّر لكل شريحة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতি সিমের আনুমানিক ব্যবহার"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated usage per SIM"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumo estimado por SIM"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consommation estimée par SIM"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर सिम का अनुमानित इस्तेमाल"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumo estimado por SIM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每张 SIM 卡的估算用量"
+          }
+        }
+      }
+    },
+    "Contadores de precisão limitada. Confirma o valor com a operadora." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دقّة العدّادات محدودة. تحقّق من الإجمالي لدى المشغّل."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "হিসাবের নির্ভুলতা সীমিত। অপারেটরের সঙ্গে মোট পরিমাণ মিলিয়ে নিন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The counters have limited accuracy. Check the total with your carrier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La precisión de los contadores es limitada. Confirma el total con tu operador."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La précision des compteurs est limitée. Vérifie le total auprès de ton opérateur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काउंटर पूरी तरह सटीक नहीं हैं। कुल इस्तेमाल की पुष्टि ऑपरेटर से करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contadores de precisão limitada. Confirma o valor com a operadora."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计数器精度有限。请向运营商确认总用量。"
+          }
+        }
+      }
+    },
+    "Contagem automática" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التتبّع التلقائي"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্বয়ংক্রিয় হিসাব"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic tracking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro automático"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi automatique"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने आप गिनें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contagem automática"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动统计"
+          }
+        }
+      }
+    },
+    "Contagem automática desativada." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التتبّع التلقائي متوقف."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্বয়ংক্রিয় হিসাব বন্ধ আছে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic tracking is off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro automático desactivado."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi automatique désactivé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने आप गिनती करना बंद है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contagem automática desativada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭自动统计。"
           }
         }
       }
@@ -6447,6 +7799,58 @@
         }
       }
     },
+    "Dados ilimitados" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات غير محدودة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সীমাহীন ডেটা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos ilimitados"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données illimitées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असीमित डेटा"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados ilimitados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限流量"
+          }
+        }
+      }
+    },
     "Dados insuficientes" : {
       "localizations" : {
         "ar" : {
@@ -6495,6 +7899,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据不足"
+          }
+        }
+      }
+    },
+    "Dados móveis" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات الهاتف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোবাইল ডেটা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos móviles"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données mobiles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मोबाइल डेटा"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados móveis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蜂窝数据"
           }
         }
       }
@@ -6755,6 +8211,162 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请求过多，请稍后再试。"
+          }
+        }
+      }
+    },
+    "Desligado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বন্ধ"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "Dia %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم %lld"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দিন %lld"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %lld"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिन %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月 %lld 日"
+          }
+        }
+      }
+    },
+    "Dia de renovação" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوم التجديد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নবায়নের দিন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renewal day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de renovación"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour de renouvellement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नवीनीकरण का दिन"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia de renovação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "续订日"
           }
         }
       }
@@ -7171,6 +8783,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "东"
+          }
+        }
+      }
+    },
+    "Em modo automático, a app tenta identificar o operador do SIM que está a usar os dados móveis. Para o outro SIM, escolhe o operador na lista." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الوضع التلقائي، يحاول التطبيق تحديد مشغّل الشريحة المستخدمة لبيانات الهاتف. اختر مشغّل الشريحة الأخرى من القائمة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্বয়ংক্রিয় মোডে অ্যাপটি মোবাইল ডেটার জন্য ব্যবহৃত সিমের অপারেটর শনাক্ত করার চেষ্টা করে। অন্য সিমের জন্য তালিকা থেকে অপারেটর বেছে নিন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In automatic mode, the app tries to identify the carrier of the SIM being used for mobile data. For the other SIM, choose the carrier from the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En modo automático, la app intenta identificar al operador de la SIM que se usa para los datos móviles. Para la otra SIM, elige el operador en la lista."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mode automatique, l’app tente d’identifier l’opérateur de la SIM utilisée pour les données mobiles. Pour l’autre SIM, choisis l’opérateur dans la liste."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑटो मोड में ऐप मोबाइल डेटा के लिए इस्तेमाल हो रही सिम के ऑपरेटर की पहचान करने की कोशिश करता है। दूसरी सिम के लिए सूची से ऑपरेटर चुनें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em modo automático, a app tenta identificar o operador do SIM que está a usar os dados móveis. Para o outro SIM, escolhe o operador na lista."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在自动模式下，应用会尝试识别当前用于蜂窝数据的 SIM 卡的运营商。请从列表中选择另一张 SIM 卡的运营商。"
           }
         }
       }
@@ -8371,6 +10035,58 @@
         }
       }
     },
+    "Estimativa de todos os SIM, sem Wi-Fi. As leituras podem ficar incompletas se o iPhone reiniciar ou mudar de ligação. Os avisos surgem na leitura seguinte, quando o iOS deixar a app atualizar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقدير لجميع الشرائح باستثناء Wi-Fi. قد تكون القراءات ناقصة إذا أُعيد تشغيل iPhone أو تغيّر الاتصال. تظهر التنبيهات عند القراءة التالية حين يسمح iOS للتطبيق بالتحديث."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi ছাড়া সব সিমের আনুমানিক হিসাব। iPhone রিস্টার্ট হলে বা সংযোগ বদলালে রিডিং অসম্পূর্ণ হতে পারে। iOS অ্যাপটিকে আপডেট করতে দিলে পরের রিডিংয়ে সতর্কতা পাবেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate for all SIMs, excluding Wi-Fi. Readings may be incomplete if the iPhone restarts or changes connection. Alerts appear at the next reading, when iOS lets the app refresh."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación de todas las SIM, sin Wi-Fi. Las lecturas pueden ser incompletas si el iPhone se reinicia o cambia de conexión. Los avisos llegan en la siguiente lectura, cuando iOS permite que la app se actualice."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation pour toutes les SIM, hors Wi-Fi. Les relevés peuvent être incomplets si l’iPhone redémarre ou change de connexion. Les alertes arrivent au prochain relevé, quand iOS autorise l’app à s’actualiser."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी सिम का अनुमानित इस्तेमाल, वाई-फ़ाई को छोड़कर। iPhone रीस्टार्ट होने या कनेक्शन बदलने पर रीडिंग अधूरी हो सकती हैं। जब iOS ऐप को अपडेट करने देगा, तब अगली रीडिंग पर अलर्ट मिलेगा।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativa de todos os SIM, sem Wi-Fi. As leituras podem ficar incompletas se o iPhone reiniciar ou mudar de ligação. Os avisos surgem na leitura seguinte, quando o iOS deixar a app atualizar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算所有 SIM 卡的用量，不含 Wi-Fi。如果 iPhone 重新启动或切换连接，数据可能不完整。iOS 允许应用刷新并再次读取用量时，才会发出提醒。"
+          }
+        }
+      }
+    },
     "Estás em Wi-Fi. Para medir a rede móvel e o teste contar, desliga o Wi-Fi." : {
       "localizations" : {
         "ar" : {
@@ -8471,6 +10187,162 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已通过 Wi-Fi 连接"
+          }
+        }
+      }
+    },
+    "Ex. 10" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثلاً 10"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেমন 10"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 10"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ej. 10"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex. 10"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जैसे 10"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex. 10"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 10"
+          }
+        }
+      }
+    },
+    "Ex. 10,5" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثلاً 10.5"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেমন 10.5"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 10.5"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ej. 10,5"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex. 10,5"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जैसे 10.5"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex. 10,5"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 10.5"
+          }
+        }
+      }
+    },
+    "Ex. 50" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثلاً 50"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেমন 50"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 50"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ej. 50"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex. 50"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जैसे 50"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex. 50"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 50"
           }
         }
       }
@@ -8943,6 +10815,58 @@
         }
       }
     },
+    "Guardar" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংরক্ষণ করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
     "Guardar nas Fotografias" : {
       "localizations" : {
         "ar" : {
@@ -9047,6 +10971,58 @@
         }
       }
     },
+    "Ilimitado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير محدود"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সীমাহীন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ilimitado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illimité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असीमित"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ilimitado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限量"
+          }
+        }
+      }
+    },
     "Inclinar mapa" : {
       "localizations" : {
         "ar" : {
@@ -9095,6 +11071,214 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "倾斜地图"
+          }
+        }
+      }
+    },
+    "Indica o plafond em GB." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل حجم باقتك بالغيغابايت."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডেটার সীমা GB-তে লিখুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your data allowance in GB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce tu límite de datos en GB."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis le volume de données de ton forfait en Go."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा सीमा GB में दर्ज करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica o plafond em GB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入套餐流量限额（GB）。"
+          }
+        }
+      }
+    },
+    "Indica um valor em GB com até três casas decimais." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل القيمة بالغيغابايت مع ثلاث منازل عشرية كحد أقصى."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GB-তে একটি সংখ্যা লিখুন। দশমিকের পরে সর্বোচ্চ তিনটি অঙ্ক ব্যবহার করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an amount in GB with up to three decimal places."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un valor en GB con hasta tres decimales."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis un volume en Go avec trois décimales au maximum."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मान GB में दर्ज करें। दशमलव के बाद तीन अंक तक लिख सकते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica um valor em GB com até três casas decimais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入流量（GB），最多保留三位小数。"
+          }
+        }
+      }
+    },
+    "Indica um valor positivo em GB, com até três casas decimais." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل قيمة موجبة بالغيغابايت مع ثلاث منازل عشرية كحد أقصى."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GB-তে শূন্যের চেয়ে বেশি একটি সংখ্যা লিখুন। দশমিকের পরে সর্বোচ্চ তিনটি অঙ্ক ব্যবহার করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a positive amount in GB with up to three decimal places."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un valor positivo en GB con hasta tres decimales."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis un volume positif en Go avec trois décimales au maximum."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GB में शून्य से बड़ा मान दर्ज करें। दशमलव के बाद तीन अंक तक लिख सकते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica um valor positivo em GB, com até três casas decimais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入大于零的流量（GB），最多保留三位小数。"
+          }
+        }
+      }
+    },
+    "Indica uma percentagem de 1 a 100 e um plafond válido." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل نسبة من 1 إلى 100 وحجم باقة صالحًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 থেকে 100-এর মধ্যে একটি শতাংশ এবং বৈধ ডেটা সীমা লিখুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a percentage from 1 to 100 and a valid data allowance."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un porcentaje entre 1 y 100 y un límite válido."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis un pourcentage entre 1 et 100 et un volume de données valide."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 से 100 तक का प्रतिशत और मान्य डेटा सीमा दर्ज करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica uma percentagem de 1 a 100 e um plafond válido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入 1 到 100 之间的百分比和有效的流量限额。"
           }
         }
       }
@@ -9491,6 +11675,58 @@
         }
       }
     },
+    "Introduz o total já gasto neste ciclo. Este valor substitui a estimativa até agora. O consumo dos dois SIM é contado em conjunto." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل إجمالي ما استهلكته حتى الآن في هذه الدورة. تحلّ هذه القيمة محل التقدير الحالي. يُجمع استهلاك الشريحتين معًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই চক্রে এখন পর্যন্ত মোট ব্যবহার লিখুন। এই মান বর্তমান অনুমানের পরিবর্তে ব্যবহৃত হবে। দুই সিমের ব্যবহার একসঙ্গে গণনা করা হয়।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your usage so far this cycle. This replaces the current estimate. The usage of both SIMs is combined."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce el total consumido en este ciclo. Este valor sustituye a la estimación actual. Se suma el consumo de las dos SIM."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis le total déjà consommé sur ce cycle. Il remplace l’estimation actuelle. La consommation des deux SIM est cumulée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस चक्र में अब तक का कुल इस्तेमाल दर्ज करें। यह मौजूदा अनुमान की जगह लेगा। दोनों सिम का इस्तेमाल एक साथ गिना जाता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduz o total já gasto neste ciclo. Este valor substitui a estimativa até agora. O consumo dos dois SIM é contado em conjunto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入本周期至今的总用量。此值将替换当前估算值。两张 SIM 卡的用量合并统计。"
+          }
+        }
+      }
+    },
     "Introduz um número inteiro de 1 a 999." : {
       "localizations" : {
         "ar" : {
@@ -9699,6 +11935,58 @@
         }
       }
     },
+    "Já usaste %@ neste ciclo. Consumo estimado no dispositivo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استهلكت %@ في هذه الدورة وفقًا لتقدير الجهاز."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডিভাইসের আনুমানিক হিসাব অনুযায়ী এই চক্রে আপনি %@ ব্যবহার করেছেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ve used %@ this cycle, based on the estimate on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has usado %@ en este ciclo según la estimación del dispositivo."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as utilisé %@ sur ce cycle, d’après l’estimation de cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस के अनुमान के अनुसार आपने इस चक्र में %@ डेटा इस्तेमाल किया है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já usaste %@ neste ciclo. Consumo estimado no dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周期已用 %@。用量由本机估算。"
+          }
+        }
+      }
+    },
     "Latência" : {
       "localizations" : {
         "ar" : {
@@ -9855,6 +12143,58 @@
         }
       }
     },
+    "Leitura parcial" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قراءة جزئية"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আংশিক রিডিং"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial reading"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura parcial"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relevé partiel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरी रीडिंग"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitura parcial"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分读数"
+          }
+        }
+      }
+    },
     "Liga os dados móveis para o operador ser detetado." : {
       "localizations" : {
         "ar" : {
@@ -10007,6 +12347,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "稍偏左"
+          }
+        }
+      }
+    },
+    "Limite de aviso atingido" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم بلوغ حد التنبيه"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সতর্কতার সীমায় পৌঁছেছেন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert threshold reached"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbral de aviso alcanzado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuil d’alerte atteint"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अलर्ट की सीमा पूरी हुई"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite de aviso atingido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已达到提醒阈值"
           }
         }
       }
@@ -11314,6 +13706,58 @@
         }
       }
     },
+    "Nos meses mais curtos, o ciclo renova no último dia do mês." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الأشهر الأقصر، تتجدّد الدورة في آخر يوم من الشهر."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছোট মাসে মাসের শেষ দিনে নতুন চক্র শুরু হয়।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In shorter months, the cycle renews on the last day of the month."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los meses más cortos, el ciclo se renueva el último día del mes."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mois plus courts, le cycle se renouvelle le dernier jour du mois."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोटे महीनों में चक्र महीने के आखिरी दिन से दोबारा शुरू होता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos meses mais curtos, o ciclo renova no último dia do mês."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果当月没有这一天，套餐会在当月最后一天重置。"
+          }
+        }
+      }
+    },
     "Nunca" : {
       "localizations" : {
         "ar" : {
@@ -11622,6 +14066,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法存储卡片"
+          }
+        }
+      }
+    },
+    "Não foi possível guardar ou ler o histórico neste aparelho." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ السجل أو قراءته على هذا الجهاز."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ডিভাইসে ইতিহাস সংরক্ষণ বা পড়া যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save or read usage history on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar o leer el historial en este dispositivo."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer ou de lire l’historique sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर इस्तेमाल का इतिहास सहेजा या पढ़ा नहीं जा सका।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar ou ler o histórico neste aparelho."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上保存或读取历史记录。"
+          }
+        }
+      }
+    },
+    "Não foi possível identificar o operador. Confirma que tens os dados móveis ativos." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحديد المشغّل. تأكّد من تشغيل بيانات الهاتف."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অপারেটর শনাক্ত করা যায়নি। মোবাইল ডেটা চালু আছে কি না দেখুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t identify the carrier. Make sure mobile data is on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido identificar al operador. Comprueba que los datos móviles estén activados."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’identifier l’opérateur. Vérifie que les données mobiles sont activées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑपरेटर की पहचान नहीं हो सकी। जाँचें कि मोबाइल डेटा चालू है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível identificar o operador. Confirma que tens os dados móveis ativos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法识别运营商。请确认已开启蜂窝数据。"
           }
         }
       }
@@ -12042,6 +14590,58 @@
         }
       }
     },
+    "O histórico será recalculado. Os acertos manuais só aparecem nos ciclos com as mesmas datas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستُعاد حسابات سجل الاستهلاك. تظهر التعديلات اليدوية في الدورات التي تتطابق تواريخها فقط."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যবহারের ইতিহাস আবার গণনা করা হবে। নিজে করা সংশোধনগুলি শুধু একই তারিখের চক্রে দেখা যাবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage history will be recalculated. Manual adjustments only appear in cycles with matching dates."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se recalculará el historial. Los ajustes manuales solo aparecerán en los ciclos con las mismas fechas."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’historique sera recalculé. Les corrections manuelles ne s’afficheront que pour les cycles dont les dates correspondent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछले इस्तेमाल की फिर से गणना होगी। मैनुअल बदलाव सिर्फ़ उन्हीं चक्रों में दिखेंगे जिनकी तारीखें समान हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O histórico será recalculado. Os acertos manuais só aparecem nos ciclos com as mesmas datas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统将重新计算历史记录。手动调整仅显示在日期相同的周期中。"
+          }
+        }
+      }
+    },
     "O iOS interrompeu o teste em segundo plano." : {
       "localizations" : {
         "ar" : {
@@ -12146,54 +14746,54 @@
         }
       }
     },
-    "O iOS não diz às apps qual é o operador do cartão. A app descobre o do cartão de dados pela rede móvel, como o nPerf; o outro escolhes tu. A WTF e a WOO usam a rede da NOS, a UZO e a Moche a da MEO, e a Yorn a da Vodafone." : {
+    "O iOS não disponibilizou os contadores. Podes introduzir o total manualmente." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يُعلم iOS التطبيقات بمشغّل الشريحة. يكتشف التطبيق مشغّل شريحة البيانات عبر شبكة الجوال كما يفعل nPerf، وتختار أنت الآخر. تستخدم WTF وWOO شبكة NOS، وUZO وMoche شبكة MEO، وYorn شبكة Vodafone."
+            "value" : "لم يوفّر iOS عدّادات الاستهلاك. يمكنك إدخال الإجمالي يدويًا."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS অ্যাপকে জানায় না SIM কোন অপারেটরের। অ্যাপটি nPerf-এর মতো মোবাইল নেটওয়ার্ক থেকে ডেটা SIM-এর অপারেটর বের করে; অন্যটি আপনি বেছে নেন। WTF ও WOO NOS-এর নেটওয়ার্ক, UZO ও Moche MEO-র এবং Yorn Vodafone-এর নেটওয়ার্ক ব্যবহার করে।"
+            "value" : "iOS ব্যবহারের হিসাব দেয়নি। নিজে মোট ব্যবহার লিখতে পারেন।"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS does not tell apps which carrier a SIM belongs to. The app works out the data SIM’s carrier from the mobile network, as nPerf does; you choose the other one. WTF and WOO use the NOS network, UZO and Moche use MEO’s, and Yorn uses Vodafone’s."
+            "value" : "iOS didn’t provide usage counters. You can enter the total manually."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS no indica a las apps de qué operador es la SIM. La app averigua el de la SIM de datos por la red móvil, como nPerf; el otro lo eliges tú. WTF y WOO usan la red de NOS, UZO y Moche la de MEO, y Yorn la de Vodafone."
+            "value" : "iOS no ha facilitado los contadores. Puedes introducir el total a mano."
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS n’indique pas aux apps l’opérateur d’une carte SIM. L’app détermine celui de la carte SIM de données via le réseau mobile, comme nPerf ; vous choisissez l’autre. WTF et WOO utilisent le réseau NOS, UZO et Moche celui de MEO, et Yorn celui de Vodafone."
+            "value" : "iOS n’a pas fourni les compteurs. Tu peux saisir le total manuellement."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS ऐप्स को नहीं बताता कि SIM किस ऑपरेटर का है। ऐप nPerf की तरह मोबाइल नेटवर्क से डेटा SIM का ऑपरेटर पता लगाता है; दूसरा आप चुनते हैं। WTF और WOO, NOS नेटवर्क का, UZO और Moche, MEO का और Yorn, Vodafone का उपयोग करते हैं।"
+            "value" : "iOS ने डेटा काउंटर उपलब्ध नहीं कराए। आप कुल इस्तेमाल खुद दर्ज कर सकते हैं।"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O iOS não diz às apps qual é o operador do cartão. A app descobre o do cartão de dados pela rede móvel, como o nPerf; o outro escolhes tu. A WTF e a WOO usam a rede da NOS, a UZO e a Moche a da MEO, e a Yorn a da Vodafone."
+            "value" : "O iOS não disponibilizou os contadores. Podes introduzir o total manualmente."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 不会告诉 App SIM 卡属于哪个运营商。App 会像 nPerf 一样通过移动网络识别数据 SIM 卡的运营商；另一张由你选择。WTF 和 WOO 使用 NOS 网络，UZO 和 Moche 使用 MEO 网络，Yorn 使用 Vodafone 网络。"
+            "value" : "iOS 未提供流量统计。你可以手动输入总用量。"
           }
         }
       }
@@ -12298,6 +14898,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS 未开始测试"
+          }
+        }
+      }
+    },
+    "O modo automático identifica apenas o cartão de dados. Podes escolher o operador deste cartão manualmente." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يحدّد الوضع التلقائي سوى شريحة البيانات. يمكنك اختيار مشغّل هذه الشريحة يدويًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্বয়ংক্রিয় মোডে শুধু ডেটা সিম শনাক্ত করা হয়। এই সিমের অপারেটর নিজে বেছে নিতে পারেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic mode only identifies the data SIM. You can select this SIM’s carrier manually."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo automático solo identifica la SIM de datos. Puedes elegir el operador de esta SIM a mano."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode automatique n’identifie que la SIM de données. Tu peux choisir l’opérateur de cette SIM manuellement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑटो मोड सिर्फ़ डेटा सिम की पहचान करता है। इस सिम का ऑपरेटर आप खुद चुन सकते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modo automático identifica apenas o cartão de dados. Podes escolher o operador deste cartão manualmente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动模式只能识别数据 SIM 卡。你可以手动选择这张卡的运营商。"
           }
         }
       }
@@ -12454,6 +15106,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结果为零，未发送。"
+          }
+        }
+      }
+    },
+    "O resultado ficou guardado no iPhone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حفظ النتيجة على iPhone."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফলাফল iPhone-এ সংরক্ষিত হয়েছে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The result was saved on your iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El resultado se ha guardado en el iPhone."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le résultat a été enregistré sur l’iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नतीजा iPhone पर सहेज लिया गया है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O resultado ficou guardado no iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果已保存在 iPhone 上。"
           }
         }
       }
@@ -14177,6 +16881,58 @@
         }
       }
     },
+    "Parcial" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جزئي"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আংশিক"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcial"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरा"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcial"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不完整"
+          }
+        }
+      }
+    },
     "Partilhadas" : {
       "localizations" : {
         "ar" : {
@@ -14489,6 +17245,58 @@
         }
       }
     },
+    "Percentagem" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النسبة المئوية"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শতাংশ"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percentage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourcentage"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रतिशत"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percentagem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "百分比"
+          }
+        }
+      }
+    },
     "Percurso" : {
       "localizations" : {
         "ar" : {
@@ -14641,6 +17449,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请在 iPhone 设置中允许 Portugal Towers 添加照片。"
+          }
+        }
+      }
+    },
+    "Permitir notificações nas Definições" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالإشعارات في الإعدادات"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেটিংসে বিজ্ঞপ্তির অনুমতি দিন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications in Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir notificaciones en Ajustes"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les notifications dans Réglages"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स में सूचनाओं की अनुमति दें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir notificações nas Definições"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“设置”中允许通知"
           }
         }
       }
@@ -14905,6 +17765,58 @@
         }
       }
     },
+    "Plafond (GB)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الباقة (GB)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডেটা সীমা (GB)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowance (GB)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite (GB)"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enveloppe (Go)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा सीमा (GB)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plafond (GB)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流量限额 (GB)"
+          }
+        }
+      }
+    },
     "Podes mudar o operador tocando no nome junto ao cartão SIM." : {
       "localizations" : {
         "ar" : {
@@ -15005,6 +17917,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以离开 App"
+          }
+        }
+      }
+    },
+    "Por atribuir" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير منسوب"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অনির্ধারিত"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unassigned"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin asignar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non attribué"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिम तय नहीं"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por atribuir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分配"
           }
         }
       }
@@ -15844,6 +18808,58 @@
         }
       }
     },
+    "Rede móvel desconhecida. Verifica se estás em roaming ou a usar uma VPN." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شبكة الهاتف غير معروفة. تحقّق مما إذا كنت في وضع التجوال أو تستخدم VPN."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোবাইল নেটওয়ার্ক অজানা। রোমিং বা VPN ব্যবহার করছেন কি না দেখুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown mobile network. Check if you’re roaming or using a VPN."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red móvil desconocida. Comprueba si estás en itinerancia o usas una VPN."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseau mobile inconnu. Vérifie si tu es en itinérance ou si tu utilises un VPN."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मोबाइल नेटवर्क अज्ञात है। जाँचें कि आप रोमिंग पर हैं या VPN इस्तेमाल कर रहे हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rede móvel desconhecida. Verifica se estás em roaming ou a usar uma VPN."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知蜂窝网络。请检查是否正在漫游或使用 VPN。"
+          }
+        }
+      }
+    },
     "Rede móvel. O teste dura cerca de 35 segundos e gasta dados." : {
       "localizations" : {
         "ar" : {
@@ -15944,6 +18960,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "半年报告"
+          }
+        }
+      }
+    },
+    "Remover acerto" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة التعديل"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংশোধন সরান"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove adjustment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar ajuste"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la correction"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुधार हटाएँ"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover acerto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除校正"
+          }
+        }
+      }
+    },
+    "Renova a %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التجديد في %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নবায়ন হবে %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renews on %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se renueva el %@"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renouvellement le %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को नवीनीकरण होगा"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renova a %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 重置"
           }
         }
       }
@@ -16100,6 +19220,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了意外的响应。"
+          }
+        }
+      }
+    },
+    "Restam %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বাকি আছে %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ बाकी है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余 %@"
           }
         }
       }
@@ -16728,6 +19900,58 @@
         }
       }
     },
+    "Se o iPhone indicar o mesmo SIM como único cartão de dados antes e depois de uma pausa, estimamos o consumo desse SIM. Com dois SIMs, só atribuímos o consumo entre leituras próximas na mesma linha. O restante fica por atribuir. O plafond e os avisos aplicam-se ao total." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا أظهر iPhone الشريحة نفسها بوصفها الشريحة الوحيدة للبيانات قبل التوقف المؤقت وبعده، نقدّر استهلاك تلك الشريحة. عند استخدام شريحتين، لا ننسب إلى الخط إلا الاستهلاك بين قراءتين متقاربتين زمنيًا على الخط نفسه. يبقى باقي الاستهلاك غير منسوب إلى أي شريحة. ينطبق حد الباقة والتنبيهات على الإجمالي."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিরতির আগে ও পরে iPhone একই সিমকে একমাত্র ডেটা সিম হিসেবে দেখালে আমরা সেই সিমের আনুমানিক ব্যবহার হিসাব করি। দুটি সিম থাকলে শুধু একই লাইনে কাছাকাছি সময়ে নেওয়া দুটি রিডিংয়ের মধ্যবর্তী ব্যবহার সেই সিমের হিসাবে যোগ করি। বাকিটা কোনো সিমের হিসাবে যোগ হয় না। ডেটা সীমা ও সতর্কতা মোট ব্যবহারের ওপর প্রযোজ্য।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your iPhone shows the same SIM as the only data SIM before and after a pause, we estimate usage for that SIM. With two SIMs, we only assign usage between readings taken close together on the same line. The rest remains unassigned. Your allowance and alerts apply to the total."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el iPhone indica que la misma SIM es la única de datos antes y después de una pausa, estimamos el consumo de esa SIM. Con dos SIM, solo asignamos el consumo entre lecturas cercanas en el tiempo en la misma línea. El resto queda sin asignar. El límite y los avisos se aplican al total."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si l’iPhone indique la même SIM comme seule carte de données avant et après une pause, nous estimons la consommation de cette SIM. Avec deux SIM, nous attribuons uniquement la consommation entre deux relevés rapprochés sur la même ligne. Le reste n’est pas attribué. Le forfait et les alertes s’appliquent au total."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर रुकने से पहले और बाद में iPhone एक ही सिम को एकमात्र डेटा सिम दिखाता है, तो हम उस सिम के इस्तेमाल का अनुमान लगाते हैं। दो सिम होने पर हम सिर्फ़ एक ही लाइन पर कम अंतराल में ली गई दो रीडिंग के बीच का इस्तेमाल उस सिम में गिनते हैं। बाकी इस्तेमाल किसी सिम में नहीं जोड़ा जाता। डेटा सीमा और अलर्ट कुल इस्तेमाल पर लागू होते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se o iPhone indicar o mesmo SIM como único cartão de dados antes e depois de uma pausa, estimamos o consumo desse SIM. Com dois SIMs, só atribuímos o consumo entre leituras próximas na mesma linha. O restante fica por atribuir. O plafond e os avisos aplicam-se ao total."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果暂停前后 iPhone 都显示同一张 SIM 卡是唯一的数据卡，我们就会估算该卡的用量。使用两张 SIM 卡时，我们只会将同一号码上两次时间相近的读数之间的用量计入该卡。其余用量不分配到具体卡。流量限额和提醒适用于总用量。"
+          }
+        }
+      }
+    },
     "Sem acesso à localização, a app não consegue mostrar as antenas perto de ti nem indicar para que lado fica cada uma." : {
       "localizations" : {
         "ar" : {
@@ -16884,6 +20108,58 @@
         }
       }
     },
+    "Sem aviso" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا تنبيه"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সতর্কতা বন্ধ"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No alert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin aviso"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune alerte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई अलर्ट नहीं"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem aviso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不提醒"
+          }
+        }
+      }
+    },
     "Sem dados de %@" : {
       "localizations" : {
         "ar" : {
@@ -17036,6 +20312,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未收到服务器数据"
+          }
+        }
+      }
+    },
+    "Sem interface móvel ativa. Podes indicar o total manualmente." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد اتصال نشط بشبكة الهاتف. يمكنك إدخال الإجمالي يدويًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সক্রিয় মোবাইল সংযোগ নেই। নিজে মোট ব্যবহার লিখতে পারেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active mobile connection. You can enter the total manually."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay una conexión móvil activa. Puedes introducir el total a mano."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune connexion mobile active. Tu peux saisir le total manuellement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सक्रिय मोबाइल कनेक्शन नहीं है। आप कुल इस्तेमाल खुद दर्ज कर सकते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem interface móvel ativa. Podes indicar o total manualmente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有活跃的蜂窝网络连接。你可以手动输入总用量。"
+          }
+        }
+      }
+    },
+    "Sem leitura" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد قراءة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রিডিং নেই"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reading"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin lectura"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun relevé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई रीडिंग नहीं"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem leitura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无读数"
           }
         }
       }
@@ -18184,6 +21564,58 @@
         }
       }
     },
+    "Soma o tráfego móvel de todos os SIM deste aparelho, incluindo outras apps. Podes desativar a contagem e introduzir os valores manualmente. Os totais ficam apenas neste dispositivo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجمع استهلاك بيانات الهاتف لكل شرائح SIM على هذا الجهاز، بما فيه استهلاك التطبيقات الأخرى. يمكنك إيقاف التتبّع وإدخال القيم يدويًا. تبقى المجاميع على هذا الجهاز فقط."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অন্য অ্যাপের ব্যবহার সহ এই ডিভাইসের সব সিমের মোবাইল ডেটা যোগ করা হয়। স্বয়ংক্রিয় হিসাব বন্ধ করে নিজেও পরিমাণ লিখতে পারেন। মোট হিসাব শুধু এই ডিভাইসেই থাকে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts mobile data across all SIMs on this device, including other apps. You can turn tracking off and enter totals manually. Totals stay on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suma los datos móviles de todas las SIM de este dispositivo, incluidos los de otras apps. Puedes desactivar el recuento e introducir los valores a mano. Los totales solo se guardan en este dispositivo."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additionne les données mobiles de toutes les SIM de cet appareil, y compris celles des autres apps. Tu peux désactiver le suivi et saisir les valeurs manuellement. Les totaux restent sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस की सभी सिम का मोबाइल डेटा जोड़ा जाता है, जिसमें दूसरे ऐप का डेटा भी शामिल है। आप गिनती बंद करके कुल इस्तेमाल खुद दर्ज कर सकते हैं। आँकड़े सिर्फ़ इसी डिवाइस पर रहते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soma o tráfego móvel de todos os SIM deste aparelho, incluindo outras apps. Podes desativar a contagem e introduzir os valores manualmente. Os totais ficam apenas neste dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "统计本机所有 SIM 卡的蜂窝数据用量，包括其他应用的用量。你可以关闭自动统计并手动输入。总用量仅保存在本机。"
+          }
+        }
+      }
+    },
     "Speedtest" : {
       "localizations" : {
         "ar" : {
@@ -18832,6 +22264,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅测量了一家运营商"
+          }
+        }
+      }
+    },
+    "Tarifário" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الباقة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডেটা প্ল্যান"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarifa"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfait"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा प्लान"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarifário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套餐"
+          }
+        }
+      }
+    },
+    "Tarifário e avisos" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الباقة والتنبيهات"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্ল্যান ও সতর্কতা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan and alerts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarifa y avisos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfait et alertes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लान और अलर्ट"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarifário e avisos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套餐与提醒"
           }
         }
       }
@@ -19668,6 +23204,58 @@
         }
       }
     },
+    "Toca num ciclo para introduzir o total da operadora. Um traço indica que não há leituras. Os valores ficam só neste aparelho. 1 GB equivale a 1000 MB." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على دورة لإدخال الإجمالي الذي يحدده المشغّل. تشير الشرطة إلى عدم وجود قراءات. تبقى القيم على هذا الجهاز فقط. كل 1 GB يساوي 1000 MB."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অপারেটরের মোট ব্যবহার লিখতে চক্রে ট্যাপ করুন। ড্যাশ মানে কোনো রিডিং নেই। হিসাব শুধু এই ডিভাইসেই থাকে। 1 GB সমান 1000 MB।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a cycle to enter the total from your carrier. A dash means there are no readings. Values stay on this device. 1 GB equals 1000 MB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un ciclo para introducir el total del operador. Un guion indica que no hay lecturas. Los valores solo se guardan en este dispositivo. 1 GB equivale a 1000 MB."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche un cycle pour saisir le total indiqué par ton opérateur. Un tiret indique l’absence de relevés. Les valeurs restent sur cet appareil. 1 Go équivaut à 1 000 Mo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑपरेटर का बताया कुल इस्तेमाल दर्ज करने के लिए चक्र पर टैप करें। डैश का मतलब है कोई रीडिंग नहीं है। आँकड़े सिर्फ़ इसी डिवाइस पर रहते हैं। 1 GB बराबर 1000 MB है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca num ciclo para introduzir o total da operadora. Um traço indica que não há leituras. Os valores ficam só neste aparelho. 1 GB equivale a 1000 MB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点周期可输入运营商提供的总用量。短横线表示没有读数。所有数据仅保存在本机。1 GB 等于 1000 MB。"
+          }
+        }
+      }
+    },
     "Torre %lld" : {
       "localizations" : {
         "ar" : {
@@ -19876,6 +23464,58 @@
         }
       }
     },
+    "Total ajustado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجمالي معدّل"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংশোধিত মোট"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjusted total"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total ajustado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total corrigé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुल में सुधार किया गया"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total ajustado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已校正总量"
+          }
+        }
+      }
+    },
     "Trocas de rede" : {
       "localizations" : {
         "ar" : {
@@ -19924,6 +23564,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "网络切换"
+          }
+        }
+      }
+    },
+    "Ultrapassaste o plafond em %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوزت الباقة بمقدار %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সীমার চেয়ে %@ বেশি ব্যবহার করেছেন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re %@ over your allowance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has superado el límite en %@"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as dépassé ton forfait de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने सीमा से %@ ज़्यादा इस्तेमाल किया है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultrapassaste o plafond em %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已超出限额 %@"
+          }
+        }
+      }
+    },
+    "Um aviso por ciclo ao atingir %@. Permite as notificações para receberes o aviso fora da app. A entrega depende da próxima leitura do iOS." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيه واحد في كل دورة عند بلوغ %@. اسمح بالإشعارات لتلقّيه خارج التطبيق. يعتمد توقيت وصوله على القراءة التالية التي يتيحها iOS."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতি চক্রে %@ ব্যবহার হলে একবার সতর্কতা পাবেন। অ্যাপের বাইরে সতর্কতা পেতে বিজ্ঞপ্তির অনুমতি দিন। iOS পরের বার হিসাব পড়তে দিলে তবেই বিজ্ঞপ্তি পৌঁছাবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One alert per cycle when you reach %@. Allow notifications to receive it outside the app. Delivery depends on the next reading allowed by iOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aviso por ciclo al alcanzar %@. Permite las notificaciones para recibirlo fuera de la app. El envío depende de la próxima lectura de iOS."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une alerte par cycle dès que tu atteins %@. Autorise les notifications pour la recevoir en dehors de l’app. L’envoi dépend du prochain relevé autorisé par iOS."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक पहुँचने पर हर चक्र में एक बार अलर्ट मिलेगा। ऐप के बाहर अलर्ट पाने के लिए सूचनाओं की अनुमति दें। अलर्ट तभी आएगा जब iOS अगली रीडिंग की अनुमति देगा।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um aviso por ciclo ao atingir %@. Permite as notificações para receberes o aviso fora da app. A entrega depende da próxima leitura do iOS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个周期用量达到 %@ 时提醒一次。请允许通知，以便在应用外收到提醒。送达时间取决于 iOS 何时允许下次读取。"
           }
         }
       }
@@ -20288,6 +24032,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "典型上传速度"
+          }
+        }
+      }
+    },
+    "Valor em GB" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحجم بالغيغابايت"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরিমাণ (GB)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount in GB"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad en GB"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume en Go"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मात्रा (GB)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor em GB"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流量 (GB)"
           }
         }
       }
@@ -21416,6 +25212,58 @@
         }
       }
     },
+    "Voltar a detetar o operador" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتشاف المشغّل مجددًا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আবার অপারেটর শনাক্ত করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect carrier again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a detectar el operador"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détecter à nouveau l’opérateur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑपरेटर फिर से पहचानें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar a detetar o operador"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检测运营商"
+          }
+        }
+      }
+    },
     "Wi-Fi" : {
       "localizations" : {
         "ar" : {
@@ -21620,6 +25468,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有 eNB/gNB · %@"
+          }
+        }
+      }
+    },
+    "de %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোট %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %@"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुल %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共 %@"
           }
         }
       }
@@ -21938,6 +25838,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "座基站在地图上"
+          }
+        }
+      }
+    },
+    "À espera da identificação do operador." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار تحديد المشغّل."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অপারেটর শনাক্ত হওয়ার অপেক্ষায়।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the carrier to be identified."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a identificar al operador."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’identification de l’opérateur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑपरेटर की पहचान का इंतज़ार है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À espera da identificação do operador."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待识别运营商。"
           }
         }
       }
@@ -22358,6 +26310,58 @@
         }
       }
     },
+    "Última leitura a %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر قراءة في %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ রিডিং %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last reading on %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última lectura el %@"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier relevé le %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछली रीडिंग %@ को ली गई"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última leitura a %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次读取于 %@"
+          }
+        }
+      }
+    },
     "Última verificação às %@." : {
       "localizations" : {
         "ar" : {
@@ -22510,6 +26514,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最新确认的小区"
+          }
+        }
+      }
+    },
+    "Últimos 12 ciclos" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر 12 دورة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ ১২টি চক্র"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 12 cycles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 12 ciclos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 derniers cycles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछले 12 चक्र"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 12 ciclos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 12 个周期"
           }
         }
       }

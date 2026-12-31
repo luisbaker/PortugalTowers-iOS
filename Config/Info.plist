@@ -20,10 +20,12 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).speedtest</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).usage</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>processing</string>
+		<string>fetch</string>
 		<string>location</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>

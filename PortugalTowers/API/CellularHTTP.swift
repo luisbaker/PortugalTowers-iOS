@@ -40,14 +40,27 @@ nonisolated enum CellularHTTP {
         }
 
         let connection = NWConnection(host: NWEndpoint.Host(host), port: port, using: parameters)
-        defer { connection.cancel() }
-
         return try await withThrowingTaskGroup(of: Response.self) { group in
             group.addTask {
+                try Task.checkCancellation()
                 try await ready(connection)
                 let usedCellular = connection.currentPath?.usesInterfaceType(.cellular) ?? false
-                try await write(serialize(request, host: host), on: connection)
-                let raw = try await readToEnd(connection)
+                let outgoing = serialize(request, host: host)
+                var raw = Data()
+                #if os(iOS) && !PT_WIDGET
+                let started = Date()
+                #endif
+                try await write(outgoing, on: connection)
+                #if os(iOS) && !PT_WIDGET
+                // Inclui os bytes já recebidos mesmo se a leitura ou a análise falhar.
+                defer {
+                    if usedCellular {
+                        MobileTraffic.record(bytes: Int64(outgoing.count) + Int64(raw.count),
+                                             started: started, ended: Date())
+                    }
+                }
+                #endif
+                try await readToEnd(connection, into: &raw)
                 var response = try parse(raw)
                 response = Response(status: response.status, headers: response.headers,
                                     body: response.body, usedCellular: usedCellular)
@@ -57,7 +70,12 @@ nonisolated enum CellularHTTP {
                 try await Task.sleep(for: timeout)
                 throw CellularHTTPError.timedOut
             }
-            defer { group.cancelAll() }
+            // O grupo espera que todas as tarefas terminem. O cancelamento da tarefa, por si
+            // só, não acorda uma continuação à espera do Network.framework.
+            defer {
+                group.cancelAll()
+                connection.cancel()
+            }
             guard let first = try await group.next() else { throw CellularHTTPError.timedOut }
             return first
         }
@@ -100,8 +118,7 @@ nonisolated enum CellularHTTP {
     }
 
     /// Lê até o servidor fechar a ligação (o pedido vai com `Connection: close`).
-    private static func readToEnd(_ connection: NWConnection, limit: Int = 1 << 20) async throws -> Data {
-        var buffer = Data()
+    private static func readToEnd(_ connection: NWConnection, into buffer: inout Data, limit: Int = 1 << 20) async throws {
         while true {
             let (chunk, isComplete): (Data?, Bool) = try await withCheckedThrowingContinuation { continuation in
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { data, _, complete, error in
@@ -110,7 +127,7 @@ nonisolated enum CellularHTTP {
             }
             if let chunk { buffer.append(chunk) }
             if buffer.count > limit { throw CellularHTTPError.malformedResponse }
-            if isComplete { return buffer }
+            if isComplete { return }
         }
     }
 

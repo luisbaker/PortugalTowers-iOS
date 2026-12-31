@@ -78,6 +78,7 @@ struct NetworkView: View {
         .listSectionSpacing(.compact)
         .refreshable {
             radio.refresh()
+            await operatorDetector.detect(radio: radio, settings: settings)
             await nearby.update(for: location.location, force: true)
         }
     }
@@ -106,9 +107,6 @@ struct NetworkView: View {
             SimHeader(sim: sim, op: op, manual: settings.manualOperator(slot: sim.slot),
                       detected: settings.detectedOperator(slot: sim.slot)) { choice in
                 settings.setOperator(choice, slot: sim.slot)
-                if choice == nil, sim.carriesData {
-                    Task { await operatorDetector.detect(radio: radio, settings: settings, force: true) }
-                }
             }
             if let op, let likely = primary {
                 NavigationLink(value: likely.site) {
@@ -117,7 +115,8 @@ struct NetworkView: View {
                 }
                 .siteContextMenu(likely.site, address: directory.address(for: likely.site.id))
             } else if op == nil {
-                Text("Escolhe o operador deste cartão para veres as antenas por perto.")
+                Text(sim.carriesData ? operatorDetector.state.message
+                     : String(localized: "O modo automático identifica apenas o cartão de dados. Podes escolher o operador deste cartão manualmente."))
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 Text("Não há antenas deste operador num raio de 4 km.")
@@ -150,7 +149,8 @@ struct NetworkView: View {
                     HStack(spacing: 8) {
                         OperatorBadge(op: op, size: 22)
                         Text(op.rawValue).fontWeight(.semibold)
-                        Text(verbatim: "·  ") + Text("\(with5G) com 5G confirmado").foregroundStyle(.secondary)
+                        Text(verbatim: "·")
+                        Text("\(with5G) com 5G confirmado").foregroundStyle(.secondary)
                     }.font(.subheadline)
                 }.padding(.vertical, 4)
             }
@@ -348,12 +348,16 @@ private struct SimHeader: View {
                             .foregroundStyle(.secondary)
                         HStack(spacing: 4) {
                             (op.map { Text($0.rawValue) } ?? Text("Escolher operador")).font(.headline)
+                            if manual == nil && op != nil {
+                                Text("Auto").font(.caption).foregroundStyle(.secondary)
+                            }
                             Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         }
                     }
                 }
             }
             .tint(.primary)
+            .accessibilityIdentifier("network.operator.\(sim.slot)")
             Spacer()
             if sim.technology != .unknown { TechBadge(text: sim.technology.rawValue) }
         }

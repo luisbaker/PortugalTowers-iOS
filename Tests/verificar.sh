@@ -2,7 +2,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$(mktemp -d "${TMPDIR:-/tmp}/portugaltowers.XXXXXXXX")"
-trap 'rm -f "$out"/{plans,panel,network,servers,directory,sites,counts,refresh}; rmdir "$out"' EXIT
+trap 'rm -f "$out"/{plans,panel,network,servers,directory,sites,counts,refresh,operators,ophttp,reader,usage}; rmdir "$out"' EXIT
+
+swiftc -default-isolation MainActor PortugalTowers/{API/Models,API/APIConfig,Theme/Operator,App/AppSettings,Radio/OperatorDetector,Radio/SIMSlots}.swift Tests/OperatorDetectionChecks.swift -o "$out/operators"
+"$out/operators"
+
+swiftc -D DEBUG PortugalTowers/API/{APIConfig,CellularHTTP}.swift Tests/OperatorHTTPChecks.swift -o "$out/ophttp"
+"$out/ophttp"
+
+swiftc PortugalTowers/Features/Usage/CellularByteReader.swift Tests/CellularReaderChecks.swift -o "$out/reader"
+"$out/reader"
+
+swiftc -default-isolation MainActor PortugalTowers/Features/Usage/{CellularByteReader,UsageHistory,MobileTraffic}.swift Tests/UsageChecks.swift -o "$out/usage"
+"$out/usage"
 
 swiftc PortugalTowers/Features/Speedtest/SpeedTestPlan.swift Tests/SpeedTestPlanChecks.swift -o "$out/plans"
 "$out/plans"
@@ -28,5 +40,4 @@ swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme
 swiftc WidgetShared/WidgetSnapshot.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o "$out/refresh"
 "$out/refresh"
 
-# Catálogos de traduções: chaves em falta ou repetidas, marcadores trocados, plurais incompletos.
 python3 Tests/verificar_traducoes.py

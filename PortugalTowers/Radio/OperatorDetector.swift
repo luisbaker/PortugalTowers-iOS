@@ -1,56 +1,80 @@
 import Foundation
 import Observation
-import os
 
-/// Descobre o operador do cartão de dados pelo IP, como o nPerf e o Speedtest: um pedido a
-/// `/api/whoami` forçado pela rede móvel (funciona mesmo com Wi-Fi ligado, desde que os dados
-/// móveis estejam ativos) e o servidor responde a que operador pertence esse IP.
-///
-/// Só dá o operador do SIM que tem os dados; o outro continua a ser escolhido à mão. Uma escolha
-/// manual tem sempre prioridade. Com VPN, roaming ou sem dados móveis o servidor não reconhece o IP
-/// e nada muda.
+/// O pedido a /api/whoami sai pela rede móvel, mesmo com Wi-Fi ligado.
+/// O servidor só pode reconhecer o operador do cartão que fornece os dados.
 @Observable
 final class OperatorDetector {
+    struct Request: Equatable {
+        let service: String
+        let slot: Int
+        let revision: Int
+        let path: RadioStatus.DataPath
+
+        init?(radio: RadioStatus, settings: AppSettings) {
+            guard let sim = radio.sims.first(where: \.carriesData),
+                  settings.manualOperator(slot: sim.slot) == nil else { return nil }
+            service = sim.id
+            slot = sim.slot
+            revision = settings.operatorRevision(slot: sim.slot)
+            path = radio.dataPath
+        }
+    }
+
     enum State: Equatable {
-        case idle, detecting
-        case detected(Operator)
-        /// O IP não é de uma rede móvel portuguesa conhecida (VPN, roaming, outro país).
-        case unrecognized
-        case unavailable(String)
+        case idle, detecting, detected, unrecognized, unavailable
+
+        var message: String {
+            switch self {
+            case .idle, .detected: String(localized: "À espera da identificação do operador.")
+            case .detecting: String(localized: "A identificar o operador pela rede móvel…")
+            case .unrecognized: String(localized: "Rede móvel desconhecida. Verifica se estás em roaming ou a usar uma VPN.")
+            case .unavailable: String(localized: "Não foi possível identificar o operador. Confirma que tens os dados móveis ativos.")
+            }
+        }
     }
 
     private(set) var state: State = .idle
+    @ObservationIgnored private var current: Request?
+    @ObservationIgnored private var pending: Task<Void, Never>?
 
-    @ObservationIgnored private var lastAttempt: [Int: Date] = [:]
-    @ObservationIgnored private let client = APIClient()
-    private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "OperatorDetector")
-    private static let minimumInterval: TimeInterval = 10 * 60
+    /// As vistas e o motor podem pedir a mesma deteção. Só a consulta mais recente pode
+    /// alterar o operador, e só se o SIM, o modo e a ligação ainda forem os mesmos.
+    func detect(radio: RadioStatus, settings: AppSettings, ifNeeded: Bool = false) async {
+        guard !Task.isCancelled else { return }
+        let request = Request(radio: radio, settings: settings)
+        if let request, request == current {
+            if let pending { await pending.value; return }
+            if ifNeeded, settings.operatorFor(slot: request.slot) != nil { return }
+        }
 
-    /// Deteta para o SIM de dados atual. `force` ignora o intervalo mínimo (ex.: botão nas Definições).
-    func detect(radio: RadioStatus, settings: AppSettings, force: Bool = false) async {
-        guard let dataSim = radio.sims.first(where: \.carriesData) else { return }
-        let slot = dataSim.slot
-        if !force, let last = lastAttempt[slot], Date.now.timeIntervalSince(last) < Self.minimumInterval { return }
-        lastAttempt[slot] = .now
+        let previous = pending
+        previous?.cancel()
+        current = request
+        settings.clearDetection()
+        guard let request else { state = .idle; return }
 
         state = .detecting
-        do {
-            let identity = try await client.whoamiOverCellular()
-            Self.log.notice("whoami: operator=\(identity.operatorName ?? "nil", privacy: .public) mobile=\(identity.mobile) asn=\(identity.asn ?? 0)")
-            if let op = identity.detectedOperator {
-                settings.setDetectedOperator(op, slot: slot)
-                state = .detected(op)
-            } else {
-                state = .unrecognized
+        let task = Task {
+            defer { if !Task.isCancelled { pending = nil } }
+            // Evita sobrepor pedidos quando o iOS notifica a mudança da rede e do cartão em separado.
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            let network: Operator?
+            let outcome: State
+            do {
+                network = try await APIClient.shared.whoamiOverCellular().detectedOperator
+                outcome = network == nil ? .unrecognized : .detected
+            } catch {
+                network = nil
+                outcome = .unavailable
             }
-        } catch APIError.http(404, _) {
-            // O servidor ainda não tem o endpoint: tentar outra vez mais tarde, sem incomodar.
-            state = .unavailable(String(localized: "A deteção automática ainda não está disponível."))
-        } catch let error as CellularHTTPError where error == .cellularUnavailable {
-            state = .unavailable(String(localized: "Liga os dados móveis para o operador ser detetado."))
-        } catch {
-            Self.log.error("whoami falhou: \(error.localizedDescription, privacy: .public)")
-            state = .unavailable(error.localizedDescription)
+            guard !Task.isCancelled else { return }
+            guard request == Request(radio: radio, settings: settings) else { state = .idle; return }
+            settings.setDetectedOperator(network, slot: request.slot)
+            state = outcome
         }
+        pending = task
+        await task.value
     }
 }

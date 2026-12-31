@@ -1,16 +1,17 @@
 import CoreTelephony
+import Foundation
 import Network
 import Observation
 
 /// O que o iOS deixa saber sobre a rede móvel: a tecnologia de acesso de cada SIM e se os dados
 /// vão por Wi-Fi ou rede móvel. Não há RSRP, PCI, TAC nem eNB — a Apple não expõe esses dados a apps.
 /// O nome do operador também deixou de ser fiável (CTCarrier devolve "--" desde o iOS 16),
-/// por isso o operador de cada SIM é escolhido pelo utilizador nas Definições.
+/// por isso identificamos o operador dos dados pelo IP ou pela escolha manual do utilizador.
 @Observable
-final class RadioStatus {
+final class RadioStatus: NSObject, CTTelephonyNetworkInfoDelegate {
     struct SimLine: Identifiable, Hashable {
         let id: String          // identificador de serviço do CoreTelephony
-        let slot: Int           // 1 ou 2, por ordem estável dos identificadores
+        let slot: Int           // posição estável enquanto o identificador se mantiver
         let technology: Technology
         let carriesData: Bool
     }
@@ -47,10 +48,14 @@ final class RadioStatus {
     private(set) var dataPath: DataPath = .none
 
     @ObservationIgnored private let telephony = CTTelephonyNetworkInfo()
+    @ObservationIgnored private var slots = SIMSlots()
+    var singleServiceToken: UUID? { slots.singleToken }
     @ObservationIgnored private let pathMonitor = NWPathMonitor()
     @ObservationIgnored private var pathTask: Task<Void, Never>?
 
-    init() {
+    override init() {
+        super.init()
+        telephony.delegate = self
         refresh()
         NotificationCenter.default.addObserver(forName: .CTServiceRadioAccessTechnologyDidChange, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
@@ -63,6 +68,11 @@ final class RadioStatus {
                 self.refresh()
             }
         }
+    }
+
+    // Mudar o cartão de dados entre duas linhas 5G pode não alterar nem a tecnologia nem o Wi-Fi.
+    nonisolated func dataServiceIdentifierDidChange(_ identifier: String) {
+        Task { @MainActor [weak self] in self?.refresh() }
     }
 
     func refresh() {
@@ -82,9 +92,14 @@ final class RadioStatus {
         #endif
         let techs = telephony.serviceCurrentRadioAccessTechnology ?? [:]
         let dataID = telephony.dataServiceIdentifier
-        let fresh = techs.keys.sorted().enumerated().map { index, id in
-            SimLine(id: id, slot: index + 1, technology: Technology(radioAccess: techs[id]), carriesData: id == dataID)
+        var services = Set(techs.keys)
+        if let dataID, !dataID.isEmpty { services.insert(dataID) }
+        let fresh = slots.update(services).map { line in
+            SimLine(id: line.id, slot: line.slot, technology: Technology(radioAccess: techs[line.id]),
+                    carriesData: line.id == dataID)
         }
+        let active = fresh.first(where: \.carriesData)
+        MobileTraffic.observe(id: active?.id, slot: active?.slot)
         if fresh != sims { sims = fresh }
     }
 

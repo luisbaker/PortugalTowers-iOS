@@ -37,3 +37,9 @@ Rua Alves Redol 15, Lisboa
 ↓ ¤ Mbps · ↑ ¤ Mbps · ⇄ ¤ ms
 PortugalTowers
 speedtest
+# Unidades de medida e identificadores internos do iPhone
+< 1 kB
+kB
+mobile-usage
+simServiceSlots
+usageSingleServiceToken

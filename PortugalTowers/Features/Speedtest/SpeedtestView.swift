@@ -532,6 +532,9 @@ private struct SpeedGauge: View {
             .tint(Palette.accent)
             .disabled(startDisabled)
             .accessibilityLabel(repeats ? "Repetir teste" : "Iniciar teste")
+            #if DEBUG
+            .accessibilityIdentifier(UserDefaults.standard.bool(forKey: "ptLocalSpeedCheck") && AppServices.radio.dataPath == .cellular ? "speed.localOnly" : "speed.start")
+            #endif
         } else {
             VStack(spacing: 0) {
                 Text(value.map(SpeedtestView.format) ?? "—")

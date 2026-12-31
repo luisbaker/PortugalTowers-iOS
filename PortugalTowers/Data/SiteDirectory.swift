@@ -72,7 +72,11 @@ final class SiteDirectory {
             request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since")
         }
         do {
+            #if os(iOS) && !PT_WIDGET
+            let (data, response) = try await session.data(for: request, delegate: MobileTaskMetrics.shared)
+            #else
             let (data, response) = try await session.data(for: request)
+            #endif
             guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
             if http.statusCode == 200 {
                 if let index = try await Self.replaceCache(at: cacheURL, with: data, compare: isReady && !forced) {
