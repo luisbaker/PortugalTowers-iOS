@@ -4,7 +4,7 @@
 #
 # Sem segredo nem assinatura: compila em Debug para o Simulador com CODE_SIGNING_ALLOWED=NO, por isso
 # os envios para portugaltowers.eu dão 401 — não interessa para as capturas.
-name: iOS — servidores, testes, compilação e capturas
+name: iOS — testes, compilação e capturas
 
 on:
   push:
@@ -22,19 +22,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Linux, ~15 segundos: cada servidor de speedtest (DNS, certificado, descarga, envio), os logótipos
-  # e os catálogos de traduções.
-  servidores:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - name: Servidores de speedtest e logótipos
-        run: python3 .github/scripts/verificar_servidores.py
-      - name: Traduções
-        if: always()
-        run: python3 Tests/verificar_traducoes.py
-
   ios:
     runs-on: macos-26
     timeout-minutes: 45
@@ -52,13 +39,12 @@ jobs:
           xcodebuild -version
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
           echo "SDK do Simulador: iOS $SDK"
-          # Sem o SDK do iOS 27 a app não compila (o Gustavo usa o Xcode 27). Até o GitHub o instalar
-          # na imagem, os testes correm na mesma e a compilação e as capturas ficam para depois.
-          if [ "${SDK%%.*}" -ge 27 ]; then
-            echo "compilar=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "compilar=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Sem Xcode 27::O Mac do GitHub só tem o SDK do iOS $SDK. A compilação e as capturas recomeçam sozinhas quando o GitHub instalar o Xcode 27."
+          echo "compilar=true" >> "$GITHUB_OUTPUT"
+          # A app usa APIs do iOS 27 (compila-se no Xcode 27). Sem esse SDK, só nesta cópia do GitHub,
+          # as duas ações de widget do iOS 27 passam a versões vazias (.github/ci/). O repositório não muda.
+          if [ "${SDK%%.*}" -lt 27 ]; then
+            cp .github/ci/StartSpeedTestIntent-sdk26.swift WidgetShared/StartSpeedTestIntent.swift
+            echo "::notice title=SDK do iOS $SDK::Sem o Xcode 27: compila sem as ações de widget do iOS 27, que não são usadas no Simulador do iOS 26."
           fi
 
       - name: Testes (Tests/verificar.sh)

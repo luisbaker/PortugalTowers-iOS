@@ -31,9 +31,6 @@ Desenvolvimento original de Luis Baker. Integração e melhorias das compilaçõ
 As capturas são tiradas automaticamente no Simulador a cada alteração, em português, inglês e francês:
 **[ver todas no ramo `capturas`](https://github.com/luisbaker/PortugalTowers-iOS/tree/capturas)**.
 
-> Ainda não há capturas: o Mac do GitHub só tem o Xcode 26 e a app precisa do Xcode 27 para compilar.
-> Aparecem aqui sozinhas na primeira alteração depois de o GitHub o instalar.
-
 <p align="center">
   <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/1-rede.png" width="19%" alt="Rede">
   <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/2-mapa.png" width="19%" alt="Mapa">
@@ -44,16 +41,14 @@ As capturas são tiradas automaticamente no Simulador a cada alteração, em por
 
 ## Testes automáticos (GitHub Actions)
 
-O ficheiro `.github/workflows/ios.yml` tem dois trabalhos, que correm em paralelo a cada push e pull request:
+O ficheiro `.github/workflows/ios.yml` corre num Mac do GitHub a cada push e pull request:
+`Tests/verificar.sh` (testes e traduções), compilação para o Simulador e capturas dos cinco ecrãs em
+português, inglês e francês, publicadas no ramo `capturas`. É feito sem assinatura e sem o segredo, por isso
+não envia nada para a comunidade.
 
-| Trabalho | Onde | Duração | O que verifica |
-|---|---|---|---|
-| `servidores` | Linux | ~15 s | Cada servidor de speedtest (DNS, porta 8080, certificado TLS, descarga e envio), os logótipos dos operadores e as traduções. Também se pode correr à mão em Actions › Run workflow. |
-| `ios` | macOS | ~1 min | `Tests/verificar.sh`, compilação para o Simulador e capturas dos cinco ecrãs em três línguas, publicadas no ramo `capturas`. A compilação e as capturas só correm quando o GitHub tiver o Xcode 27 (a app usa APIs do iOS 27); até lá ficam com um aviso. |
-
-A compilação no GitHub é feita sem assinatura e sem o segredo, por isso não envia nada para a comunidade.
-Os servidores vêm da [lista oficial da Ookla](https://www.speedtest.net/api/js/servers?engine=js&search=Portugal&limit=100);
-para os testar à mão, correr `python3 .github/scripts/verificar_servidores.py`.
+Para testar à mão os servidores de speedtest da app (DNS, porta 8080, certificado, descarga e envio), correr
+`python3 .github/scripts/verificar_servidores.py`. Os servidores vêm da
+[lista oficial da Ookla](https://www.speedtest.net/api/js/servers?engine=js&search=Portugal&limit=100).
 
 ## Abrir e compilar
 
