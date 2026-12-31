@@ -265,18 +265,18 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
-				CODE_SIGN_ENTITLEMENTS = Config/PortugalTowers.entitlements;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 31;
+				CODE_SIGN_ENTITLEMENTS = "$(PT_CONFIG_DIR_$(PT_CARPLAY))/PortugalTowers.entitlements";
+				DEVELOPMENT_TEAM = 5ZQBBW47T5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_FILE = "$(PT_CONFIG_DIR_$(PT_CARPLAY))/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Para fotografares uma antena e partilhares a fotografia com a comunidade.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "A localização permite mostrar antenas próximas e seguir o percurso no Modo carro. Os testes 4G e 5G elegíveis enviam o resultado e a localização para o mapa da comunidade.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "A localização «Sempre» só é usada se ligares «Mostrar a rede na Dynamic Island»: a app acorda quando te deslocas para atualizar a rede na ilha, sem GPS contínuo.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "$(PT_GENERATE_SCENES_$(PT_CARPLAY))";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -285,10 +285,18 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PT_CARPLAY = NO;
+				PT_CARPLAY_FLAG_NO = "";
+				PT_CARPLAY_FLAG_YES = PT_CARPLAY;
+				PT_CONFIG_DIR_NO = Config;
+				PT_CONFIG_DIR_YES = DerivedData/CarPlayConfig;
+				PT_GENERATE_SCENES_NO = YES;
+				PT_GENERATE_SCENES_YES = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(PT_CARPLAY_FLAG_$(PT_CARPLAY))";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -304,9 +312,9 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 31;
 				CODE_SIGN_ENTITLEMENTS = Config/PortugalTowers.entitlements;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 5ZQBBW47T5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -324,7 +332,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -343,13 +351,13 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PT_WIDGET";
 				CODE_SIGN_ENTITLEMENTS = Config/PortugalTowers.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 31;
+				DEVELOPMENT_TEAM = 5ZQBBW47T5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Widgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -365,13 +373,13 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PT_WIDGET";
 				CODE_SIGN_ENTITLEMENTS = Config/PortugalTowers.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 31;
+				DEVELOPMENT_TEAM = 5ZQBBW47T5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Widgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Portugal Towers";
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bakertelekom.portugaltowers.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

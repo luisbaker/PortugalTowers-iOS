@@ -23,22 +23,29 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     var isDenied: Bool { authorization == .denied || authorization == .restricted }
 
     func start() {
+        refreshAuthorization()
         guard updatesTask == nil else { return }
+        if let location, !location.isValidFix(after: nil) { self.location = nil }
         session = CLServiceSession(authorization: .whenInUse)
         updatesTask = Task { [weak self] in
+            defer {
+                if !Task.isCancelled { self?.updatesTask = nil }
+            }
             do {
                 for try await update in CLLocationUpdate.liveUpdates(.otherNavigation) {
-                    guard let self else { return }
-                    if let loc = update.location,
-                       self.location.map({ $0.distance(from: loc) > 5 || $0.horizontalAccuracy != loc.horizontalAccuracy }) ?? true {
-                        self.location = loc
+                    guard let self, !Task.isCancelled else { return }
+                    if self.authorization != self.manager.authorizationStatus { self.refreshAuthorization() }
+                    guard self.isAuthorized, !update.accessDenied, !update.locationUnavailable else {
+                        self.location = nil
+                        continue
                     }
-                    let status = self.manager.authorizationStatus
-                    if status != self.authorization { self.authorization = status }
+                    if let fix = update.location, fix.shouldPublish(after: self.location) { self.location = fix }
                 }
-            } catch {}
+            } catch {
+                if !Task.isCancelled { self?.location = nil }
+            }
         }
-        if CLLocationManager.headingAvailable() { manager.startUpdatingHeading() }
+        if isAuthorized && CLLocationManager.headingAvailable() { manager.startUpdatingHeading() }
     }
 
     func stop() {
@@ -47,11 +54,30 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         session?.invalidate()
         session = nil
         manager.stopUpdatingHeading()
+        heading = nil
+    }
+
+    private var isAuthorized: Bool {
+        authorization == .authorizedAlways || authorization == .authorizedWhenInUse
+    }
+
+    private func refreshAuthorization() {
+        let current = manager.authorizationStatus
+        if authorization != current { authorization = current }
+        if !isAuthorized {
+            location = nil
+            heading = nil
+            manager.stopUpdatingHeading()
+        } else if updatesTask != nil && CLLocationManager.headingAvailable() {
+            manager.startUpdatingHeading()
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        guard newHeading.headingAccuracy >= 0 else { return }
         let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
         Task { @MainActor in
+            guard self.updatesTask != nil, self.isAuthorized else { return }
             // A bússola oscila sempre um pouco: ignorar variações abaixo de 3°.
             if let current = self.heading, abs(current - value) < 3 { return }
             self.heading = value
@@ -59,7 +85,10 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        let status = manager.authorizationStatus
-        Task { @MainActor in if self.authorization != status { self.authorization = status } }
+        Task { @MainActor in self.refreshAuthorization() }
     }
+}
+
+extension CLLocationUpdate {
+    var accessDenied: Bool { authorizationDenied || authorizationDeniedGlobally || authorizationRestricted }
 }

@@ -20,7 +20,7 @@ nonisolated struct SpeedTestServer: Hashable, Sendable {
     let host: String
     let downloadURL: URL
     let uploadURL: URL
-    var pingURL: URL { downloadURL }
+    let pingURL: URL
 
     var label: String { "\(operatorName) - \(city)" }
 
@@ -31,6 +31,8 @@ nonisolated struct SpeedTestServer: Hashable, Sendable {
         self.host = host
         downloadURL = URL(string: "https://\(host):8080/download?size=\(downloadSize)")!
         uploadURL = URL(string: "https://\(host):8080/upload")!
+        // Alguns servidores ignoram Range. A sonda HTTP só precisa de um byte.
+        pingURL = URL(string: "https://\(host):8080/download?size=1")!
     }
 }
 

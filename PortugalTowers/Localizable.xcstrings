@@ -2963,6 +2963,58 @@
         }
       }
     },
+    "A fotografia ficará visível para a comunidade depois de aprovada." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر الصورة لأعضاء المجتمع بعد الموافقة عليها."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অনুমোদনের পর কমিউনিটির সদস্যরা ছবিটি দেখতে পারবেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The community will be able to see the photo once it’s approved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comunidad podrá ver la foto cuando se apruebe."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La communauté pourra voir la photo une fois celle-ci approuvée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वीकृति मिलने के बाद समुदाय के सदस्य यह फ़ोटो देख सकेंगे।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fotografia ficará visível para a comunidade depois de aprovada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "审核通过后，社区成员就能看到这张照片。"
+          }
+        }
+      }
+    },
     "A identificar o operador pela rede móvel…" : {
       "localizations" : {
         "ar" : {
@@ -4055,6 +4107,58 @@
         }
       }
     },
+    "Acesso à câmara desativado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوصول إلى الكاميرا متوقف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ক্যামেরা ব্যবহারের অনুমতি বন্ধ আছে"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access turned off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso a la cámara desactivado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à l’appareil photo désactivé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैमरे तक पहुँच बंद है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso à câmara desativado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭相机访问权限"
+          }
+        }
+      }
+    },
     "Acesso às Fotografias desativado" : {
       "localizations" : {
         "ar" : {
@@ -4939,6 +5043,58 @@
         }
       }
     },
+    "Antes de conduzir, adiciona o widget Velocidade em Definições → Geral → CarPlay → o teu carro → Widgets → Portugal Towers. Os botões exigem um ecrã tátil." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبل القيادة، أضف أداة السرعة من الإعدادات ← عام ← CarPlay ← سيارتك ← الأدوات ← Portugal Towers. يتطلب استخدام الأزرار شاشة تعمل باللمس."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি চালানোর আগে সেটিংস → সাধারণ → CarPlay → আপনার গাড়ি → উইজেট → Portugal Towers-এ গিয়ে গতি উইজেটটি যোগ করুন। বোতামগুলি ব্যবহার করতে টাচস্ক্রিন প্রয়োজন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before driving, add the Speed widget in Settings → General → CarPlay → your car → Widgets → Portugal Towers. The buttons require a touchscreen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de conducir, añade el widget Velocidad en Ajustes → General → CarPlay → tu coche → Widgets → Portugal Towers. Los botones requieren una pantalla táctil."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de prendre la route, ajoute le widget Débit dans Réglages → Général → CarPlay → ta voiture → Widgets → Portugal Towers. Les boutons nécessitent un écran tactile."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाड़ी चलाने से पहले सेटिंग्ज़ → सामान्य → CarPlay → अपनी कार → विजेट → Portugal Towers में जाकर गति विजेट जोड़ें। बटन इस्तेमाल करने के लिए टचस्क्रीन ज़रूरी है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de conduzir, adiciona o widget Velocidade em Definições → Geral → CarPlay → o teu carro → Widgets → Portugal Towers. Os botões exigem um ecrã tátil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驾驶前，请前往“设置”→“通用”→“CarPlay 车载”→ 你的车辆 →“小组件”→“Portugal Towers”，添加“速度”小组件。按钮仅可在触控屏上使用。"
+          }
+        }
+      }
+    },
     "Anónimo" : {
       "localizations" : {
         "ar" : {
@@ -5455,6 +5611,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开定位以查看你周围的基站及其方向。"
+          }
+        }
+      }
+    },
+    "Ativa os testes no iPhone em Modo carro → CarPlay antes de conduzir." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبل القيادة، فعّل الاختبارات على iPhone في وضع السيارة ← CarPlay."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি চালানোর আগে iPhone-এ গাড়ি মোড → CarPlay-এ গিয়ে পরীক্ষাগুলি চালু করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before driving, enable tests on your iPhone in Car mode → CarPlay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de conducir, activa las pruebas en el iPhone en Modo coche → CarPlay."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de prendre la route, active les tests sur ton iPhone dans Mode voiture → CarPlay."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाड़ी चलाने से पहले अपने iPhone पर कार मोड → CarPlay में जाकर परीक्षण चालू करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativa os testes no iPhone em Modo carro → CarPlay antes de conduzir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驾驶前，请在 iPhone 上前往“汽车模式”→“CarPlay”启用测试。"
           }
         }
       }
@@ -6551,6 +6759,58 @@
         }
       }
     },
+    "CarPlay" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        }
+      }
+    },
     "Cartão guardado nas Fotografias" : {
       "localizations" : {
         "ar" : {
@@ -6807,6 +7067,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浅色"
+          }
+        }
+      }
+    },
+    "Com o carro estacionado, toca em × ou no temporizador no widget Velocidade para mudar a série. Toca em Iniciar para começar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ركن السيارة، اضغط على × أو المؤقّت في أداة السرعة لتعديل سلسلة الاختبارات. اضغط على «بدء» لتشغيل الاختبارات."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি পার্ক করার পর পরীক্ষার সিরিজ বদলাতে গতি উইজেটে × বা টাইমারে ট্যাপ করুন। পরীক্ষা শুরু করতে “শুরু করুন” বোতামে ট্যাপ করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the car parked, tap × or the timer in the Speed widget to change the test series. Tap Start to begin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el coche aparcado, toca × o el temporizador en el widget Velocidad para cambiar la serie. Toca Iniciar para empezar."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois la voiture garée, touche × ou le minuteur dans le widget Débit pour modifier la série de tests. Touche Démarrer pour commencer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाड़ी पार्क करने के बाद परीक्षण शृंखला बदलने के लिए गति विजेट में × या टाइमर पर टैप करें। परीक्षण शुरू करने के लिए “शुरू करें” पर टैप करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o carro estacionado, toca em × ou no temporizador no widget Velocidade para mudar a série. Toca em Iniciar para começar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停车后，在“速度”小组件中轻点 × 或计时器来调整连续测试。轻点“开始”即可启动测试。"
           }
         }
       }
@@ -7123,6 +7435,58 @@
         }
       }
     },
+    "Confirmar" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأكيد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নিশ্চিত করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认"
+          }
+        }
+      }
+    },
     "Confirmação" : {
       "localizations" : {
         "ar" : {
@@ -7171,6 +7535,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确认"
+          }
+        }
+      }
+    },
+    "Consome dados móveis" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستهلك بيانات الجوال"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোবাইল ডেটা খরচ করে"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses mobile data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consume datos móviles"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consomme des données mobiles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मोबाइल डेटा खर्च करता है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consome dados móveis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消耗移动数据"
           }
         }
       }
@@ -7743,6 +8159,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "致谢与来源"
+          }
+        }
+      }
+    },
+    "Câmara indisponível" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا غير متاحة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ক্যামেরা উপলব্ধ নেই"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera unavailable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámara no disponible"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil photo indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैमरा उपलब्ध नहीं है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câmara indisponível"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机不可用"
           }
         }
       }
@@ -9047,6 +9515,58 @@
         }
       }
     },
+    "Enviar fotografia" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال الصورة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি পাঠান"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar foto"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer la photo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो भेजें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar fotografia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送照片"
+          }
+        }
+      }
+    },
     "Escolhe de 1 a 999 testes. O intervalo começa após cada teste. O iOS pode interromper a execução em segundo plano." : {
       "localizations" : {
         "ar" : {
@@ -9615,6 +10135,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择昵称"
+          }
+        }
+      }
+    },
+    "Escolhe uma antena para abrir o itinerário no Mapas. A antena provável pode mudar durante a viagem. O destino escolhido mantém-se." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر برجًا لفتح المسار في تطبيق الخرائط. قد يتغير البرج المرجّح أثناء الرحلة. تبقى الوجهة التي اخترتها كما هي."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ম্যাপস-এ পথ দেখতে একটি টাওয়ার বেছে নিন। যাত্রার সময় সম্ভাব্য টাওয়ার বদলাতে পারে। আপনার বেছে নেওয়া গন্তব্য একই থাকবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a mast to open directions in Maps. The likely mast may change during the journey. Your chosen destination stays the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una antena para abrir la ruta en Mapas. La antena probable puede cambiar durante el viaje. El destino elegido se mantiene."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une antenne pour ouvrir l’itinéraire dans Plans. L’antenne probable peut changer pendant le trajet. La destination choisie reste la même."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैप्स में रास्ता देखने के लिए कोई टावर चुनें। सफ़र के दौरान संभावित टावर बदल सकता है। आपकी चुनी हुई मंज़िल वही रहेगी।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe uma antena para abrir o itinerário no Mapas. A antena provável pode mudar durante a viagem. O destino escolhido mantém-se."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个基站，在“地图”中打开路线。行程中可能连接的基站会发生变化，但你选择的目的地保持不变。"
           }
         }
       }
@@ -10555,6 +11127,58 @@
         }
       }
     },
+    "Ficheiros" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملفات"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইল"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइलें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiros"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
+          }
+        }
+      }
+    },
     "Fotografar" : {
       "localizations" : {
         "ar" : {
@@ -10763,6 +11387,58 @@
         }
       }
     },
+    "Fotografia via app" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقاط صورة من داخل التطبيق"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপ থেকে ছবি তুলুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo in the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer una foto desde la app"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre une photo dans l’app"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप से फ़ोटो लें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografia via app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 内拍照"
+          }
+        }
+      }
+    },
     "Fotografias" : {
       "localizations" : {
         "ar" : {
@@ -10811,6 +11487,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "照片"
+          }
+        }
+      }
+    },
+    "Galeria" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكتبة الصور"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফটো লাইব্রেরি"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Library"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fototeca"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photothèque"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो लाइब्रेरी"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galeria"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片图库"
           }
         }
       }
@@ -13134,6 +13862,58 @@
         }
       }
     },
+    "Mostra o operador e a rede quando sais da app. Para atualizar em movimento, precisa da localização «Sempre». Toca em «Parar» no ecrã bloqueado ou na Dynamic Island expandida para desligar esta opção." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض المشغّل والشبكة عند مغادرة التطبيق. لتحديث المعلومات أثناء التنقّل، اضبط إذن الوصول إلى الموقع على «دائمًا». لإيقاف هذه الميزة، اضغط على «إيقاف» في شاشة القفل أو في Dynamic Island بعد توسيعها."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপ থেকে বের হলে অপারেটর ও নেটওয়ার্ক দেখায়। চলার পথে তথ্য আপডেট করতে লোকেশন ব্যবহারের অনুমতি “সবসময়” সেট করুন। এই বিকল্পটি বন্ধ করতে লক স্ক্রিনে অথবা Dynamic Island প্রসারিত করে “থামান” বোতামে ট্যাপ করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows your operator and network when you leave the app. Updates on the move require “Always” location access. To turn this feature off, tap “Stop” on the Lock Screen or in the expanded Dynamic Island."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra el operador y la red cuando sales de la app. Para que se actualice mientras te desplazas, permite el acceso a la ubicación «Siempre». Para desactivar esta opción, toca «Detener» en la pantalla de bloqueo o en la Dynamic Island ampliada."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’opérateur et le réseau quand tu quittes l’app. Pour que ces informations se mettent à jour pendant tes déplacements, règle l’accès à ta position sur « Toujours ». Pour désactiver cette option, touche « Arrêter » sur l’écran verrouillé ou dans la Dynamic Island déployée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप से बाहर निकलने पर आपका ऑपरेटर और नेटवर्क दिखता है। चलते-फिरते जानकारी अपडेट करने के लिए स्थान की अनुमति “हमेशा” पर सेट करें। इस विकल्प को बंद करने के लिए लॉक स्क्रीन पर या विस्तारित Dynamic Island में “रोकें” पर टैप करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra o operador e a rede quando sais da app. Para atualizar em movimento, precisa da localização «Sempre». Toca em «Parar» no ecrã bloqueado ou na Dynamic Island expandida para desligar esta opção."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开 App 后显示运营商和网络。要在移动时更新信息，需将定位权限设为“始终”。轻点锁定屏幕或展开的灵动岛中的“停止”即可关闭此选项。"
+          }
+        }
+      }
+    },
     "Mostra todas as trocas de rede" : {
       "localizations" : {
         "ar" : {
@@ -13494,6 +14274,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未发送任何内容。"
+          }
+        }
+      }
+    },
+    "Navegar até à antena" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتجاهات إلى البرج"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "টাওয়ারে যাওয়ার পথ দেখুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get directions to the mast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo llegar a la antena"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itinéraire vers l’antenne"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टावर तक का रास्ता देखें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegar até à antena"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导航至基站"
           }
         }
       }
@@ -13862,6 +14694,58 @@
         }
       }
     },
+    "Não foi possível abrir o Mapas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح تطبيق الخرائط."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ম্যাপস খোলা যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t open Maps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido abrir Mapas."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir Plans."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैप्स नहीं खुल सका।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir o Mapas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开“地图”。"
+          }
+        }
+      }
+    },
     "Não foi possível atualizar as antenas. Puxa para baixo para repetir." : {
       "localizations" : {
         "ar" : {
@@ -13962,6 +14846,162 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更新。上次保存的数据库仍可使用。"
+          }
+        }
+      }
+    },
+    "Não foi possível calcular o itinerário." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حساب المسار."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রুট নির্ধারণ করা যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not calculate the route."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo calcular la ruta."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de calculer l’itinéraire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मार्ग की गणना नहीं की जा सकी।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível calcular o itinerário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法计算路线。"
+          }
+        }
+      }
+    },
+    "Não foi possível carregar as fotografias." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحميل الصور."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবিগুলি লোড করা যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las fotos."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les photos."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो लोड नहीं हो सकीं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar as fotografias."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载照片。"
+          }
+        }
+      }
+    },
+    "Não foi possível enviar a fotografia." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر إرسال الصورة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবিটি পাঠানো যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send the photo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo enviar la foto."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’envoyer la photo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो भेजी नहीं जा सकी।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar a fotografia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法发送照片。"
           }
         }
       }
@@ -16673,6 +17713,58 @@
         }
       }
     },
+    "Parar monitorização da rede" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف مراقبة الشبكة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নেটওয়ার্ক পর্যবেক্ষণ থামান"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop network monitoring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la monitorización de la red"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter le suivi du réseau"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नेटवर्क की निगरानी रोकें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar monitorização da rede"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止网络监测"
+          }
+        }
+      }
+    },
     "Parar o teste rápido" : {
       "localizations" : {
         "ar" : {
@@ -17453,6 +18545,58 @@
         }
       }
     },
+    "Permite o acesso à câmara nas Definições ou escolhe uma fotografia da Galeria ou de Ficheiros." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح بالوصول إلى الكاميرا من الإعدادات، أو اختر صورة من مكتبة الصور أو تطبيق الملفات."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেটিংসে ক্যামেরা ব্যবহারের অনুমতি দিন অথবা ফটো লাইব্রেরি বা ফাইল থেকে একটি ছবি বেছে নিন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow camera access in Settings or choose a photo from your Photo Library or Files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite el acceso a la cámara en Ajustes o elige una foto de la fototeca o de Archivos."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l’accès à l’appareil photo dans Réglages ou choisissez une photo dans la photothèque ou dans Fichiers."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़ में कैमरे तक पहुँच की अनुमति दें या फ़ोटो लाइब्रेरी या फ़ाइलें ऐप से कोई फ़ोटो चुनें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite o acesso à câmara nas Definições ou escolhe uma fotografia da Galeria ou de Ficheiros."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“设置”中允许访问相机，或从“照片图库”或“文件”中选取照片。"
+          }
+        }
+      }
+    },
     "Permitir notificações nas Definições" : {
       "localizations" : {
         "ar" : {
@@ -17813,6 +18957,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流量限额 (GB)"
+          }
+        }
+      }
+    },
+    "Podes escolher uma fotografia da Galeria ou de Ficheiros." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك اختيار صورة من مكتبة الصور أو تطبيق الملفات."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি ফটো লাইব্রেরি বা ফাইল থেকে একটি ছবি বেছে নিতে পারেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can choose a photo from your Photo Library or Files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes elegir una foto de la fototeca o de Archivos."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez choisir une photo dans la photothèque ou dans Fichiers."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप फ़ोटो लाइब्रेरी या फ़ाइलें ऐप से कोई फ़ोटो चुन सकते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podes escolher uma fotografia da Galeria ou de Ficheiros."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以从“照片图库”或“文件”中选取照片。"
           }
         }
       }
@@ -18440,58 +19636,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 秒后进行下一次测试"
-          }
-        }
-      }
-    },
-    "Quando sais da app, a ilha mostra o operador e a rede (5G, 4G…), sem som nem vibração. Atualiza quando te deslocas e precisa da localização «Sempre»." : {
-      "localizations" : {
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando sais da app, a ilha mostra o operador e a rede (5G, 4G…), sem som nem vibração. Atualiza quando te deslocas e precisa da localização «Sempre»."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you leave the app, the island shows your operator and network (5G, 4G…), with no sound or vibration. It updates as you move and needs “Always” location access."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando sales de la app, la isla muestra el operador y la red (5G, 4G…), sin sonido ni vibración. Se actualiza cuando te desplazas y necesita la ubicación «Siempre»."
-          }
-        },
-        "fr-FR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand tu quittes l’app, l’île affiche l’opérateur et le réseau (5G, 4G…), sans son ni vibration. Elle se met à jour quand tu te déplaces et demande la localisation « Toujours »."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "离开应用后，灵动岛会显示运营商和网络（5G、4G…），无声音也无振动。移动时更新，需要“始终”定位权限。"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप छोड़ने पर आइलैंड ऑपरेटर और नेटवर्क (5G, 4G…) दिखाता है, बिना आवाज़ या कंपन के। यह आपके चलने पर अपडेट होता है और \"हमेशा\" स्थान अनुमति चाहिए।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عند مغادرة التطبيق، تعرض الجزيرة المشغّل والشبكة (5G و4G…) دون صوت أو اهتزاز. تتحدّث عند تنقّلك وتحتاج إلى إذن الموقع «دائمًا»."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "অ্যাপ ছেড়ে গেলে আইল্যান্ড অপারেটর ও নেটওয়ার্ক (5G, 4G…) দেখায়, কোনো শব্দ বা কম্পন ছাড়াই। আপনি চলাফেরা করলে এটি আপডেট হয় এবং \"সবসময়\" লোকেশন অনুমতি লাগে।"
           }
         }
       }
@@ -19428,6 +20572,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的暂定结果。指数综合了典型下载速度（70%%）和上传速度（30%%）。"
+          }
+        }
+      }
+    },
+    "Rever fotografia" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مراجعة الصورة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি দেখে নিন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar foto"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier la photo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो की समीक्षा करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rever fotografia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览照片"
           }
         }
       }
@@ -22164,6 +23360,58 @@
         }
       }
     },
+    "Só nesta viagem. Quem tiver acesso ao widget pode iniciar testes e gastar dados móveis. A autorização termina ao sair do Modo carro." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لهذه الرحلة فقط. يمكن لأي شخص لديه وصول إلى الأداة بدء الاختبارات واستهلاك بيانات الهاتف المحمول. ينتهي الإذن عند الخروج من وضع السيارة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শুধু এই যাত্রার জন্য। উইজেটটি ব্যবহার করতে পারেন এমন যে কেউ টেস্ট শুরু করতে এবং মোবাইল ডেটা খরচ করতে পারবেন। গাড়ি মোড থেকে বেরিয়ে এলেই অনুমতির মেয়াদ শেষ হবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For this journey only. Anyone with access to the widget can start tests and use mobile data. Permission expires when you leave Car mode."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para este viaje. Cualquier persona con acceso al widget puede iniciar pruebas y consumir datos móviles. El permiso caduca al salir del Modo coche."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement pour ce trajet. Toute personne ayant accès au widget peut lancer des tests et consommer des données mobiles. L’autorisation prend fin à la sortie du mode voiture."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिर्फ़ इस सफ़र के लिए। विजेट का ऐक्सेस रखने वाला कोई भी व्यक्ति टेस्ट शुरू कर सकता है और मोबाइल डेटा ख़र्च कर सकता है। कार मोड से बाहर निकलते ही अनुमति समाप्त हो जाती है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só nesta viagem. Quem tiver acesso ao widget pode iniciar testes e gastar dados móveis. A autorização termina ao sair do Modo carro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限本次行程。任何能使用小组件的人都可以开始测速并消耗蜂窝数据。退出汽车模式后，授权即失效。"
+          }
+        }
+      }
+    },
     "Só os testes em 4G e 5G vão para a comunidade." : {
       "localizations" : {
         "ar" : {
@@ -23100,6 +24348,58 @@
         }
       }
     },
+    "Testes com o iPhone bloqueado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاختبارات أثناء قفل iPhone"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone লক থাকলে টেস্ট"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tests while iPhone is locked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pruebas con el iPhone bloqueado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tests avec l’iPhone verrouillé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone लॉक होने पर टेस्ट"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testes com o iPhone bloqueado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 锁定时测速"
+          }
+        }
+      }
+    },
     "Testes em 5G SA" : {
       "localizations" : {
         "ar" : {
@@ -23776,54 +25076,54 @@
         }
       }
     },
-    "Uma torre conta como mapeada quando já tem pelo menos uma célula (eNB/gNB) confirmada pela comunidade. As restantes estão no mapa, mas ninguém mediu lá nenhuma célula. %@ mastros são partilhados por mais de um operador." : {
+    "Uma torre conta como mapeada quando já tem pelo menos uma célula confirmada pela comunidade. As restantes estão no mapa, mas ninguém mediu lá nenhuma célula. %@ mastros são partilhados por mais de um operador." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يُحتسب البرج مرسومًا عندما تكون له خلية واحدة على الأقل (eNB/gNB) مؤكدة من المجتمع. البقية على الخريطة، لكن لم يقس أحد أي خلية هناك. %@ برجًا مشتركة بين أكثر من مشغّل."
+            "value" : "يُحتسب البرج مرسومًا عندما تكون له خلية واحدة على الأقل مؤكدة من المجتمع. البقية على الخريطة، لكن لم يقس أحد أي خلية هناك. %@ برجًا مشتركة بين أكثر من مشغّل."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "একটি টাওয়ার ম্যাপ করা গণ্য হয় যখন কমিউনিটি অন্তত একটি সেল (eNB/gNB) নিশ্চিত করে। বাকিগুলো মানচিত্রে আছে, কিন্তু সেখানে কেউ কোনো সেল মাপেনি। %@টি টাওয়ার একাধিক অপারেটর শেয়ার করে।"
+            "value" : "একটি টাওয়ার ম্যাপ করা গণ্য হয় যখন কমিউনিটি অন্তত একটি সেল নিশ্চিত করে। বাকিগুলো মানচিত্রে আছে, কিন্তু সেখানে কেউ কোনো সেল মাপেনি। %@টি টাওয়ার একাধিক অপারেটর শেয়ার করে।"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A mast counts as mapped once it has at least one cell (eNB/gNB) confirmed by the community. The rest are on the map, but nobody has measured a cell there. %@ masts are shared by more than one carrier."
+            "value" : "A mast counts as mapped once it has at least one cell confirmed by the community. The rest are on the map, but nobody has measured a cell there. %@ masts are shared by more than one carrier."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una torre cuenta como mapeada cuando ya tiene al menos una celda (eNB/gNB) confirmada por la comunidad. Las demás están en el mapa, pero nadie ha medido allí ninguna celda. %@ mástiles son compartidos por más de un operador."
+            "value" : "Una torre cuenta como mapeada cuando ya tiene al menos una celda confirmada por la comunidad. Las demás están en el mapa, pero nadie ha medido allí ninguna celda. %@ mástiles son compartidos por más de un operador."
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une antenne est considérée comme cartographiée dès qu’elle a au moins une cellule (eNB/gNB) confirmée par la communauté. Les autres figurent sur la carte, mais personne n’y a mesuré de cellule. %@ pylônes sont partagés par plusieurs opérateurs."
+            "value" : "Une antenne est considérée comme cartographiée dès qu’elle a au moins une cellule confirmée par la communauté. Les autres figurent sur la carte, mais personne n’y a mesuré de cellule. %@ pylônes sont partagés par plusieurs opérateurs."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "किसी टावर को मैप किया हुआ तब माना जाता है जब उसका कम से कम एक सेल (eNB/gNB) समुदाय द्वारा पुष्ट हो। बाकी मानचित्र पर हैं, पर वहाँ किसी ने कोई सेल नहीं मापा। %@ टावर एक से अधिक ऑपरेटर द्वारा साझा किए जाते हैं।"
+            "value" : "किसी टावर को मैप किया हुआ तब माना जाता है जब उसका कम से कम एक सेल समुदाय द्वारा पुष्ट हो। बाकी मानचित्र पर हैं, पर वहाँ किसी ने कोई सेल नहीं मापा। %@ टावर एक से अधिक ऑपरेटर द्वारा साझा किए जाते हैं।"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma torre conta como mapeada quando já tem pelo menos uma célula (eNB/gNB) confirmada pela comunidade. As restantes estão no mapa, mas ninguém mediu lá nenhuma célula. %@ mastros são partilhados por mais de um operador."
+            "value" : "Uma torre conta como mapeada quando já tem pelo menos uma célula confirmada pela comunidade. As restantes estão no mapa, mas ninguém mediu lá nenhuma célula. %@ mastros são partilhados por mais de um operador."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基站至少有一个经社区确认的小区（eNB/gNB）即视为已绘制。其余基站在地图上，但还没有人在那里测量过小区。有 %@ 座基站由多家运营商共享。"
+            "value" : "基站至少有一个经社区确认的小区即视为已绘制。其余基站在地图上，但还没有人在那里测量过小区。有 %@ 座基站由多家运营商共享。"
           }
         }
       }
@@ -25420,54 +26720,54 @@
         }
       }
     },
-    "com eNB/gNB · %@" : {
+    "com células · %@" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مع eNB/gNB · %@"
+            "value" : "مع خلايا · %@"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "eNB/gNB সহ · %@"
+            "value" : "সেল সহ · %@"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "with eNB/gNB · %@"
+            "value" : "with cells · %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "con eNB/gNB · %@"
+            "value" : "con celdas · %@"
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "avec eNB/gNB · %@"
+            "value" : "avec cellules · %@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "eNB/gNB सहित · %@"
+            "value" : "सेल सहित · %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "com eNB/gNB · %@"
+            "value" : "com células · %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有 eNB/gNB · %@"
+            "value" : "有小区 · %@"
           }
         }
       }

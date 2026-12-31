@@ -34,6 +34,13 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         let interval: Int
         let wifi: Bool
         let expires: Date
+        // A confirmação segue a autorização de origem mesmo se aparecer noutro widget.
+        var trip: String?
+
+        func accepts(_ approval: String, for trip: String?, count: Int, interval: Int) -> Bool {
+            !approval.isEmpty && token == approval && self.trip == trip &&
+                self.count == count && self.interval == interval
+        }
     }
 
     struct Run: Codable, Equatable, Sendable {
@@ -56,6 +63,28 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     var confirmation: Confirmation?
     var run: Run?
     var speedMessage: String?
+    // Chave efémera de uma viagem autorizada. Só é válida com o Modo carro aberto na app.
+    var carTrip: String?
+    var carPlan: CarPlan?
+
+    /// Escolhas curtas para os dois botões do painel. Um teste avulso não tem pausa.
+    struct CarPlan: Codable, Equatable, Sendable {
+        static let counts = [1, 2, 3, 5, 10]
+        static let pauses = [15, 30, 60, 120, 300]
+        var count = 1
+        var pause = 60
+        var interval: Int { count == 1 ? 0 : pause }
+
+        mutating func advance(count changeCount: Bool) {
+            if changeCount { count = Self.counts.first { $0 > count } ?? 1 }
+            else { pause = Self.pauses.first { $0 > pause } ?? 15 }
+        }
+
+        func matches(count: Int, interval: Int) -> Bool {
+            self.count == count && self.interval == interval &&
+                Self.counts.contains(count) && Self.pauses.contains(pause)
+        }
+    }
 
     private static var url: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.bakertelekom.portugaltowers")?

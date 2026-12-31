@@ -1,4 +1,4 @@
-// swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory,Shared/Geo,Features/Network/{NearbySitesModel,WidgetSiteCounts}}.swift Tests/WidgetSiteCountsChecks.swift -o /tmp/pt-widget-counts && /tmp/pt-widget-counts
+// swiftc WidgetShared/OfflineCell.swift -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory,Shared/Geo,Features/Network/{NearbySitesModel,WidgetSiteCounts}}.swift Tests/WidgetSiteCountsChecks.swift -o /tmp/pt-widget-counts && /tmp/pt-widget-counts
 #if os(macOS)
 import SwiftUI
 import CoreLocation

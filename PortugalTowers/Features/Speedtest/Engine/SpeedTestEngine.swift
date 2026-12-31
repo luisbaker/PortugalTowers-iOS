@@ -104,8 +104,11 @@ nonisolated final class SpeedTestEngine: Sendable {
             request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
             Self.noCache(&request)
             let start = now()
-            if let (_, response) = try? await session.data(for: request, delegate: delegate),
-               let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) {
+            // Medir até aos cabeçalhos. Nunca carregar uma descarga completa se o servidor
+            // ignorar o tamanho pedido ou devolver uma página de erro.
+            guard let (bytes, response) = try? await session.bytes(for: request, delegate: delegate) else { continue }
+            defer { bytes.task.cancel() }
+            if let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) {
                 let rtt = Double(now() - start) / 1_000_000
                 if (0.1...2_000).contains(rtt) { rtts.append(rtt) }
             }

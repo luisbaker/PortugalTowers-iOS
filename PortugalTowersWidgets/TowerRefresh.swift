@@ -13,17 +13,22 @@ struct RefreshNearbyIntent: AppIntent {
         let network = WidgetSnapshot.read().selectedNetwork
         var reading: WidgetSnapshot.Nearby?
         var warning: String?
+        var clearPosition = false
         do {
             guard let network, !network.isEmpty else { throw RefreshIssue.missingOperator }
             let fix = try await WidgetPosition().locate()
             reading = try await TowerRefresh.nearby(at: fix, network: network)
+        } catch RefreshIssue.locationDenied {
+            clearPosition = true
+            warning = RefreshIssue.locationDenied.message
         } catch {
             warning = (error as? RefreshIssue)?.message ?? String(localized: "Falha na atualização")
         }
         try Task.checkCancellation()
         try WidgetSnapshot.modify { state in
             guard network == state.selectedNetwork, state.nearby?.date ?? .distantPast <= start else { return }
-            if let reading { state.nearby = reading }
+            if clearPosition { state.nearby = nil }
+            else if let reading { state.nearby = reading }
             state.nearbyMessage = warning
         }
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.Kind.nearby.rawValue)
@@ -164,7 +169,6 @@ enum TowerRefresh {
     /// incluindo 5G com gNB desconhecido. Não materializar o catálogo inteiro na extensão.
     static func countMapped(_ data: Data) throws -> Int {
         var ids: Set<Int> = []
-        var hasPortugueseCell = false
         try data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
             var start = 0
             while start < bytes.count {
@@ -175,12 +179,10 @@ enum TowerRefresh {
                 }
                 start = end + 1
                 let fields = line.split(separator: ";", maxSplits: 12, omittingEmptySubsequences: false)
-                guard fields.count >= 12, let node = Int(fields[11]) else { continue }
-                ids.insert(node)
-                if !hasPortugueseCell, Int(fields[1]) == 268, Int(fields[3]) != nil { hasPortugueseCell = true }
+                if let cell = OfflineCell(fields) { ids.insert(cell.node) }
             }
         }
-        guard hasPortugueseCell else { throw URLError(.cannotDecodeContentData) }
+        guard !ids.isEmpty else { throw URLError(.cannotDecodeContentData) }
         return ids.count
     }
 

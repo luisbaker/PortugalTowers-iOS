@@ -57,8 +57,8 @@ final class SitesMapModel {
     /// Mapa afastado: desenhar pontos pequenos em vez do ícone completo.
     private(set) var isCompact = false
 
-    var operators: Set<Operator> = [] { didSet { scheduleReload() } }
-    var technologies: Set<String> = [] { didSet { scheduleReload() } }
+    var operators: Set<Operator> = [] { didSet { if operators != oldValue { filtersChanged() } } }
+    var technologies: Set<String> = [] { didSet { if technologies != oldValue { filtersChanged() } } }
     var sharedOnly = false { didSet { rebuildItems() } }
 
     private var filterKey: String {
@@ -86,13 +86,18 @@ final class SitesMapModel {
     var visibleSites: [Site] {
         let base = sharedOnly ? sites.filter(\.isShared) : sites
         guard base.count > Self.maxPins, let center = region?.center else { return base }
-        // Demasiadas antenas: mostrar as mais próximas do centro do ecrã.
-        return Array(base.sorted { center.distance(to: $0.coordinate) < center.distance(to: $1.coordinate) }.prefix(Self.maxPins))
+        // Ao aproximar a partir do país inteiro, calcular cada distância uma única vez.
+        let origin = MKMapPoint(center)
+        return base.map { (site: $0, distance: origin.distance(to: MKMapPoint($0.coordinate))) }
+            .sorted { $0.distance < $1.distance }.prefix(Self.maxPins).map(\.site)
     }
+
+    // O endpoint de setores só fornece faces de eNB (4G).
+    private var includesLTE: Bool { technologies.isEmpty || technologies.contains("4g") }
 
     /// Faces das antenas que estão desenhadas (respeita os filtros de operador e de partilha).
     var visibleSectors: [Sector] {
-        guard let region, region.span.latitudeDelta <= Self.sectorSpan else { return [] }
+        guard includesLTE, let region, region.span.latitudeDelta <= Self.sectorSpan else { return [] }
         let shown = Set(items.compactMap { if case .site(let site) = $0 { site.id } else { nil } })
         return sectors.filter { sector in
             shown.contains(sector.siteID)
@@ -142,10 +147,19 @@ final class SitesMapModel {
         let tooFar = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
         // Os setores podem ter falhado ou ainda não ter sido pedidos neste nível de zoom.
         if !tooFar, let loadedBox, loadedFilterKey == filterKey, loadedBox.contains(region),
-           region.span.latitudeDelta > Self.sectorSpan || sectorBox?.contains(region) == true {
+           !includesLTE || region.span.latitudeDelta > Self.sectorSpan || sectorBox?.contains(region) == true {
             loadTask?.cancel()
+            error = nil
             return
         }
+        scheduleReload()
+    }
+
+    private func filtersChanged() {
+        // Se a nova consulta falhar, não deixar antenas da rede anterior sob os novos filtros.
+        loadedBox = nil
+        sites = []
+        error = nil
         scheduleReload()
     }
 
@@ -166,7 +180,8 @@ final class SitesMapModel {
             loadedBox = nil
             let key = filterKey
             if let national, national.key == key {
-                if national.sites.map(\.id) != sites.map(\.id) { sites = national.sites }
+                if national.sites != sites { sites = national.sites }
+                error = nil
                 return
             }
             isLoading = true
@@ -181,7 +196,7 @@ final class SitesMapModel {
             } catch is CancellationError {
             } catch let urlError as URLError where urlError.code == .cancelled {
             } catch {
-                self.error = error.localizedDescription
+                if !Task.isCancelled { self.error = error.localizedDescription }
             }
             return
         }
@@ -202,11 +217,11 @@ final class SitesMapModel {
                 guard !Task.isCancelled else { return }
                 loadedBox = box
                 loadedFilterKey = key
-                if result.map(\.id) != sites.map(\.id) { sites = result }
+                if result != sites { sites = result }
             }
             if error != nil { error = nil }
             // Carregar só a área próxima e guardar a cobertura apenas após uma resposta válida.
-            if region.span.latitudeDelta <= Self.sectorSpan, sectorBox?.contains(region) != true,
+            if includesLTE, region.span.latitudeDelta <= Self.sectorSpan, sectorBox?.contains(region) != true,
                let faces = try? await APIClient.shared.sectors(in: box), !Task.isCancelled {
                 sectorBox = box
                 if faces != sectors { sectors = faces }
@@ -214,7 +229,7 @@ final class SitesMapModel {
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {
         } catch {
-            self.error = error.localizedDescription
+            if !Task.isCancelled { self.error = error.localizedDescription }
         }
     }
 }

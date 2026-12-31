@@ -32,6 +32,7 @@ final class AppSettings {
     // reutilizar a mesma posição, por isso só a escolha manual é guardada entre arranques.
     private var detection: (slot: Int, network: Operator)?
     private var operatorChanges: [Int: Int] = [:]
+    private(set) var dataServiceRevision = 0
     /// Servidor do teste de velocidade escolhido pelo utilizador (o `host`); vazio = automático.
     var speedTestServerHost: String { didSet { defaults.set(speedTestServerHost, forKey: "speedTestServerHost") } }
     /// «Mostrar a rede na Dynamic Island» (`NetworkWatch`). Desligado de origem.
@@ -71,6 +72,13 @@ final class AppSettings {
 
     func operatorRevision(slot: Int) -> Int {
         operatorChanges[slot, default: 0]
+    }
+
+    /// O cartão de dados pode mudar e voltar ao anterior entre duas leituras.
+    /// Uma resposta anterior à troca deixa de ser válida, mesmo que a posição coincida.
+    func dataServiceDidChange() {
+        dataServiceRevision += 1
+        clearDetection()
     }
 
     func setOperator(_ op: Operator?, slot: Int) {

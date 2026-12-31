@@ -25,6 +25,7 @@ struct StartSpeedTestIntent: LongRunningIntent, CancellableIntent {
     func perform() async throws -> some IntentResult {
         #if !PT_WIDGET
         if let ticket = await WidgetSpeedRunner.prepare(count: count, interval: interval, approval: approval) {
+            if WidgetSpeedRunner.startInCar(ticket, count: count, interval: interval) { return .result() }
             do {
                 try await performBackgroundTask {
                     await WidgetSpeedRunner.run(count: count, interval: interval, progress: progress,

@@ -1,5 +1,18 @@
 # Changelog — Portugal Towers iOS
 
+## 0.4.0 (compilação 31)
+
+Melhorias de Gustavo Encarnação.
+
+- A ficha da antena permite tirar uma fotografia na app, escolher uma da galeria ou abrir uma imagem dos Ficheiros. Podes rever a imagem antes de a enviar.
+- No Modo carro, podes escolher uma antena para abrir o percurso no Mapas e configurar os testes do widget de velocidade para a viagem. A autorização para testar com o iPhone bloqueado termina ao sair do Modo carro.
+- A rede na Dynamic Island e no ecrã bloqueado pode ser desligada com o botão Parar. As mudanças de cartão atualizam o operador apresentado.
+- O mapa mostra os totais de quatro algarismos numa linha e apresenta os setores LTE de acordo com os filtros. As moradas das antenas vizinhas têm mais espaço.
+- A ficha da antena combina as células do servidor e da base offline sem repetir os identificadores 4G. As distâncias acompanham o GPS durante a atualização da lista.
+- O teste de velocidade deteta mudanças de ligação e de cartão, rejeita envios incompletos e mantém a posição da medição para o cartão de partilha. Em Wi-Fi, o cartão dá mais espaço aos gráficos.
+- A Comunidade recupera melhor de falhas de ligação e distingue a localidade do distrito na classificação regional.
+- Os acertos do consumo de dados preservam o tráfego registado pela app. A estimativa por SIM evita atribuir a um cartão o tráfego de outro.
+
 ## 0.3.0 (compilação 21)
 
 Melhorias de Gustavo Encarnação.

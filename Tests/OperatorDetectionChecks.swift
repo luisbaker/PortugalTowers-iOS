@@ -136,6 +136,24 @@ struct OperatorDetectionChecks {
         await duplicate.value
         await fresh.value
         precondition(client.requests == start + 2 && settings.operatorFor(slot: 2) == .vodafone)
+        // A → B → A com a mesma ligação e na mesma posição entre consultas do detetor.
+        let beforeReturn = request()
+        settings.dataServiceDidChange()
+        settings.dataServiceDidChange()
+        precondition(request() != beforeReturn)
+        precondition(settings.operatorFor(slot: 2) == nil && settings.manualOperator(slot: 1) == .meo)
+        client.pause = true
+        let beforeInterruption = Task { await detect() }
+        while client.waiting == nil { await Task.yield() }
+        settings.dataServiceDidChange()
+        settings.dataServiceDidChange()
+        client.waiting?.resume()
+        client.waiting = nil
+        await beforeInterruption.value
+        precondition(settings.operatorFor(slot: 2) == nil && detector.state == .idle)
+        client.pause = false
+        await detector.detect(radio: radio, settings: settings, ifNeeded: true)
+        precondition(settings.operatorFor(slot: 2) == .vodafone)
         // A resposta em trânsito não pode anular uma escolha manual nem reaparecer no outro SIM.
         client.pause = true
         let late = Task { await detect() }

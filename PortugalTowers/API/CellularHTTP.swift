@@ -170,8 +170,11 @@ nonisolated enum CellularHTTP {
         var body = Data(raw[split.upperBound...])
         if headers["transfer-encoding"]?.lowercased().contains("chunked") == true {
             body = try dechunk(body)
-        } else if let length = headers["content-length"].flatMap(Int.init), body.count > length {
-            body = body.prefix(length)
+        } else if let value = headers["content-length"] {
+            guard let length = Int(value), length >= 0, body.count >= length else {
+                throw CellularHTTPError.malformedResponse
+            }
+            if body.count > length { body = body.prefix(length) }
         }
         return Response(status: status, headers: headers, body: body, usedCellular: false)
     }
@@ -183,16 +186,24 @@ nonisolated enum CellularHTTP {
         while index < data.endIndex {
             guard let lineEnd = data[index...].firstRange(of: crlf),
                   let sizeLine = String(data: data[index..<lineEnd.lowerBound], encoding: .ascii),
-                  let size = Int(sizeLine.split(separator: ";").first?.trimmingCharacters(in: .whitespaces) ?? "", radix: 16)
+                  let size = Int(sizeLine.split(separator: ";", omittingEmptySubsequences: false).first?.trimmingCharacters(in: .whitespaces) ?? "", radix: 16),
+                  size >= 0
             else { throw CellularHTTPError.malformedResponse }
-            if size == 0 { break }
             let start = lineEnd.upperBound
-            guard data.distance(from: start, to: data.endIndex) >= size else { throw CellularHTTPError.malformedResponse }
-            let end = data.index(start, offsetBy: size)
+            if size == 0 {
+                let trailers = data[start...]
+                guard trailers.starts(with: crlf) || trailers.firstRange(of: Data("\r\n\r\n".utf8)) != nil else {
+                    throw CellularHTTPError.malformedResponse
+                }
+                return output
+            }
+            guard size <= data.distance(from: start, to: data.endIndex) - 2 else { throw CellularHTTPError.malformedResponse }
+            let end = start + size
+            guard data[end...].starts(with: crlf) else { throw CellularHTTPError.malformedResponse }
             output.append(data[start..<end])
-            index = data.index(end, offsetBy: 2, limitedBy: data.endIndex) ?? data.endIndex
+            index = end + 2
         }
-        return output
+        throw CellularHTTPError.malformedResponse
     }
 }
 

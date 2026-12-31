@@ -431,12 +431,14 @@ private struct NeighborLink: View {
             HStack(spacing: 12) {
                 OperatorBadge(op: op, size: 30).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    SiteAddress(site: item.site, font: .body, lines: 1)
+                    SiteAddress(site: item.site, font: .body, lines: 2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(item.subtitle(for: op, catalog: directory.info))
-                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer(minLength: 8)
                 DistanceLabel(distance: item.distance, bearing: item.bearing, heading: location.heading)
+                    .layoutPriority(1)
             }
             .accessibilityElement(children: .combine)
         }

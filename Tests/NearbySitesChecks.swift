@@ -1,5 +1,5 @@
 // Teste isolado no Mac. Dados locais, sem permissões de GPS nem tráfego.
-// swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory,Shared/Geo,Features/Network/NearbySitesModel}.swift Tests/NearbySitesChecks.swift -o /tmp/pt-nearby && /tmp/pt-nearby
+// swiftc WidgetShared/OfflineCell.swift -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory,Shared/Geo,Features/Network/NearbySitesModel}.swift Tests/NearbySitesChecks.swift -o /tmp/pt-nearby && /tmp/pt-nearby
 #if os(macOS)
 import CoreLocation
 import Foundation
@@ -14,10 +14,14 @@ struct BoundingBox {
     init(center: CLLocationCoordinate2D, radius: CLLocationDistance) {}
 }
 
-struct APIClient {
-    static let shared = Self()
+final class APIClient {
+    static let shared = APIClient()
+    var response: [Site] = []
+    var pause = false
+    var pending: CheckedContinuation<[Site], Never>?
     func sites(in box: BoundingBox) async throws -> [Site] {
-        preconditionFailure("O teste deve usar apenas os dados locais.")
+        if pause { return await withCheckedContinuation { pending = $0 } }
+        return response
     }
 }
 
@@ -31,8 +35,19 @@ struct NearbySitesChecks {
         return try JSONDecoder().decode(Site.self, from: Data(json.utf8))
     }
 
-    static func main() throws {
+    static func main() async throws {
         let here = CLLocation(latitude: 38, longitude: -9)
+        let now = Date()
+        func fix(_ age: Double, speed: Double = 0, accuracy: Double = 5) -> CLLocation {
+            CLLocation(coordinate: here.coordinate, altitude: 0, horizontalAccuracy: accuracy,
+                       verticalAccuracy: 5, course: 0, speed: speed, timestamp: now.addingTimeInterval(-age))
+        }
+        precondition(!fix(301).isValidFix(after: nil, now: now))
+        precondition(!fix(1, accuracy: -1).isValidFix(after: nil, now: now))
+        precondition(!fix(5).isValidFix(after: fix(1), now: now))
+        precondition(!fix(1).shouldPublish(after: fix(2), now: now))
+        precondition(fix(1, speed: 2).shouldPublish(after: fix(2), now: now))
+        precondition(fix(1).shouldPublish(after: fix(12), now: now))
         // As 45 antenas mais próximas pertencem a outra rede. Filtrar só após
         // limitar a lista às primeiras 40 perderia todas as antenas da NOS.
         var sites = try (1...45).map { id in
@@ -88,7 +103,48 @@ struct NearbySitesChecks {
         let next = NearbySitesModel.selection(in: moved, for: .nos, technology: "4g", catalog: catalog)
         precondition(next.primary?.id == 92 && next.neighbors.first?.id == 93)
         precondition(next.withinOneKm.map(\.id) == [92, 93])
-        print("GPS OK · operador, torres partilhadas, tecnologias, distâncias, limites, duplicados e deslocação")
+        let model = NearbySitesModel()
+        let api = APIClient.shared
+        api.response = sites
+        await model.update(for: here)
+        precondition(model.hasLoaded && !model.isLoading && model.error == nil)
+        precondition(model.sites.map(\.id) == ranked.map(\.id))
+
+        // A resposta antiga pode chegar depois da revogação e de uma nova autorização.
+        api.pause = true
+        let delayed = Task { await model.update(for: here, force: true) }
+        for _ in 0..<200 where api.pending == nil { try await Task.sleep(for: .milliseconds(5)) }
+        guard let pending = api.pending else { preconditionFailure("A pesquisa simulada não arrancou.") }
+        model.clear()
+        precondition(!model.isLoading && !model.hasLoaded && model.sites.isEmpty)
+        api.pause = false
+        api.response = [shared]
+        await model.update(for: here)
+        pending.resume(returning: sites)
+        await delayed.value
+        precondition(model.sites.map(\.id) == [90] && model.error == nil && !model.isLoading)
+        api.pause = true
+        api.pending = nil
+        let manual = Task { await model.update(for: here, force: true) }
+        for _ in 0..<200 where api.pending == nil { try await Task.sleep(for: .milliseconds(5)) }
+        guard let update = api.pending else { preconditionFailure("A atualização manual não arrancou.") }
+        let nextFix = CLLocation(latitude: 38.001, longitude: -9)
+        await model.update(for: nextFix)
+        precondition(model.isLoading)
+        update.resume(returning: sites)
+        await manual.value
+        precondition(model.sites == NearbySitesModel.ranked(sites, from: nextFix))
+        api.pause = false
+        let far = CLLocation(latitude: 38.035, longitude: -9)
+        await model.update(for: far, allowNetwork: false)
+        precondition(!model.covers(far) && model.sites == moved)
+        await model.update(for: far)
+        precondition(model.covers(far) && model.sites.map(\.id) == [90])
+        await model.update(for: nil)
+        precondition(!model.hasLoaded && model.sites.isEmpty)
+        await model.update(for: CLLocation(latitude: 91, longitude: -9))
+        precondition(!model.hasLoaded && model.sites.isEmpty)
+        print("GPS OK · operador, torres partilhadas, tecnologias, distâncias, deslocação e revogação durante a pesquisa")
     }
 }
 #endif

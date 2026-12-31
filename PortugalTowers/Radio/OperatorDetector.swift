@@ -9,6 +9,7 @@ final class OperatorDetector {
         let service: String
         let slot: Int
         let revision: Int
+        let dataServiceRevision: Int
         let path: RadioStatus.DataPath
 
         init?(radio: RadioStatus, settings: AppSettings) {
@@ -17,6 +18,7 @@ final class OperatorDetector {
             service = sim.id
             slot = sim.slot
             revision = settings.operatorRevision(slot: sim.slot)
+            dataServiceRevision = settings.dataServiceRevision
             path = radio.dataPath
         }
     }

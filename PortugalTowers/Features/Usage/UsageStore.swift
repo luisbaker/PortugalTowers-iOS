@@ -92,17 +92,22 @@ final class UsageStore {
         guard let sim = radio.sims.first(where: \.carriesData), !sim.id.isEmpty else { return nil }
         // A leitura só inclui interfaces móveis. Um serviço único também pode transportar
         // tráfego do hotspot ou da Assistência Wi-Fi quando a app está suspensa.
-        if radio.sims.count == 1, let token = radio.singleServiceToken {
-            return UsageLine(id: sim.id, slot: sim.slot, singleToken: token)
-        }
-        guard (inForeground || speedSampling != nil), radio.dataPath == .cellular else { return nil }
-        return UsageLine(id: sim.id, slot: sim.slot)
+        let single = radio.sims.count == 1 ? radio.singleServiceToken : nil
+        guard single != nil || ((inForeground || speedSampling != nil) && radio.dataPath == .cellular) else { return nil }
+        return UsageLine(id: sim.id, slot: sim.slot, singleToken: single,
+                         dataServiceRevision: AppServices.settings.dataServiceRevision)
     }
 
     /// O relógio monotónico inclui o tempo de suspensão. Permite distinguir uma leitura após reinício.
     func sample(forceSave: Bool = false) {
+        guard let now = collectReading() else { return }
+        update(now: now, forceSave: forceSave)
+    }
+
+    // Durante um acerto ou uma pausa, avaliar o aviso uma única vez, com o total e o tarifário finais.
+    private func collectReading() -> Date? {
         if needsReload {
-            guard let restored = try? Self.load(from: file) else { return }
+            guard let restored = try? Self.load(from: file) else { return nil }
             history = restored
             plan = restored.plan
             needsReload = false
@@ -125,7 +130,7 @@ final class UsageStore {
             status = .paused
             continuous = false
         }
-        update(now: now, forceSave: forceSave)
+        return now
     }
 
     private func update(now: Date, forceSave: Bool) {
@@ -157,7 +162,7 @@ final class UsageStore {
     func apply(_ value: UsagePlan) async {
         guard !needsReload else { return }
         // Fechar a leitura corrente antes de mudar a regra ou pausar.
-        if plan.automatic, !value.automatic { sample(forceSave: true) }
+        if plan.automatic, !value.automatic { _ = collectReading() }
         if plan.automatic != value.automatic { MobileTraffic.reset() }
         history.configure(value)
         plan = value
@@ -184,11 +189,10 @@ final class UsageStore {
     }
 
     func adjust(to amount: Int64?, for cycle: UsageCycle) {
-        sample()
-        if cycle == current.cycle { MobileTraffic.reset() }
-        guard !needsReload else { return }
-        history.adjust(amount, for: cycle, at: .now)
-        update(now: .now, forceSave: true)
+        guard let now = collectReading() else { return }
+        if amount != nil, cycle.contains(now) { MobileTraffic.reset(at: now) }
+        history.adjust(amount, for: cycle, at: now)
+        update(now: now, forceSave: true)
     }
 
     // Também cobre as séries iniciadas pelo widget e o Modo carro com a app em segundo plano.

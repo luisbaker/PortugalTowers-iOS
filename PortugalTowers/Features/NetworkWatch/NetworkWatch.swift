@@ -22,13 +22,18 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
     private var settings: AppSettings?
     private var activity: Activity<NetworkWatchActivityAttributes>?
     private var paused = false
-    private var ending: Set<String> = []
+    private var ending: [String: Task<Void, Never>] = [:]
+    private var activityObserver: Task<Void, Never>?
     private var observation: Task<Void, Never>?
 
     private var shown: NetworkWatchActivityAttributes.ContentState?
+    private var shownLine: String?
     /// Tecnologia nova ainda por confirmar e quando foi vista pela primeira vez.
     private var candidate: (technology: String, since: Date)?
     private var confirmTask: Task<Void, Never>?
+    private var clearSpeedTask: Task<Void, Never>?
+    private var lastSpeedUpdate: ContinuousClock.Instant?
+    private var lastUpdate: Task<Void, Never>?
 
     private static let confirmDelay: TimeInterval = 30
     nonisolated private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "NetworkWatch")
@@ -45,12 +50,27 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
         guard settings.networkWatchEnabled, !paused, ActivityAuthorizationInfo().areActivitiesEnabled else {
             return stop()
         }
+        // A pessoa pode ter dispensado a atividade enquanto a app estava suspensa.
+        if let activity, activity.activityState == .dismissed || activity.activityState == .ended {
+            return disable()
+        }
         if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .notDetermined {
             manager.requestAlwaysAuthorization()
         }
         radio.refresh()
-        if activity?.activityState != .active { begin() }
-        guard activity != nil else { return stop() }
+        if activity == nil { begin() }
+        guard let activity else { return stop() }
+        if activityObserver == nil {
+            activityObserver = Task { [weak self] in
+                for await state in activity.activityStateUpdates {
+                    guard !Task.isCancelled, self?.activity?.id == activity.id else { return }
+                    if state == .dismissed || state == .ended {
+                        self?.disable()
+                        return
+                    }
+                }
+            }
+        }
         manager.startMonitoringSignificantLocationChanges()
         sample(reading())
         // A resposta à deteção e uma troca de SIM podem chegar sem mudar a tecnologia ou o GPS.
@@ -78,12 +98,15 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
     private func begin() {
         confirmTask?.cancel()
         candidate = nil
+        shownLine = dataLine?.id
         // Uma atividade pode sobreviver ao processo. Retomar a que já estava na ilha.
-        let existing = Activity<NetworkWatchActivityAttributes>.activities.filter { !ending.contains($0.id) }
+        let existing = Activity<NetworkWatchActivityAttributes>.activities.filter { ending[$0.id] == nil }
         activity = existing.first { $0.activityState == .active }
         for old in existing where old.id != activity?.id { finish(old) }
         if let activity {
             shown = activity.content.state
+            // Uma medição antiga pode ter terminado com o processo anterior.
+            if shown?.speedTest != nil { publishSpeed(nil) }
             return
         }
         let state = reading()
@@ -97,28 +120,58 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// O sistema pode iniciar a app em segundo plano só para executar o botão.
+    func stopFromActivity(id: String) async {
+        guard !paused, !id.isEmpty, ending[id] == nil else { return }
+        let current = activity ?? Activity<NetworkWatchActivityAttributes>.activities.first {
+            $0.activityState == .active && ending[$0.id] == nil
+        }
+        guard current?.id == id else { return }
+        disable()
+        await ending[id]?.value
+    }
+
+    private func disable() {
+        (settings ?? AppServices.settings).networkWatchEnabled = false
+        stop()
+    }
+
     private func stop() {
+        // Uma pausa do modo carro termina a atividade sem desligar a preferência.
+        activityObserver?.cancel()
+        activityObserver = nil
+        clearSpeedTask?.cancel()
+        clearSpeedTask = nil
+        lastSpeedUpdate = nil
+        lastUpdate?.cancel()
+        lastUpdate = nil
         manager.stopMonitoringSignificantLocationChanges()
         observation?.cancel()
         observation = nil
         confirmTask?.cancel(); confirmTask = nil
         candidate = nil
         shown = nil
+        shownLine = nil
         if let activity { finish(activity) }
         self.activity = nil
         for old in Activity<NetworkWatchActivityAttributes>.activities { finish(old) }
     }
 
     private func finish(_ old: Activity<NetworkWatchActivityAttributes>) {
-        guard ending.insert(old.id).inserted else { return }
-        Task {
+        guard ending[old.id] == nil else { return }
+        ending[old.id] = Task {
             await old.end(nil, dismissalPolicy: .immediate)
-            ending.remove(old.id)
+            ending[old.id] = nil
         }
     }
 
+    private var dataLine: RadioStatus.SimLine? {
+        guard let sims = radio?.sims else { return nil }
+        return sims.first(where: \.carriesData) ?? (sims.count == 1 ? sims.first : nil)
+    }
+
     private func reading() -> NetworkWatchActivityAttributes.ContentState {
-        let sim = radio?.sims.first(where: \.carriesData) ?? radio?.sims.first
+        let sim = dataLine
         let op = sim.flatMap { settings?.operatorFor(slot: $0.slot) }
         return .init(operatorName: op?.rawValue, operatorColorHex: op?.hex,
                      technology: sim?.technology.rawValue ?? "—")
@@ -126,7 +179,16 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
 
     /// O operador muda logo que é identificado. Só a tecnologia precisa de 30 s de estabilidade.
     private func sample(_ value: NetworkWatchActivityAttributes.ContentState) {
-        guard let activity, var state = shown else { return }
+        guard var state = shown else { return }
+        let line = dataLine?.id
+        if line != shownLine || value.operatorName != state.operatorName {
+            // Uma troca de SIM não é uma transição de tecnologia no mesmo cartão.
+            // Durante a confirmação não se pode mostrar a rede do SIM anterior.
+            shownLine = line
+            state.technology = value.technology
+            state.previousTechnology = nil
+            state.changedAt = nil
+        }
         state.operatorName = value.operatorName
         state.operatorColorHex = value.operatorColorHex
         if value.technology == state.technology {
@@ -146,9 +208,39 @@ final class NetworkWatch: NSObject, CLLocationManagerDelegate {
             self.candidate = nil
             confirmTask?.cancel()
         }
-        guard state != shown else { return }
+        update(state)
+    }
+
+    /// O cartão pequeno do CarPlay acompanha também o separador Velocidade.
+    /// Só usa uma atividade de rede que já esteja ativa a pedido da pessoa.
+    func publishSpeed(_ test: CarModeActivityAttributes.SpeedTest?, finished: Bool = false) {
+        guard var state = shown, !paused, activity != nil else { return }
+        let now = ContinuousClock.now
+        if let test, !finished, test.phase == state.speedTest?.phase,
+           test.nextAt == state.speedTest?.nextAt, let lastSpeedUpdate,
+           lastSpeedUpdate.duration(to: now) < .seconds(1) { return }
+        clearSpeedTask?.cancel()
+        clearSpeedTask = nil
+        lastSpeedUpdate = now
+        state.speedTest = test
+        update(state)
+        if finished, test != nil {
+            clearSpeedTask = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(20)) } catch { return }
+                self?.publishSpeed(nil)
+            }
+        }
+    }
+
+    private func update(_ state: NetworkWatchActivityAttributes.ContentState) {
+        guard let activity, state != shown else { return }
         shown = state
-        Task { await activity.update(.init(state: state, staleDate: nil)) }
+        let previous = lastUpdate
+        lastUpdate = Task { [weak self] in
+            await previous?.value
+            guard !Task.isCancelled, self?.activity?.id == activity.id else { return }
+            await activity.update(.init(state: state, staleDate: nil))
+        }
     }
 
     private func refreshSample() {

@@ -7,6 +7,8 @@
 ¤ · ¤ MHz
 ¤ · PCI ¤
 CID ¤
+eNB
+gNB
 LCID ¤
 PCI ¤
 S¤
@@ -14,6 +16,9 @@ eNB
 ¤ Mbps
 ± ¤ Mbps
 ¤ ms
+↓¤ ↑¤ Mbps · ¤ ms
+¤ s
+¤ · ×¤ · ¤ s
 ¤ km/h
 — km/h
 ¤ · ¤ s
@@ -43,3 +48,6 @@ kB
 mobile-usage
 simServiceSlots
 usageSingleServiceToken
+
+[RAN VDF]
+[RAN NOS]

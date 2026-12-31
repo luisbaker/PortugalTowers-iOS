@@ -1,4 +1,4 @@
-// swiftc WidgetShared/WidgetSnapshot.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o /tmp/pt-refresh && /tmp/pt-refresh
+// swiftc WidgetShared/OfflineCell.swift WidgetShared/WidgetSnapshot.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o /tmp/pt-refresh && /tmp/pt-refresh
 // Argumentos opcionais /tmp/pt-refresh DerivedData/Checks/pto-check.pto --live
 // Só --live faz pedidos, com uma posição pública fixa de Lisboa.
 #if os(macOS)
@@ -8,6 +8,40 @@ import Foundation
 @main
 struct TowerRefreshChecks {
     static func main() async throws {
+        var plan = WidgetSnapshot.CarPlan()
+        precondition(plan.matches(count: 1, interval: 0))
+        precondition(!plan.matches(count: 1, interval: 60))
+        for expected in [2, 3, 5, 10, 1] {
+            plan.advance(count: true)
+            precondition(plan.matches(count: expected, interval: expected == 1 ? 0 : 60))
+        }
+        plan.advance(count: true)
+        for pause in [120, 300, 15, 30, 60] {
+            let old = plan.interval
+            plan.advance(count: false)
+            precondition(plan.matches(count: 2, interval: pause) && !plan.matches(count: 2, interval: old))
+        }
+        let legacy = try JSONDecoder().decode(WidgetSnapshot.self, from: Data("{}".utf8))
+        precondition(legacy.carTrip == nil && legacy.carPlan == nil)
+        var snapshot = legacy
+        snapshot.carTrip = "viagem"
+        snapshot.carPlan = plan
+        let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
+        precondition(decoded == snapshot && decoded.run == nil && decoded.confirmation == nil)
+        var pending = WidgetSnapshot.Confirmation(token: "teste", count: 2, interval: 60,
+                                                   wifi: true, expires: .now.addingTimeInterval(60))
+        precondition(pending.accepts("teste", for: nil, count: 2, interval: 60))
+        precondition(!pending.accepts("teste", for: "viagem", count: 2, interval: 60))
+        pending.trip = "viagem"
+        precondition(pending.accepts("teste", for: "viagem", count: 2, interval: 60))
+        precondition(!pending.accepts("teste", for: "outra", count: 2, interval: 60))
+        precondition(!pending.accepts("teste", for: "viagem", count: 3, interval: 60))
+        precondition(!pending.accepts("teste", for: "viagem", count: 2, interval: 30))
+        precondition(!pending.accepts("antigo", for: "viagem", count: 2, interval: 60))
+        plan.count = 999
+        precondition(!plan.matches(count: 999, interval: 60))
+        print("CarPlay — séries, intervalo, escolhas desatualizadas e compatibilidade da viagem OK")
+
         let now = Date.now
         func fix(age: Double = 0, accuracy: Double = 20) -> CLLocation {
             CLLocation(coordinate: .init(latitude: 38, longitude: -9), altitude: 0,

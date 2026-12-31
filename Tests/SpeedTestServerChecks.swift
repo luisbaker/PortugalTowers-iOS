@@ -31,6 +31,9 @@ struct SpeedTestServerChecks {
             precondition(server.downloadURL.path == "/download" && server.uploadURL.path == "/upload")
             let size = server.host == "speedtest-pcs1.meo.pt" ? 38_872_001 : 25_000_000
             precondition(server.downloadURL.query == "size=\(size)" && server.uploadURL.query == nil)
+            let config = SpeedTestConfig.forSeconds(15, server: server)
+            precondition(config.pingURL.absoluteString == "https://\(server.host):8080/download?size=1")
+            precondition(config.pingURL != config.downloadURL)
         }
 
         // Uma seleção já guardada continua a identificar o mesmo servidor.

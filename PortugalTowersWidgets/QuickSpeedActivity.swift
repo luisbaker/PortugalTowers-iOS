@@ -6,13 +6,29 @@ import WidgetKit
 struct SpeedActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: QuickSpeedAttributes.self) { context in
-            HStack(spacing: 12) {
-                symbol.font(.title)
-                readings(context)
-                stop(context)
+            ActivityPresentation {
+                if context.isStale {
+                    Label("Teste sem atualização", systemImage: "clock.badge.exclamationmark")
+                        .font(.subheadline.weight(.semibold))
+                } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 5) {
+                            symbol.font(.subheadline)
+                            Text(verbatim: context.state.title).font(.headline.bold())
+                        }
+                        Text(verbatim: context.state.subtitle)
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
+            } standard: {
+                HStack(spacing: 12) {
+                    symbol.font(.title)
+                    readings(context)
+                    stop(context)
+                }
+                .padding()
+                .activitySystemActionForegroundColor(.orange)
             }
-            .padding()
-            .activitySystemActionForegroundColor(.orange)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { symbol.font(.title2) }
@@ -34,6 +50,7 @@ struct SpeedActivityWidget: Widget {
             }
             .keylineTint(.orange)
         }
+        .supplementalActivityFamilies([.small])
     }
 
     private var symbol: some View {

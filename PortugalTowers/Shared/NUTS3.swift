@@ -77,9 +77,25 @@ nonisolated enum NUTS3 {
     /// Região de um concelho do continente (nil se o nome não for de um concelho).
     static func region(forMunicipality name: String) -> String? { index[fold(name)] }
 
+    /// O distrito pode ter o nome de um concelho de outra NUTS 3. Por exemplo,
+    /// Vila Nova de Milfontes fica no distrito de Beja e no concelho de Odemira.
+    static func mainlandRegion(city: String?, address: String?) -> String? {
+        func resolve(_ locality: String) -> String? {
+            let name = locality.trimmingCharacters(in: .whitespacesAndNewlines)
+            if fold(name) == fold("Vila Nova de Milfontes") { return region(forMunicipality: "Odemira") }
+            return region(forMunicipality: name)
+        }
+        // A linha do código postal costuma incluir o concelho ou a localidade.
+        // Nunca procurar por nomes soltos na rua nem usar a capital do distrito.
+        if let address,
+           let match = address.firstMatch(of: #/\b[0-9]{4}-[0-9]{3}[ \t]+([^,\r\n]+)/#),
+           let region = resolve(String(match.1)) { return region }
+        return city.flatMap(resolve)
+    }
+
     /// As ilhas resolvem-se pela posição: Lagoa e Calheta existem no continente e nas ilhas.
     static func islandRegion(lat: Double, lon: Double) -> String? {
-        if lon < -24 && lat > 36 && lat < 40.5 { return "Região Autónoma dos Açores" }
+        if (-31.5 ... -24.9).contains(lon) && lat > 36 && lat < 40.5 { return "Região Autónoma dos Açores" }
         if lon < -15 && lon > -17.5 && lat > 32 && lat < 33.5 { return "Região Autónoma da Madeira" }
         return nil
     }
@@ -88,13 +104,10 @@ nonisolated enum NUTS3 {
     @concurrent
     static func region(lat: Double, lon: Double) async -> String? {
         if let island = islandRegion(lat: lat, lon: lon) { return island }
+        guard (36.9 ... 42.2).contains(lat), (-9.6 ... -6.1).contains(lon) else { return nil }
         guard let request = MKReverseGeocodingRequest(location: CLLocation(latitude: lat, longitude: lon)),
               let item = try? await request.mapItems.first else { return nil }
-        let placemark = item.placemark
-        let candidates = [placemark.subAdministrativeArea, placemark.locality, item.addressRepresentations?.cityName]
-        for case let name? in candidates {
-            if let region = region(forMunicipality: name) { return region }
-        }
-        return nil
+        if let country = item.addressRepresentations?.region, country.identifier != "PT" { return nil }
+        return mainlandRegion(city: item.addressRepresentations?.cityName, address: item.address?.fullAddress)
     }
 }

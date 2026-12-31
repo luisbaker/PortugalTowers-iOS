@@ -119,18 +119,41 @@ nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
 
     var localCellId: Int? { CellIdentity.localCellId(cid: cid, enb: enb, technology: technology) }
     var sector: Int? { localCellId.flatMap(CellIdentity.sector) }
+
+    /// O CID só é único dentro de uma tecnologia e de uma rede. O id da tabela
+    /// no servidor também não corresponde ao id usado pela base offline.
+    struct Key: Hashable, Sendable {
+        let mcc: Int?
+        let mnc: Int?
+        let technology: String
+        let cid: Int
+    }
+
+    var key: Key { Key(mcc: mcc, mnc: mnc, technology: technology, cid: cid) }
+
+    static func merged(online: [Self], offline: [Self]) -> [Self] {
+        var known = Set<Key>()
+        // A ficha tem prioridade porque inclui medições e pode trazer o gNB.
+        return (online + offline).filter { known.insert($0.key).inserted }
+    }
 }
 
 /// Regras partilhadas pela ficha da antena e pelas células recentes da Comunidade.
 nonisolated enum CellIdentity {
     /// Local cell id: o que sobra da identidade da célula depois do eNB/gNB.
     static func localCellId(cid: Int, enb: Int?, technology: String) -> Int? {
-        if let enb, enb > 0 {
-            for divisor in [256, 4096, 16384, 65536, 262_144, 1_048_576] where cid / divisor == enb {
-                return cid % divisor
-            }
+        guard cid >= 0 else { return nil }
+        if technology.hasPrefix("4") || technology.hasPrefix("LTE") {
+            return cid < (1 << 28) ? cid & 0xFF : nil
         }
-        return technology.hasPrefix("4") || technology.hasPrefix("LTE") ? cid % 256 : nil
+        // O número de bits do gNB varia. Só inferir o CID local se a ficha
+        // identificar o gNB e o prefixo do NCI coincidir (22 a 32 bits).
+        guard technology.hasPrefix("5") || technology.hasPrefix("NR"),
+              cid < (1 << 36), let enb, enb > 0 else { return nil }
+        for shift in 4...14 where cid >> shift == enb {
+            return cid & ((1 << shift) - 1)
+        }
+        return nil
     }
 
     /// Setor físico S1/S2/S3 (regra comum aos 4 operadores portugueses; ver SectorLabel.kt no Android):
@@ -383,7 +406,7 @@ nonisolated struct RecentCell: Identifiable, Hashable, Sendable, Decodable {
     let pci: Int?
     let bandMHz: Int?
 
-    var id: String { "\(technology)-\(cid)" }
+    var id: String { "\(operatorName ?? "")-\(technology)-\(cid)" }
     var op: Operator? { operatorName.flatMap(Operator.init(apiName:)) }
     var localCellId: Int? { CellIdentity.localCellId(cid: cid, enb: enb, technology: technology) }
     /// Setor físico 1/2/3, igual à ficha da antena (nunca o local cell id em bruto).

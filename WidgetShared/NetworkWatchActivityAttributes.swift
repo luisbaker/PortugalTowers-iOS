@@ -15,5 +15,6 @@ nonisolated struct NetworkWatchActivityAttributes: ActivityAttributes {
         /// A tecnologia antes da última troca confirmada, para "4G → 5G NSA".
         var previousTechnology: String?
         var changedAt: Date?
+        var speedTest: CarModeActivityAttributes.SpeedTest?
     }
 }

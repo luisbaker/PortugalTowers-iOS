@@ -33,7 +33,7 @@ struct SettingsView: View {
                 } header: {
                     Text(verbatim: "Dynamic Island")
                 } footer: {
-                    Text("Quando sais da app, a ilha mostra o operador e a rede (5G, 4G…), sem som nem vibração. Atualiza quando te deslocas e precisa da localização «Sempre».")
+                    Text("Mostra o operador e a rede quando sais da app. Para atualizar em movimento, precisa da localização «Sempre». Toca em «Parar» no ecrã bloqueado ou na Dynamic Island expandida para desligar esta opção.")
                 }
                 permissionsSection
                 databaseSection

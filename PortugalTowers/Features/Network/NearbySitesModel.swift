@@ -42,28 +42,72 @@ final class NearbySitesModel {
     private(set) var hasLoaded = false
 
     @ObservationIgnored private var lastFetchCenter: CLLocation?
+    @ObservationIgnored private var requestCenter: CLLocation?
+    @ObservationIgnored private var latestLocation: CLLocation?
     @ObservationIgnored private var all: [Site] = []
+    @ObservationIgnored private var request: Task<[Site], Error>?
     private nonisolated static let radius: CLLocationDistance = 4000
     private let reloadDistance: CLLocationDistance = 250
 
-    func update(for location: CLLocation?, force: Bool = false) async {
-        guard let location, location.horizontalAccuracy >= 0 else { return }
+    /// Sem localização não há uma área válida para a lista de vizinhas.
+    func clear() {
+        request?.cancel()
+        request = nil
+        requestCenter = nil
+        latestLocation = nil
+        isLoading = false
+        lastFetchCenter = nil
+        all = []
+        sites = []
+        hasLoaded = false
+        error = nil
+    }
+
+    func covers(_ location: CLLocation) -> Bool {
+        guard let lastFetchCenter else { return false }
+        return lastFetchCenter.distance(from: location) < reloadDistance
+    }
+
+    func update(for location: CLLocation?, force: Bool = false, allowNetwork: Bool = true) async {
+        guard !Task.isCancelled else { return }
+        guard let location, CLLocationCoordinate2DIsValid(location.coordinate),
+              location.horizontalAccuracy >= 0 else { return clear() }
+        latestLocation = location
         sites = Self.ranked(all, from: location)
-        if !force, let last = lastFetchCenter, last.distance(from: location) < reloadDistance { return }
-        guard !isLoading else { return }
+        // Um novo ponto GPS na mesma área não deve interromper a atualização manual.
+        if !force, let center = requestCenter, let request, !request.isCancelled,
+           center.distance(from: location) < reloadDistance { return }
+        if request != nil {
+            request?.cancel()
+            request = nil
+            requestCenter = nil
+            isLoading = false
+        }
+        guard allowNetwork, force || !covers(location) else { return }
+        let box = BoundingBox(center: location.coordinate, radius: Self.radius + reloadDistance)
+        let loading = Task { try await APIClient.shared.sites(in: box) }
+        request = loading
+        requestCenter = location
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            if request == loading {
+                isLoading = false
+                request = nil
+                requestCenter = nil
+            }
+        }
         do {
-            let box = BoundingBox(center: location.coordinate, radius: Self.radius + reloadDistance)
-            let result = try await APIClient.shared.sites(in: box)
-            try Task.checkCancellation()
+            let result = try await withTaskCancellationHandler {
+                try await loading.value
+            } onCancel: { loading.cancel() }
+            guard !Task.isCancelled, request == loading else { return }
             all = result
-            sites = Self.ranked(result, from: location)
+            sites = Self.ranked(result, from: latestLocation ?? location)
             lastFetchCenter = location
             hasLoaded = true
             error = nil
         } catch {
-            if !Task.isCancelled { self.error = error.localizedDescription }
+            if !Task.isCancelled, request == loading { self.error = error.localizedDescription }
         }
     }
 

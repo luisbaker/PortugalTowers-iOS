@@ -92,13 +92,17 @@ final class RadioStatus: NSObject, CTTelephonyNetworkInfoDelegate {
         #endif
         let techs = telephony.serviceCurrentRadioAccessTechnology ?? [:]
         let dataID = telephony.dataServiceIdentifier
-        var services = Set(techs.keys)
+        var services = Set(techs.keys.filter { !$0.isEmpty })
         if let dataID, !dataID.isEmpty { services.insert(dataID) }
         let fresh = slots.update(services).map { line in
             SimLine(id: line.id, slot: line.slot, technology: Technology(radioAccess: techs[line.id]),
                     carriesData: line.id == dataID)
         }
         let active = fresh.first(where: \.carriesData)
+        if let previous = sims.first(where: \.carriesData),
+           previous.id != active?.id || previous.slot != active?.slot {
+            AppServices.settings.dataServiceDidChange()
+        }
         MobileTraffic.observe(id: active?.id, slot: active?.slot)
         if fresh != sims { sims = fresh }
     }

@@ -2,7 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// Dynamic Island e ecrã bloqueado do modo carro.
+/// Dynamic Island, ecrã bloqueado, CarPlay e Apple Watch no Modo carro.
 ///
 /// - Compacta: tecnologia à esquerda; à direita a antena (seta + distância) ou, durante um
 ///   speedtest, os Mbps ao vivo.
@@ -12,16 +12,20 @@ import WidgetKit
 struct CarModeLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CarModeActivityAttributes.self) { context in
-            LockScreenCarMode(attributes: context.attributes, state: context.state)
-                .padding(16)
-                .activityBackgroundTint(Color.black.opacity(0.55))
-                .activitySystemActionForegroundColor(.white)
+            ActivityPresentation {
+                SmallCarMode(attributes: context.attributes, state: context.state)
+            } standard: {
+                LockScreenCarMode(attributes: context.attributes, state: context.state)
+                    .padding(16)
+                    .activityBackgroundTint(Color.black.opacity(0.55))
+                    .activitySystemActionForegroundColor(.white)
+            }
         } dynamicIsland: { context in
             let state = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        (context.attributes.operatorName.map { Text($0) } ?? Text("Rede"))
+                        (context.attributes.carrier(for: state).name.map { Text($0) } ?? Text("Rede"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                         TechBadge(technology: state.technology, large: true)
@@ -66,6 +70,129 @@ struct CarModeLiveActivity: Widget {
             }
             .keylineTint(TechColor.of(state.technology))
         }
+        .supplementalActivityFamilies([.small])
+    }
+}
+
+// MARK: - CarPlay e Apple Watch
+
+/// O sistema escolhe a família dentro da vista da atividade. No CarPlay a atividade
+/// serve só para consulta. As ações ficam nos widgets interativos.
+struct ActivityPresentation<Small: View, Standard: View>: View {
+    @Environment(\.activityFamily) private var family
+    let small: Small
+    let standard: Standard
+
+    init(@ViewBuilder small: () -> Small, @ViewBuilder standard: () -> Standard) {
+        self.small = small()
+        self.standard = standard()
+    }
+
+    var body: some View {
+        if family == .small {
+            small
+                .fontDesign(.rounded)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+        } else {
+            standard
+        }
+    }
+}
+
+private struct SmallCarMode: View {
+    let attributes: CarModeActivityAttributes
+    let state: CarModeActivityAttributes.ContentState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 5) {
+                (state.speedTest?.onWiFi == true ? Text(verbatim: "Wi-Fi") :
+                    (attributes.carrier(for: state).name.map { Text(verbatim: $0) } ?? Text("Rede")))
+                    .font(.subheadline.weight(.semibold))
+                if state.speedTest?.onWiFi != true {
+                    (state.technology == "—" ? Text("Sem rede") : Text(verbatim: state.technology))
+                        .font(.headline.bold())
+                        .layoutPriority(1)
+                }
+                Spacer(minLength: 0)
+                if let test = state.speedTest {
+                    if let end = test.nextAt, test.phase == .done {
+                        Text(timerInterval: min(.now, end)...end, countsDown: true)
+                            .font(.caption.bold())
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 42)
+                    }
+                    SmallCarLatency(test: test)
+                }
+            }
+            if let test = state.speedTest {
+                SmallCarSpeed(test: test)
+            } else if state.towerDistance != nil {
+                HStack(spacing: 5) {
+                    Text("antena provável").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    if let bearing = state.towerBearing {
+                        Image(systemName: state.bearingIsRelative ? "location.north.fill" : "location.north.line.fill")
+                            .rotationEffect(.degrees(bearing))
+                            .accessibilityLabel(state.bearingIsRelative ? "Direção da antena" : "Direção da antena em relação ao norte")
+                    }
+                    Text(CarModeFormat.distance(state.towerDistance)).layoutPriority(1)
+                }
+                .font(.headline.bold())
+            } else {
+                LastChangeRow(state: state)
+            }
+        }
+    }
+}
+
+struct SmallCarLatency: View {
+    let test: CarModeActivityAttributes.SpeedTest
+
+    var body: some View {
+        if let ping = test.pingMs, ping.isFinite {
+            Text(verbatim: "\(ping.formatted(.number.precision(.fractionLength(0)))) ms")
+                .font(.subheadline.weight(.semibold))
+                .layoutPriority(2)
+        }
+    }
+}
+
+struct SmallCarSpeed: View {
+    let test: CarModeActivityAttributes.SpeedTest
+
+    var body: some View {
+        Group {
+            switch test.phase {
+            case .ping:
+                Label("A medir a latência…", systemImage: "waveform.path.ecg")
+            case .download, .upload, .done:
+                // Um único texto reduz a linha inteira mesmo com duas leituras de quatro dígitos.
+                let units = Text(verbatim: "Mbps").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                if test.phase == .done {
+                    Text("\(rate(test.downloadMbps, upload: false))  \(rate(test.uploadMbps, upload: true)) \(units)")
+                } else {
+                    Text("\(rate(test.liveMbps, upload: test.phase == .upload)) \(units)")
+                }
+            case .failed:
+                Text(test.interrupted == true ? "Teste interrompido" : "O teste falhou")
+            }
+        }
+        .font(.headline.bold())
+        .lineLimit(1)
+        .minimumScaleFactor(0.55)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func rate(_ mbps: Double?, upload: Bool) -> Text {
+        let arrow = Text(Image(systemName: upload ? "arrow.up" : "arrow.down"))
+            .foregroundStyle(upload ? Color.indigo : Color.blue)
+        return Text("\(arrow)\(CarModeFormat.mbps(mbps))")
     }
 }
 
@@ -81,10 +208,10 @@ private struct LockScreenCarMode: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Image(systemName: "car.fill")
-                        (attributes.operatorName.map { Text($0) } ?? Text("Modo carro"))
+                        (attributes.carrier(for: state).name.map { Text($0) } ?? Text("Modo carro"))
                     }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(attributes.operatorColorHex.map { Color(hex: $0) } ?? .secondary)
+                    .foregroundStyle(attributes.carrier(for: state).colorHex.map { Color(hex: $0) } ?? .secondary)
                     TechBadge(technology: state.technology, large: true)
                 }
                 Spacer()

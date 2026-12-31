@@ -1,4 +1,4 @@
-// swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory}.swift Tests/SiteDirectoryChecks.swift -o /tmp/pt-directory && /tmp/pt-directory
+// swiftc WidgetShared/OfflineCell.swift -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory}.swift Tests/SiteDirectoryChecks.swift -o /tmp/pt-directory && /tmp/pt-directory
 #if os(macOS)
 import Foundation
 import SwiftUI
@@ -57,7 +57,45 @@ private nonisolated final class DirectoryProtocol: URLProtocol, @unchecked Senda
 
 @main
 struct SiteDirectoryChecks {
+    private static func checkCellIdentity() throws {
+        // Torre 5103. A API publica 905217, 905220, 905223 para os CI 1, 4 e 7.
+        let rows = """
+        4G;268;01;1;8;3536;261;38;-9;;6300;5103;800
+        4G;268;01;4;8;3536;261;38;-9;;1300;5103;1800
+        4G;268;01;7;8;3536;417;38;-9;;2950;5103;2600
+        4G;268;03;1;8;3536;261;38;-9;;6300;5103;800
+        5G;268;01;3607953410;58140;XXX;343;38;-9;;154570;4533;700
+        4G;268;01;905217;8;3536;261;38;-9;;6300;5103;800
+        4G;268;01;-1;8;3536;261;38;-9;;6300;123;800
+        4G;268;01;1;8;1048576;261;38;-9;;6300;124;800
+        5G;268;01;68719476736;8;XXX;261;38;-9;;6300;125;800
+        """
+        let catalog = PtoParser.parse(Data(rows.utf8))
+        precondition(catalog.count == 2)
+        let site = catalog[5103]!.cells
+        precondition(site.prefix(3).map(\.cid) == [905217, 905220, 905223])
+        precondition(site.prefix(3).compactMap(\.localCellId) == [1, 4, 7])
+        let api = try JSONDecoder().decode(SiteCell.self, from: Data("""
+        {"id":16359,"enb_gnb_id":905217,"enb":3536,"technology":"4G","mcc":268,"mnc":1}
+        """.utf8))
+        let merged = SiteCell.merged(online: [api], offline: site)
+        precondition(merged.count == 4 && merged.first?.id == 16359)
+        precondition(merged.filter { $0.cid == 905217 }.count == 2)
+        let nr = catalog[4533]!.cells[0]
+        precondition(nr.cid == 3607953410 && nr.enb == nil && nr.localCellId == nil)
+        for shift in 4...14 {
+            let cid = (12345 << shift) + 13
+            precondition(CellIdentity.localCellId(cid: cid, enb: 12345, technology: "5G") == 13)
+        }
+        precondition(CellIdentity.localCellId(cid: 2916525, enb: 11392, technology: "4G") == 173)
+        precondition(CellIdentity.localCellId(cid: 3607953410, enb: 220212, technology: "5G") == 2)
+        precondition(CellIdentity.localCellId(cid: 3607953410, enb: 111, technology: "5G") == nil)
+    }
+
     static func main() async throws {
+        try checkCellIdentity()
+        precondition(AddressFormatter.tidy("[RAN VDF] R DA PRAIA") == "[RAN VDF] Rua da Praia")
+        precondition(AddressFormatter.tidy("[ran Nos] Rua de Cima") == "[RAN NOS] Rua de Cima")
         let url = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try DirectoryProtocol.initial.write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
@@ -94,6 +132,14 @@ struct SiteDirectoryChecks {
             let sites = PtoParser.parse(try Data(contentsOf: URL(fileURLWithPath: file)))
             precondition(!sites.isEmpty)
             print("Base real · \(sites.count) torres e \(sites.values.reduce(0) { $0 + $1.cellCount }) células")
+            for path in CommandLine.arguments.dropFirst(2) {
+                let detail = try JSONDecoder().decode(SiteDetail.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+                let offline = sites[detail.site.id]!.cells
+                let combined = SiteCell.merged(online: detail.cells, offline: offline)
+                precondition(Set(offline.map(\.key)) == Set(detail.cells.map(\.key)))
+                precondition(combined.count == detail.cells.count)
+                print("Torre \(detail.site.id) · \(detail.cells.count) API + \(offline.count) offline → \(combined.count) distintas")
+            }
         }
         print("Base offline OK · arranque, regresso, deduplicação, resposta igual, 304, manual, offline, HTML e 503")
     }

@@ -72,7 +72,7 @@ struct CommunityView: View {
                     Spacer()
                     if let mapped {
                         BigNumber(value: mapped.formatted(),
-                                  label: "com eNB/gNB · \(Self.percent(mapped, of: stats.totalSites))",
+                                  label: "com células · \(Self.percent(mapped, of: stats.totalSites))",
                                   alignment: .trailing)
                     }
                 }
@@ -83,7 +83,7 @@ struct CommunityView: View {
             Text("Torres mapeadas")
         } footer: {
             if let stats = model.stats.value {
-                Text("Uma torre conta como mapeada quando já tem pelo menos uma célula (eNB/gNB) confirmada pela comunidade. As restantes estão no mapa, mas ninguém mediu lá nenhuma célula. \(stats.sharedTowers.formatted()) mastros são partilhados por mais de um operador.")
+                Text("Uma torre conta como mapeada quando já tem pelo menos uma célula confirmada pela comunidade. As restantes estão no mapa, mas ninguém mediu lá nenhuma célula. \(stats.sharedTowers.formatted()) mastros são partilhados por mais de um operador.")
             }
         }
     }
@@ -125,7 +125,8 @@ struct CommunityView: View {
                 if region.enoughData {
                     summary
                 } else {
-                    summary + Text(verbatim: " ") + Text("Ainda há poucos locais medidos, por isso o resultado é provisório.")
+                    summary
+                    Text("Ainda há poucos locais medidos, por isso o resultado é provisório.")
                 }
             }
         }
@@ -138,7 +139,13 @@ struct CommunityView: View {
         Section {
             switch model.ranking {
             case .loading: LoadingRow()
-            case .failed(let message): RetryRow(message: message) { await model.load() }
+            case .failed(let message):
+                RetryRow(message: message) { await model.load() }
+                if model.regions.value != nil && model.userRegionRank == nil && model.regionalRanking == nil {
+                    NavigationLink(value: CommunityRoute.regions) {
+                        Label("Por região", systemImage: "map")
+                    }
+                }
             case .loaded(let response):
                 ForEach(response.ranking) { rank in
                     NavigationLink(value: CommunityRoute.ranking) { OperatorRankRow(rank: rank) }

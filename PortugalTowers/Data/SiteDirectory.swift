@@ -24,7 +24,7 @@ final class SiteDirectory {
     private(set) var checkedAt: Date?
     private(set) var refreshError: String?
 
-    /// Torres de cada operador com pelo menos uma célula confirmada (eNB/gNB conhecido).
+    /// Torres de cada operador com pelo menos uma célula na base offline.
     private(set) var mappedPerOperator: [Operator: Int] = [:]
 
     /// Número de antenas na base offline.
@@ -150,12 +150,11 @@ nonisolated enum PtoParser {
         text.enumerateLines { line, _ in
             // Dividir só em ';' — a morada tem vírgulas.
             let f = line.split(separator: ";", omittingEmptySubsequences: false)
-            guard f.count >= 12, let node = Int(f[11]) else { return }
+            guard let cell = OfflineCell(f) else { return }
+            let node = cell.node
             var a = acc[node, default: Acc()]
-            if let cid = Int(f[3]) {
-                a.cells.append(SiteCell(cid: cid, enb: Int(f[5]), technology: String(f[0]), mcc: Int(f[1]), mnc: Int(f[2]),
-                                        pci: Int(f[6]), arfcn: Int(f[10]), bandMHz: f.count >= 13 ? Int(f[12]) : nil, tac: Int(f[4])))
-            }
+            a.cells.append(SiteCell(cid: cell.cid, enb: cell.enb, technology: String(f[0]), mcc: 268, mnc: Int(f[2]),
+                                    pci: Int(f[6]), arfcn: Int(f[10]), bandMHz: f.count >= 13 ? Int(f[12]) : nil, tac: Int(f[4])))
             a.technologies.insert(String(f[0]))
             if let mnc = Int(f[2]), let op = Operator(mnc: mnc) { a.operators.insert(op) }
             if f.count >= 13, let band = Int(f[12]) { a.bands.insert(band) }
@@ -179,6 +178,16 @@ nonisolated enum PtoParser {
 nonisolated enum AddressFormatter {
     /// "R DAMIÃO DE GÓIS, 15 Amadora" → "Rua Damião de Góis, 15 Amadora"
     static func tidy(_ input: String) -> String {
+        // A indicação da partilha de rede não faz parte da rua.
+        let prefix = input.prefix(9).uppercased()
+        if prefix == "[RAN VDF]" || prefix == "[RAN NOS]" {
+            let street = input.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
+            return street.isEmpty ? prefix : prefix + " " + tidyStreet(street)
+        }
+        return tidyStreet(input)
+    }
+
+    private static func tidyStreet(_ input: String) -> String {
         // Limpar vírgulas repetidas e espaços ("Pátria,, Lisboa").
         var raw = input
         while raw.contains(",,") { raw = raw.replacingOccurrences(of: ",,", with: ",") }

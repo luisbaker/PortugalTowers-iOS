@@ -23,6 +23,13 @@ nonisolated struct CarModeActivityAttributes: ActivityAttributes {
         /// Fração do tempo da sessão passado em 5G (SA ou NSA), 0…1.
         var share5G: Double
         var speedTest: SpeedTest?
+        /// Ausente nas versões antigas. Uma atualização sem operador envia Carrier(nil, nil).
+        var carrier: Carrier? = nil
+    }
+
+    nonisolated struct Carrier: Codable, Hashable, Sendable {
+        var name: String?
+        var colorHex: UInt32?
     }
 
     nonisolated struct SpeedTest: Codable, Hashable, Sendable {
@@ -37,11 +44,16 @@ nonisolated struct CarModeActivityAttributes: ActivityAttributes {
         var count: Int?
         var nextAt: Date?
         var interrupted: Bool?
+        var onWiFi: Bool?
     }
 
     var operatorName: String?
     var operatorColorHex: UInt32?
     var startedAt: Date
+
+    func carrier(for state: ContentState) -> Carrier {
+        state.carrier ?? Carrier(name: operatorName, colorHex: operatorColorHex)
+    }
 }
 
 nonisolated enum CarModeFormat {

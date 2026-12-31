@@ -88,6 +88,7 @@ struct SitesMapView: View {
             .sheet(item: $selection) { site in
                 NavigationStack {
                     SiteDetailView(site: site, showsMap: false)
+                        .id(site.id)
                 }
                 .presentationDetents([.fraction(0.4), .large])
                 .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.4)))
@@ -227,9 +228,10 @@ struct ClusterPin: View {
                 .fill(RadialGradient(colors: [.white, Color(white: 0.86)], center: .init(x: 0.4, y: 0.35),
                                      startRadius: 0, endRadius: size * 0.5))
                 .padding(ring / 2)
-            Text(n.formatted())
+            Text(n.formatted(.number.grouping(.never)))
                 .font(.system(size: n < 100 ? 13 : 12, weight: .bold, design: .rounded))
                 .foregroundStyle(Color(white: 0.2))
+                .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(ring + 1)
         }

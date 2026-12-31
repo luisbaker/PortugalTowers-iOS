@@ -1,5 +1,4 @@
 import SwiftUI
-import PhotosUI
 import MapKit
 
 struct SiteDetailView: View {
@@ -7,15 +6,14 @@ struct SiteDetailView: View {
     /// Falso quando a ficha abre por cima do próprio mapa (não repetir o mapa).
     var showsMap = true
     @Environment(LocationService.self) private var location
-    @Environment(AppSettings.self) private var settings
     @Environment(SiteDirectory.self) private var directory
     @State private var detail: SiteDetail?
     @State private var photos: [CommunityPhoto] = []
+    @State private var photoLoad: PhotoLoad = .loading
+    @State private var photoRetry = 0
     @State private var error: String?
-    @State private var pickerItem: PhotosPickerItem?
-    @State private var uploadState: UploadState = .idle
-
-    nonisolated enum UploadState: Equatable { case idle, sending, sent, failed(String) }
+    @State private var photoSource: SitePhotoSource?
+    @State private var uploadState: SitePhotoStatus = .idle
 
     var body: some View {
         List {
@@ -86,10 +84,8 @@ struct SiteDetailView: View {
         }
         .sensoryFeedback(.success, trigger: uploadState == .sent)
         .task(id: site.id) { await load() }
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            Task { await upload(item) }
-        }
+        .task(id: "\(site.id)-\(photoRetry)") { await loadPhotos() }
+        .modifier(SitePhotoPicker(siteID: site.id, source: $photoSource, status: $uploadState))
     }
 
     private var shareURL: URL { URL(string: "https://portugaltowers.eu/torre/\(site.id)")! }
@@ -105,11 +101,10 @@ struct SiteDetailView: View {
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)
 
-                PhotosPicker(selection: $pickerItem, matching: .images) {
-                    ActionLabel(title: uploadState == .sending ? "A enviar…" : "Fotografar", symbol: "camera.fill")
+                photoMenu {
+                    ActionLabel(title: uploadState.progressTitle ?? "Fotografar", symbol: "camera.fill")
                 }
                 .buttonStyle(.glass)
-                .disabled(uploadState == .sending)
 
                 ShareLink(item: shareURL) {
                     ActionLabel(title: "Partilhar", symbol: "square.and.arrow.up")
@@ -126,18 +121,12 @@ struct SiteDetailView: View {
     }
 
     private var technologies: [String] {
-        let fromCells = Set(detail?.cells.map(\.technology) ?? [])
-        if !fromCells.isEmpty { return fromCells.sorted() }
-        if !site.technologies.isEmpty { return site.technologies.map { $0.uppercased() } }
-        return (directory.info[site.id]?.technologies ?? []).sorted()
+        Set((allCells.map(\.technology) + site.technologies).map { $0.uppercased() }).sorted()
     }
 
     /// Células da API, completadas com as da base offline que a API ainda não tem.
     private var allCells: [SiteCell] {
-        let api = detail?.cells ?? []
-        let known = Set(api.map(\.cid))
-        let offline = (directory.info[site.id]?.cells ?? []).filter { !known.contains($0.cid) }
-        return api + offline
+        SiteCell.merged(online: detail?.cells ?? [], offline: directory.info[site.id]?.cells ?? [])
     }
 
     private var cellCount: Int? {
@@ -154,13 +143,26 @@ struct SiteDetailView: View {
 
     // MARK: Fotografias
 
+    private func photoMenu<Content: View>(@ViewBuilder label: () -> Content) -> some View {
+        Menu {
+            Button("Fotografia via app", systemImage: "camera.fill") { photoSource = .camera }
+            Button("Galeria", systemImage: "photo.on.rectangle") { photoSource = .gallery }
+            Button("Ficheiros", systemImage: "folder") { photoSource = .files }
+        } label: {
+            label()
+        }
+        .menuOrder(.fixed)
+        .menuIndicator(.hidden)
+        .disabled(uploadState.progressTitle != nil || photoSource != nil)
+    }
+
     private var photosSection: some View {
         let symbol = uploadSymbol
         let label = uploadLabel
         return Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    PhotosPicker(selection: $pickerItem, matching: .images) {
+                    photoMenu {
                         VStack(spacing: 6) {
                             Image(systemName: symbol).font(.title2)
                             Text(label).font(.caption).multilineTextAlignment(.center)
@@ -168,14 +170,17 @@ struct SiteDetailView: View {
                         .frame(width: 110, height: 140)
                         .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .disabled(uploadState == .sending)
                     .accessibilityLabel("Adicionar fotografia")
 
                     ForEach(photos) { photo in
-                        AsyncImage(url: photo.url) { image in
-                            image.resizable().scaledToFill()
-                        } placeholder: {
-                            Rectangle().fill(.quaternary).overlay(ProgressView())
+                        AsyncImage(url: photo.url) { phase in
+                            switch phase {
+                            case .success(let image): image.resizable().scaledToFill()
+                            case .empty where photo.url != nil:
+                                Rectangle().fill(.quaternary).overlay(ProgressView())
+                            default:
+                                Rectangle().fill(.quaternary).overlay(Image(systemName: "exclamationmark.triangle"))
+                            }
                         }
                         .frame(width: 110, height: 140)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -196,10 +201,15 @@ struct SiteDetailView: View {
         } header: {
             Text("Fotografias")
         } footer: {
-            if case .failed(let message) = uploadState {
-                Text(message).foregroundStyle(Palette.warning)
-            } else if uploadState == .sent {
+            if uploadState == .sent {
                 Text("Fotografia enviada. Vai aparecer aqui depois de ser aprovada.")
+            } else if photoLoad == .failed {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Não foi possível carregar as fotografias.")
+                    Button("Tentar novamente") { photoRetry += 1 }
+                }
+            } else if photoLoad == .loading {
+                Text("A carregar…")
             } else if photos.isEmpty {
                 Text("Ainda ninguém fotografou esta antena.")
             }
@@ -208,6 +218,7 @@ struct SiteDetailView: View {
 
     private var uploadSymbol: String {
         switch uploadState {
+        case .preparing: "hourglass"
         case .sending: "arrow.up.circle"
         case .sent: "checkmark.circle"
         default: "camera"
@@ -215,11 +226,7 @@ struct SiteDetailView: View {
     }
 
     private var uploadLabel: LocalizedStringKey {
-        switch uploadState {
-        case .sending: "A enviar…"
-        case .sent: "Enviada"
-        default: "Adicionar"
-        }
+        uploadState.progressTitle ?? (uploadState == .sent ? "Enviada" : "Adicionar")
     }
 
     // MARK: Células
@@ -232,7 +239,7 @@ struct SiteDetailView: View {
                 Section {
                     ForEach(sectorGroups(group.cells), id: \.sector) { sg in
                         DisclosureGroup {
-                            ForEach(sg.cells) { CellRow(cell: $0) }
+                            ForEach(sg.cells, id: \.key) { CellRow(cell: $0) }
                         } label: {
                             SectorHeader(sector: sg.sector, cells: sg.cells)
                         }
@@ -299,38 +306,38 @@ struct SiteDetailView: View {
     }
 
     private func enbLine(_ cells: [SiteCell]) -> String {
-        let ids = Set(cells.compactMap(\.enb)).sorted()
-        guard !ids.isEmpty else { return "" }
-        return "eNB " + ids.map(String.init).joined(separator: ", ")
+        ["4G", "5G"].compactMap { technology -> String? in
+            let ids = Set(cells.filter { $0.technology == technology }.compactMap(\.enb)).sorted()
+            guard !ids.isEmpty else { return nil }
+            return (technology == "5G" ? "gNB" : "eNB") + " " + ids.map(String.init).joined(separator: ", ")
+        }.joined(separator: " · ")
     }
 
     // MARK: Dados
 
-    private func load() async {
-        async let detailResult = APIClient.shared.site(id: site.id)
-        async let photosResult = APIClient.shared.photos(siteID: site.id)
+    private enum PhotoLoad { case loading, loaded, failed }
+
+    private func loadPhotos() async {
+        photoLoad = .loading
+        photos = []
         do {
-            detail = try await detailResult
-            error = nil
+            let result = try await APIClient.shared.photos(siteID: site.id)
+            guard !Task.isCancelled else { return }
+            photos = result
+            photoLoad = .loaded
         } catch {
-            self.error = error.localizedDescription
+            if !Task.isCancelled { photoLoad = .failed }
         }
-        photos = (try? await photosResult) ?? []
     }
 
-    private func upload(_ item: PhotosPickerItem) async {
-        uploadState = .sending
-        defer { pickerItem = nil }
+    private func load() async {
         do {
-            guard let data = try await item.loadTransferable(type: Data.self),
-                  let jpeg = ImageCompressor.jpeg(from: data, maxBytes: 7_500_000) else {
-                uploadState = .failed(String(localized: "Não foi possível ler a imagem."))
-                return
-            }
-            try await APIClient.shared.uploadPhoto(siteID: site.id, jpeg: jpeg, nickname: settings.nickname)
-            uploadState = .sent
+            let result = try await APIClient.shared.site(id: site.id)
+            guard !Task.isCancelled else { return }
+            detail = result
+            error = nil
         } catch {
-            uploadState = .failed(error.localizedDescription)
+            if !Task.isCancelled { self.error = error.localizedDescription }
         }
     }
 
@@ -400,25 +407,6 @@ private struct CellRow: View {
 
     private func value(_ number: Int?) -> some View {
         Text(number.map(String.init) ?? "—").font(.footnote.monospacedDigit())
-    }
-}
-
-/// Reduz a imagem até caber no limite de 8 MB do servidor.
-enum ImageCompressor {
-    static func jpeg(from data: Data, maxBytes: Int) -> Data? {
-        guard let image = UIImage(data: data) else { return nil }
-        var quality: CGFloat = 0.85
-        var current = image
-        while true {
-            guard let out = current.jpegData(compressionQuality: quality) else { return nil }
-            if out.count <= maxBytes { return out }
-            if quality > 0.5 {
-                quality -= 0.15
-            } else {
-                let size = CGSize(width: current.size.width * 0.75, height: current.size.height * 0.75)
-                current = UIGraphicsImageRenderer(size: size).image { _ in current.draw(in: CGRect(origin: .zero, size: size)) }
-            }
-        }
     }
 }
 

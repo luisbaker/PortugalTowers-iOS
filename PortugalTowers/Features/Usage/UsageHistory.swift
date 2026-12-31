@@ -96,6 +96,8 @@ nonisolated struct UsageLine: Codable, Equatable, Sendable {
     let id: String
     let slot: Int
     var singleToken: UUID? = nil
+    // Impede atribuir a A o tráfego de uma passagem A → B → A entre amostras.
+    var dataServiceRevision = 0
 }
 
 nonisolated struct UsagePeriod: Identifiable, Equatable, Sendable {
@@ -128,10 +130,6 @@ nonisolated struct UsageHistory: Codable, Sendable {
         var sim2: Int64?
         var app1: Int64?
         var app2: Int64?
-
-        var minimum1: Int64 { max(sim1 ?? 0, app1 ?? 0) }
-        var minimum2: Int64 { max(sim2 ?? 0, app2 ?? 0) }
-        var total: Int64 { max(bytes, minimum1 + minimum2) }
 
         mutating func addApp(_ amount: Int64, slot: Int) {
             if slot == 1 { app1 = (app1 ?? 0) + amount }
@@ -186,7 +184,7 @@ nonisolated struct UsageHistory: Codable, Sendable {
         corrections[cycle] = amount.map { total in
             Adjustment(total: total, at: now, baseline: cycle.contains(now) ? days[calendar.startOfDay(for: now)] : nil)
         }
-        if cycle.contains(now), let last, now.timeIntervalSince(last.at) > 2 {
+        if amount != nil, cycle.contains(now), let last, now.timeIntervalSince(last.at) > 2 {
             self.last = nil // não voltar a somar o tráfego anterior a um acerto feito sem rede
         }
     }
@@ -218,11 +216,11 @@ nonisolated struct UsageHistory: Codable, Sendable {
         for (date, sample) in days where cycle.contains(date) {
             if let start, date < start { continue }
             let base = date == start ? adjustment?.baseline : nil
-            // O tráfego da app já pode estar incluído nos contadores globais.
-            // Recomeçar os mínimos no instante do acerto, antes de somar os dias.
-            let first = max(0, (sample.sim1 ?? 0) - (base?.minimum1 ?? 0), (sample.app1 ?? 0) - (base?.app1 ?? 0))
-            let second = max(0, (sample.sim2 ?? 0) - (base?.minimum2 ?? 0), (sample.app2 ?? 0) - (base?.app2 ?? 0))
-            let global = max(0, sample.bytes - (base?.total ?? 0))
+            // Primeiro calcular o delta de cada contador desde o acerto. O mínimo da app
+            // antes do acerto pode ser maior do que o contador do iPhone nesse instante.
+            let first = max(0, (sample.sim1 ?? 0) - (base?.sim1 ?? 0), (sample.app1 ?? 0) - (base?.app1 ?? 0))
+            let second = max(0, (sample.sim2 ?? 0) - (base?.sim2 ?? 0), (sample.app2 ?? 0) - (base?.app2 ?? 0))
+            let global = max(0, sample.bytes - (base?.bytes ?? 0))
             var value = sum ?? Day()
             value.bytes += max(global, first + second)
             value.sim1 = (value.sim1 ?? 0) + first

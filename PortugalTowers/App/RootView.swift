@@ -77,17 +77,23 @@ struct RootView: View {
         }
         .task(id: nearbyTrigger) {
             let trigger = nearbyTrigger
+            if trigger.denied {
+                nearby.clear()
+                WidgetUpdates.shared.select(trigger.network, denied: true)
+                return
+            }
             guard trigger.active else { return }
-            WidgetUpdates.shared.select(trigger.network, denied: trigger.denied)
-            guard !trigger.denied else { return }
+            WidgetUpdates.shared.select(trigger.network, denied: false)
             for await fix in Observations({ location.location }) {
                 guard !Task.isCancelled else { return }
                 if let fix {
-                    await nearby.update(for: fix)
+                    await nearby.update(for: fix, allowNetwork: trigger.allowNetwork)
                     guard !Task.isCancelled else { return }
                     if let counts = WidgetSiteCounts.nearby(in: nearby, location: fix, operator: trigger.network) {
                         WidgetUpdates.shared.nearby(counts)
                     }
+                } else {
+                    nearby.clear()
                 }
             }
         }
@@ -135,8 +141,9 @@ struct RootView: View {
     }
 
     private var nearbyTrigger: NearbyTrigger {
-        let line = radio.sims.first(where: \.carriesData) ?? radio.sims.first
-        return NearbyTrigger(active: scenePhase == .active && !speedTest.isBusy, denied: location.isDenied,
+        let line = radio.sims.first(where: \.carriesData) ?? (radio.sims.count == 1 ? radio.sims.first : nil)
+        return NearbyTrigger(active: scenePhase == .active, denied: location.isDenied,
+                             allowNetwork: !speedTest.isBusy || speedTest.nextTestAt != nil,
                              network: line.flatMap { settings.operatorFor(slot: $0.slot) })
     }
 }
@@ -144,6 +151,7 @@ struct RootView: View {
 private struct NearbyTrigger: Equatable {
     let active: Bool
     let denied: Bool
+    let allowNetwork: Bool
     let network: Operator?
 }
 

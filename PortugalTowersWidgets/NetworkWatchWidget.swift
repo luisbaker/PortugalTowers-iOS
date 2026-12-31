@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -7,17 +8,22 @@ import WidgetKit
 struct NetworkWatchLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: NetworkWatchActivityAttributes.self) { context in
-            HStack(spacing: 12) {
-                WatchOperatorDisc(state: context.state, size: 30)
-                VStack(alignment: .leading, spacing: 1) {
-                    WatchTechnology(technology: context.state.technology, large: true)
-                    WatchLastChange(state: context.state)
+            ActivityPresentation {
+                SmallNetworkWatch(state: context.state)
+            } standard: {
+                HStack(spacing: 12) {
+                    WatchOperatorDisc(state: context.state, size: 30)
+                    VStack(alignment: .leading, spacing: 1) {
+                        WatchTechnology(technology: context.state.technology, large: true)
+                        WatchLastChange(state: context.state)
+                    }
+                    Spacer(minLength: 0)
+                    stopButton(context.activityID)
                 }
-                Spacer(minLength: 0)
+                .padding(16)
+                .activityBackgroundTint(Color.black.opacity(0.55))
+                .activitySystemActionForegroundColor(.white)
             }
-            .padding(16)
-            .activityBackgroundTint(Color.black.opacity(0.55))
-            .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -32,6 +38,9 @@ struct NetworkWatchLiveActivity: Widget {
                     }
                     .padding(.leading, 4)
                 }
+                DynamicIslandExpandedRegion(.trailing) {
+                    stopButton(context.activityID)
+                }
                 DynamicIslandExpandedRegion(.bottom) {
                     WatchLastChange(state: context.state)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -45,6 +54,63 @@ struct NetworkWatchLiveActivity: Widget {
                 Text(verbatim: WatchTechnology.short(context.state.technology))
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(WatchTechnology.color(context.state.technology))
+            }
+        }
+        .supplementalActivityFamilies([.small])
+    }
+
+    private func stopButton(_ id: String) -> some View {
+        Button(intent: StopNetworkWatchIntent(activityID: id)) {
+            Label("Parar", systemImage: "stop.fill")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .tint(.orange)
+        .accessibilityLabel("Parar monitorização da rede")
+    }
+}
+
+private struct SmallNetworkWatch: View {
+    let state: NetworkWatchActivityAttributes.ContentState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 5) {
+                if state.speedTest?.onWiFi == true {
+                    Image(systemName: "wifi")
+                    Text(verbatim: "Wi-Fi").font(.headline)
+                } else {
+                    if state.speedTest == nil {
+                        WatchOperatorDisc(state: state, size: 18).accessibilityHidden(true)
+                    }
+                    (state.operatorName.map { Text(verbatim: $0) } ?? Text("Rede"))
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 0)
+                    (state.technology == "—" ? Text("Sem rede") : Text(verbatim: state.technology))
+                        .font(.headline.bold())
+                        .layoutPriority(1)
+                }
+                if let test = state.speedTest {
+                    Spacer(minLength: 0)
+                    SmallCarLatency(test: test)
+                }
+            }
+            if let test = state.speedTest {
+                SmallCarSpeed(test: test)
+            } else if let previous = state.previousTechnology, let at = state.changedAt {
+                HStack(spacing: 4) {
+                    Text(verbatim: previous)
+                    Image(systemName: "arrow.right").font(.caption2)
+                    Text(verbatim: state.technology)
+                    Spacer(minLength: 0)
+                    Text(at, style: .relative).multilineTextAlignment(.trailing)
+                }
+                .font(.caption.weight(.semibold))
+            } else {
+                Text("Sem trocas de rede").font(.caption.weight(.medium)).foregroundStyle(.secondary)
             }
         }
     }

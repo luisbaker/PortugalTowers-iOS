@@ -23,18 +23,27 @@ struct QuickSpeedIntent: LiveActivityIntent {
 
     @Parameter(title: "Testes") var count: Int
     @Parameter(title: "Intervalo") var interval: Int
+    @Parameter(title: "Confirmação", default: "") var approval: String
 
     init() {}
-    init(count: Int, interval: Int) {
+    init(count: Int, interval: Int, approval: String = "") {
         self.count = count
         self.interval = interval
+        self.approval = approval
     }
 
     @MainActor
     func perform() async throws -> some IntentResult {
         #if !PT_WIDGET
         if #unavailable(iOS 27) {
-            await QuickSpeedSession.run(count: count, interval: interval)
+            if CarModeModel.active != nil {
+                if let ticket = await WidgetSpeedRunner.prepare(count: count, interval: interval, approval: approval),
+                   !WidgetSpeedRunner.startInCar(ticket, count: count, interval: interval) {
+                    WidgetSpeedRunner.cancel(ticket.token, expired: false)
+                }
+            } else if approval.isEmpty {
+                await QuickSpeedSession.run(count: count, interval: interval)
+            }
         }
         #endif
         return .result()
@@ -71,6 +80,7 @@ private enum QuickSpeedSession {
         if let current, token.isEmpty || current == token {
             WidgetSpeedRunner.stop()
         } else {
+            if !token.isEmpty { WidgetSpeedRunner.cancel(token, expired: false) }
             for panel in Panel.activities where token.isEmpty || panel.attributes.token == token {
                 await panel.end(nil, dismissalPolicy: .immediate)
             }

@@ -97,6 +97,14 @@ struct NearbyWidget: Widget {
     }
 }
 
+// O CarPlay e o modo Em espera podem mostrar o widget pequeno sem o fundo da app.
+// Usar o contexto visual fornecido pelo sistema, nunca para autorizar uma ação.
+private extension EnvironmentValues {
+    var widgetOnDashboard: Bool {
+        widgetFamily == .systemSmall && !showsWidgetContainerBackground && widgetRenderingMode == .fullColor
+    }
+}
+
 private enum WidgetColors {
     static let action = Color(uiColor: .init { traits in
         traits.userInterfaceStyle == .dark
@@ -160,6 +168,15 @@ struct SpeedWidgetView: View {
     var tests = 3
     var interval = 5
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetOnDashboard) private var dashboard
+    // O CarPlay também pode manter o fundo do widget. Durante a autorização, todos os
+    // widgets pequenos do mesmo iPhone controlam a mesma viagem.
+    private var trip: String? { small ? data.carTrip : nil }
+    private var canConfigure: Bool {
+        trip != nil && data.carPlan != nil && (data.run?.expires ?? .distantPast) <= date
+            && (data.confirmation?.expires ?? .distantPast) <= date
+    }
+    private var buttonColor: Color { dashboard ? .blue : WidgetColors.primaryButton }
     private var small: Bool { family == .systemSmall }
     private var note: String? {
         if let run = data.run, run.expires <= date { return String(localized: "Sem atualização do teste") }
@@ -173,21 +190,85 @@ struct SpeedWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: small ? 1 : 3) {
-            WidgetTitle(symbol: "gauge.with.dots.needle.67percent", text: showingResult ? "Último teste" : "Velocidade",
-                        trailing: small || !showingResult ? nil : data.speed?.network)
+            if canConfigure, let trip, let plan = data.carPlan {
+                carControls(trip, plan: plan)
+            } else {
+                standardControls
+            }
+        }
+        .containerBackground(for: .widget) { WidgetSurface() }
+    }
+
+    @ViewBuilder private func carControls(_ trip: String, plan: WidgetSnapshot.CarPlan) -> some View {
+        if let note {
+            status(note)
+        } else if let result = data.speed {
+            let down = result.download.formatted(.number.precision(.fractionLength(0)).grouping(.never))
+            let up = result.upload.formatted(.number.precision(.fractionLength(0)).grouping(.never))
+            Text("Último teste").font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+            Text(verbatim: "↓\(down) ↑\(up) Mbps · \(Int(result.ping.rounded())) ms")
+                .font(.subheadline.monospacedDigit().bold()).lineLimit(1).minimumScaleFactor(0.65)
+                .privacySensitive()
+        } else {
+            Label("Modo carro", systemImage: "steeringwheel").font(.subheadline.bold())
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }
+        Spacer(minLength: 0)
+        HStack(spacing: 5) {
+            Button(intent: AdjustCarSpeedIntent(trip: trip, changeCount: true)) {
+                Text(verbatim: "×\(plan.count)").frame(maxWidth: .infinity, minHeight: 28)
+            }
+            .accessibilityLabel("Testes").accessibilityValue(Text(verbatim: "\(plan.count)"))
+            Button(intent: AdjustCarSpeedIntent(trip: trip, changeCount: false)) {
+                HStack(spacing: 2) {
+                    Image(systemName: "timer")
+                    let pause = Duration.seconds(plan.pause).formatted(.units(allowed: [.minutes, .seconds], width: .narrow))
+                    Text(verbatim: plan.count == 1 ? "–" : pause)
+                }.frame(maxWidth: .infinity, minHeight: 28)
+            }
+            .disabled(plan.count == 1)
+            .accessibilityLabel("Intervalo")
+            .accessibilityValue(Text(verbatim: "\(plan.interval) s"))
+        }
+        .font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.68)
+        .buttonStyle(.bordered).controlSize(.small)
+        Spacer(minLength: 0)
+        testButton(plan.count, interval: plan.interval) {
+            Label("Iniciar", systemImage: "play.fill").font(.subheadline.bold())
+                .frame(maxWidth: .infinity, minHeight: 28).lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .buttonStyle(.borderedProminent).tint(buttonColor).controlSize(.small)
+    }
+
+    @ViewBuilder private var standardControls: some View {
+        Group {
+            if dashboard, showingResult, let test = data.speed {
+                if let note { status(note) }
+                else {
+                    HStack(spacing: 4) {
+                        Text("Último teste").fontWeight(.semibold)
+                        Spacer(minLength: 0)
+                        Text(test.date, style: .relative).foregroundStyle(.secondary)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.75).font(.caption)
+                }
+            } else {
+                WidgetTitle(symbol: "gauge.with.dots.needle.67percent", text: showingResult ? "Último teste" : "Velocidade",
+                            trailing: small || !showingResult ? nil : data.speed?.network)
+            }
             Spacer(minLength: 0)
             if let run = data.run, run.expires > date {
-                Text(run.label).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-                Text("Teste \(run.test) de \(run.count)").font(.caption).foregroundStyle(.secondary)
+                Text(run.label).font(dashboard ? .title3.bold() : .headline).lineLimit(1).minimumScaleFactor(0.7)
+                Text("Teste \(run.test) de \(run.count)").font(dashboard ? .subheadline : .caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 if #available(iOS 27, *) {
                     Button(intent: StopSpeedTestIntent(token: run.token)) { stopLabel }
-                        .buttonStyle(.borderedProminent).tint(.red).controlSize(.small)
+                        .buttonStyle(.borderedProminent).tint(.red).controlSize(dashboard ? .regular : .small)
                 } else {
-                    Button(intent: StopQuickSpeedIntent()) { stopLabel }
-                        .buttonStyle(.borderedProminent).tint(.red).controlSize(.small)
+                    Button(intent: StopQuickSpeedIntent(token: run.token)) { stopLabel }
+                        .buttonStyle(.borderedProminent).tint(.red).controlSize(dashboard ? .regular : .small)
                 }
-            } else if #available(iOS 27, *), let ask = data.confirmation, ask.expires > date {
+            } else if let ask = data.confirmation, ask.expires > date {
                 let pause = Duration.seconds(ask.interval).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
                 (ask.count == 1 ? Text("Teste em Wi-Fi")
                     : ask.interval == 0 ? Text("\(ask.count) testes · sem pausa") : Text("\(ask.count) testes · pausa \(pause)"))
@@ -196,13 +277,18 @@ struct SpeedWidgetView: View {
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 HStack(spacing: 5) {
-                    Button(intent: StopSpeedTestIntent(token: ask.token)) {
-                        Image(systemName: "xmark").font(.caption.bold())
+                    Group {
+                        if #available(iOS 27, *) {
+                            Button(intent: StopSpeedTestIntent(token: ask.token)) { cancelLabel }
+                        } else {
+                            Button(intent: StopQuickSpeedIntent(token: ask.token)) { cancelLabel }
+                        }
                     }.accessibilityLabel("Cancelar").buttonStyle(.bordered)
-                    Button(intent: StartSpeedTestIntent(count: ask.count, interval: ask.interval, approval: ask.token)) {
+                    testButton(ask.count, interval: ask.interval, approval: ask.token) {
                         Text("Confirmar").font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
-                    }.buttonStyle(.borderedProminent).tint(WidgetColors.primaryButton)
-                }.controlSize(.small)
+                            .frame(maxWidth: dashboard ? .infinity : nil, minHeight: dashboard ? 26 : nil)
+                    }.buttonStyle(.borderedProminent).tint(buttonColor)
+                }.controlSize(dashboard ? .regular : .small)
             } else {
                 if let test = data.speed {
                     if small {
@@ -214,7 +300,7 @@ struct SpeedWidgetView: View {
                     NoData(message: "Mede a velocidade da rede ativa.")
                 }
                 Spacer(minLength: 0)
-                if small {
+                if small && !(dashboard && showingResult) {
                     if let note { status(note) }
                     else if let test = data.speed { ReadingTime(date: test.date) }
                 }
@@ -226,24 +312,32 @@ struct SpeedWidgetView: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    if #available(iOS 27, *) {
-                        Button(intent: StartSpeedTestIntent(count: 1, interval: 0)) { singleLabel }
-                            .buttonStyle(.borderedProminent).tint(WidgetColors.primaryButton)
-                        if tests > 1 {
-                            Button(intent: StartSpeedTestIntent(count: tests, interval: interval)) { seriesLabel }
-                                .buttonStyle(.bordered).tint(WidgetColors.action)
-                        }
-                    } else {
-                        Button(intent: QuickSpeedIntent(count: 1, interval: 0)) { singleLabel }
-                            .buttonStyle(.borderedProminent).tint(WidgetColors.primaryButton)
-                        Button(intent: QuickSpeedIntent(count: 2, interval: 0)) { seriesLabel }
-                            .buttonStyle(.bordered).tint(WidgetColors.action)
+                    testButton(1, interval: 0) { singleLabel }
+                        .buttonStyle(.borderedProminent).tint(buttonColor)
+                    if tests > 1 {
+                        testButton(tests, interval: interval) { seriesLabel }
+                            .buttonStyle(.bordered).tint(dashboard ? .primary : WidgetColors.action)
                     }
                 }
-                .controlSize(.small)
+                .controlSize(dashboard ? .regular : .small)
             }
         }
-        .containerBackground(for: .widget) { WidgetSurface() }
+    }
+
+    @ViewBuilder private func testButton<Content: View>(_ count: Int, interval: Int, approval: String = "",
+                                                        @ViewBuilder label: () -> Content) -> some View {
+        if let trip = approval.isEmpty ? trip : data.confirmation?.trip {
+            Button(intent: CarSpeedIntent(trip: trip, count: count, interval: interval, approval: approval), label: label)
+        } else if #available(iOS 27, *) {
+            Button(intent: StartSpeedTestIntent(count: count, interval: interval, approval: approval), label: label)
+        } else {
+            Button(intent: QuickSpeedIntent(count: count, interval: interval, approval: approval), label: label)
+        }
+    }
+
+    private var cancelLabel: some View {
+        Image(systemName: "xmark").font(dashboard ? .body.bold() : .caption.bold())
+            .frame(minHeight: dashboard ? 26 : nil)
     }
 
     private func status(_ text: String) -> some View {
@@ -251,14 +345,17 @@ struct SpeedWidgetView: View {
     }
 
     private var stopLabel: some View {
-        Label("Parar", systemImage: "stop.fill").font(.caption.bold())
+        Label("Parar", systemImage: "stop.fill").font(dashboard ? .body.bold() : .caption.bold())
+            .frame(maxWidth: dashboard ? .infinity : nil, minHeight: dashboard ? 26 : nil)
     }
 
     private var singleLabel: some View {
         HStack(spacing: 4) {
             Image(systemName: "play.fill")
             if !small || tests == 1 { Text("Iniciar") }
-        }.font(.caption.bold()).accessibilityLabel("Iniciar teste na rede ativa")
+        }.font(dashboard ? .body.bold() : .caption.bold())
+            .frame(maxWidth: dashboard ? .infinity : nil, minHeight: dashboard ? 26 : nil)
+            .accessibilityLabel("Iniciar teste na rede ativa")
     }
 
     private var seriesLabel: some View {
@@ -266,7 +363,8 @@ struct SpeedWidgetView: View {
             Image(systemName: "repeat")
             (small ? Text(verbatim: "×\(tests)") : Text("Série ×\(tests)"))
         }
-        .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
+        .font(dashboard ? .subheadline.bold() : .caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
+        .frame(maxWidth: dashboard ? .infinity : nil, minHeight: dashboard ? 26 : nil)
         .accessibilityLabel("Série de \(tests) testes, intervalo de \(interval) segundos")
     }
 
@@ -282,9 +380,10 @@ struct SpeedWidgetView: View {
         return Group {
             if small {
                 HStack(spacing: 4) {
-                    Image(systemName: symbol).foregroundStyle(color).frame(width: 14)
-                    Text(number).font(.system(.subheadline, design: .rounded, weight: .bold)).monospacedDigit()
-                    Text(unit).font(.caption2).foregroundStyle(.secondary)
+                    Image(systemName: symbol).foregroundStyle(dashboard ? .primary : color).frame(width: 14)
+                    Text(number).font(.system(dashboard ? .headline : .subheadline, design: .rounded, weight: .bold)).monospacedDigit()
+                    if dashboard { Spacer(minLength: 0) }
+                    Text(unit).font(dashboard ? .caption.bold() : .caption2).foregroundStyle(.secondary)
                 }.font(.caption.weight(.bold))
             } else {
                 VStack(alignment: .leading, spacing: 0) {
@@ -299,35 +398,39 @@ struct SpeedWidgetView: View {
         }
         .lineLimit(1).minimumScaleFactor(0.65)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(title) + Text(verbatim: " \(number) \(unit)"))
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(verbatim: "\(number) \(unit)"))
     }
 }
 
 struct NationalWidgetView: View {
     let data: WidgetSnapshot
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetOnDashboard) private var dashboard
     private var small: Bool { family == .systemSmall }
     var body: some View {
         VStack(alignment: .leading, spacing: small ? 1 : 4) {
             HStack(spacing: 2) {
                 WidgetTitle(symbol: "antenna.radiowaves.left.and.right", text: small ? "Portugal" : "Antenas em Portugal")
-                Button(intent: RefreshNationalIntent()) { refreshLabel(small: small) }
+                Button(intent: RefreshNationalIntent()) { refreshLabel(small: small, dashboard: dashboard) }
                     .accessibilityLabel("Atualizar antenas em Portugal")
-                    .buttonStyle(.bordered).controlSize(.small).tint(WidgetColors.action)
+                    .buttonStyle(.bordered).controlSize(dashboard ? .regular : .small)
+                    .tint(dashboard ? .primary : WidgetColors.action)
             }
             Spacer(minLength: 0)
             if data.total != nil || data.mapped != nil {
                 if small {
-                    towerNumber(data.total, title: "Antenas", compact: true)
+                    towerNumber(data.total, title: "Antenas", compact: !dashboard)
                     Text("\(count(data.mapped)) mapeadas")
-                        .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .font(dashboard ? .subheadline.bold() : .caption.weight(.semibold))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
                     HStack {
                         towerNumber(data.total, title: "Antenas")
                         towerNumber(data.mapped, title: "Mapeadas")
                     }
                 }
-                if let total = data.total, let mapped = data.mapped, total > 0, mapped <= total,
+                if !dashboard, let total = data.total, let mapped = data.mapped, total > 0, mapped <= total,
                    !small || data.nationalMessage == nil {
                     HStack(spacing: 6) {
                         ProgressView(value: Double(mapped), total: Double(total)).tint(WidgetColors.action)
@@ -367,20 +470,42 @@ struct NearbyWidgetView: View {
     let data: WidgetSnapshot
     let date: Date
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetOnDashboard) private var dashboard
     private var small: Bool { family == .systemSmall }
 
     var body: some View {
         VStack(alignment: .leading, spacing: small ? 1 : 4) {
             HStack(spacing: 2) {
-                WidgetTitle(symbol: "location.fill", text: "Por perto", trailing: small ? nil : data.selectedNetwork ?? data.nearby?.network)
-                Button(intent: RefreshNearbyIntent()) { refreshLabel(small: small) }
+                if dashboard, let network = data.nearby?.network ?? data.selectedNetwork {
+                    Label { Text(verbatim: network) } icon: { Image(systemName: "antenna.radiowaves.left.and.right") }
+                        .font(.headline).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+                    Spacer(minLength: 0)
+                } else {
+                    WidgetTitle(symbol: "location.fill", text: "Por perto", trailing: small ? nil : data.selectedNetwork ?? data.nearby?.network)
+                }
+                Button(intent: RefreshNearbyIntent()) { refreshLabel(small: small, dashboard: dashboard) }
                     .accessibilityLabel("Atualizar antenas próximas por GPS")
-                    .buttonStyle(.bordered).controlSize(.small).tint(WidgetColors.action)
+                    .buttonStyle(.bordered).controlSize(dashboard ? .regular : .small)
+                    .tint(dashboard ? .primary : WidgetColors.action)
             }
             Spacer(minLength: 0)
             if let nearby = data.nearby {
                 VStack(alignment: .leading, spacing: small ? 1 : 4) {
-                    if small {
+                    if dashboard {
+                        HStack(spacing: 6) {
+                            towerNumber(nearby.close, title: "Até 1 km", compact: true)
+                            towerNumber(nearby.area, title: "Até 4 km", compact: true)
+                        }
+                        if let meters = nearby.nearestMeters, date.timeIntervalSince(nearby.date) < 1800,
+                           data.nearbyMessage == nil {
+                            let distance = Measurement(value: Double(meters), unit: UnitLength.meters)
+                            Label {
+                                Text(distance.formatted(.measurement(width: .abbreviated, usage: .asProvided)))
+                                    .monospacedDigit()
+                            } icon: { Image(systemName: "location.fill") }
+                            .font(.subheadline.bold()).lineLimit(1)
+                        }
+                    } else if small {
                         towerNumber(nearby.close, title: "Até 1 km · \(nearby.network)", compact: true)
                         Text("\(nearby.area) até 4 km").font(.caption.weight(.semibold))
                     } else {
@@ -441,11 +566,12 @@ struct NearbyWidgetView: View {
     }
 }
 
-private func refreshLabel(small: Bool) -> some View {
+private func refreshLabel(small: Bool, dashboard: Bool) -> some View {
     HStack(spacing: 3) {
         Image(systemName: "arrow.clockwise")
         if !small { Text("Atualizar") }
-    }.font(.caption.bold()).lineLimit(1).fixedSize()
+    }.font(dashboard ? .body.bold() : .caption.bold()).lineLimit(1).fixedSize()
+        .frame(minHeight: dashboard ? 26 : nil)
 }
 
 private func widgetWarning(_ text: String) -> some View {

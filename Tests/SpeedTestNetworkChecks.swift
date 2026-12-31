@@ -23,8 +23,16 @@ struct SpeedTestNetworkChecks {
         let cancelled = URLError(.cancelled)
         let partialDownload = try TransferStream.accepted(status: 206, countsDownload: true, error: cancelled)
         let partialUpload = try TransferStream.accepted(status: 200, countsDownload: false, error: cancelled)
-        let completedUpload = try TransferStream.accepted(status: 204, countsDownload: false, error: nil)
+        let completedUpload = try TransferStream.accepted(status: 204, countsDownload: false, error: nil,
+                                                          sent: 16384, expected: 16384)
+        let earlyResponse = try TransferStream.accepted(status: 200, countsDownload: false, error: nil,
+                                                        sent: 512, expected: 16384)
+        let noBody = try TransferStream.accepted(status: 200, countsDownload: false, error: nil,
+                                                 sent: 0, expected: 16384)
+        let cancelledAfterSend = try TransferStream.accepted(status: 200, countsDownload: false, error: cancelled,
+                                                             sent: 16384, expected: 16384)
         precondition(partialDownload && !partialUpload && completedUpload)
+        precondition(!earlyResponse && !noBody && !cancelledAfterSend)
         for download in [true, false] {
             do {
                 _ = try TransferStream.accepted(status: 503, countsDownload: download, error: download ? cancelled : nil)

@@ -34,7 +34,7 @@ enum WidgetSiteCounts {
     /// Preserva a diferença entre não ter dados fiáveis e ter procurado sem encontrar torres.
     static func nearby(in model: NearbySitesModel, location: CLLocation?, operator op: Operator?,
                        now: Date = .now) -> Nearby? {
-        guard let op, let location, model.hasLoaded, !model.isLoading, model.error == nil,
+        guard let op, let location, model.hasLoaded, !model.isLoading, model.error == nil, model.covers(location),
               CLLocationCoordinate2DIsValid(location.coordinate),
               (0...1000).contains(location.horizontalAccuracy),
               (-5...300).contains(now.timeIntervalSince(location.timestamp)) else { return nil }

@@ -16,6 +16,8 @@ struct CarModeView: View {
     @State private var showChanges = false
     @State private var showSeries = false
     @State private var showServers = false
+    @State private var showCarPlay = false
+    @State private var allowCarTests = false
     @State private var confirmWiFi = false
 
     private var compact: Bool { verticalSizeClass == .compact }
@@ -36,8 +38,11 @@ struct CarModeView: View {
                     }
                 } else {
                     topBar
-                    HStack {
-                        TowerLegendButton(mode: .car(model.currentOperator))
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            TowerLegendButton(mode: .car(model.currentOperator))
+                            carPlayButton
+                        }
                         Spacer(minLength: 4)
                         mapButtons
                     }
@@ -51,16 +56,34 @@ struct CarModeView: View {
             .padding(.vertical, 8)
         }
         .mapScope(mapScope)
+        #if DEBUG && targetEnvironment(simulator)
+        // Capturas do percurso no simulador, sem alterar a autorização ou iniciar testes.
+        .task {
+            guard UserDefaults.standard.string(forKey: "captureScreen") == "car",
+                  UserDefaults.standard.bool(forKey: "captureDestinations") else { return }
+            showCarPlay = true
+        }
+        #endif
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             model.start(radio: radio, settings: settings, heading: { [locationService] in locationService.heading })
+            CarWidgetTrip.set(allowCarTests, for: model)
+        }
+        .onChange(of: locationService.isDenied, initial: true) { _, denied in
+            if denied { model.clearPosition() }
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
+            CarWidgetTrip.set(false, for: model)
+            allowCarTests = false
             model.stop()
         }
         // Em paisagem as folhas não devem ocultar a viagem e acionar onDisappear.
         .sheet(isPresented: $showChanges) { changesSheet.presentationCompactAdaptation(.sheet) }
+        .sheet(isPresented: $showCarPlay) {
+            CarPlayTripSheet(model: model, allowTests: $allowCarTests)
+                .presentationCompactAdaptation(.sheet)
+        }
         .sheet(isPresented: $showServers) { ServerPickerSheet().presentationCompactAdaptation(.sheet) }
         .sheet(isPresented: $showSeries) {
             SpeedTestSeriesSheet(secondsPerPhase: model.speedTest.durationSeconds) { plan in
@@ -69,12 +92,14 @@ struct CarModeView: View {
             .presentationCompactAdaptation(.sheet)
         }
         .confirmationDialog("Estás ligado por Wi-Fi", isPresented: $confirmWiFi, titleVisibility: .visible) {
-            Button("Testar o Wi-Fi na mesma") { model.runSpeedTest() }
+            Button("Testar o Wi-Fi na mesma") {
+                if radio.dataPath == .wifi { model.runSpeedTest() }
+            }
             Button("Cancelar", role: .cancel) {}
         } message: {
             Text("Para medir a rede móvel, desliga o Wi-Fi. Um teste em Wi-Fi não vai para a comunidade.")
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: model.changes.count)
+        .sensoryFeedback(.impact(weight: .medium), trigger: model.changeCount)
     }
 
     // MARK: Mapa
@@ -106,10 +131,28 @@ struct CarModeView: View {
     }
 
     // Os controlos e os cartões partilham a área segura. Só o mapa cobre a barra de estado.
+    private var carPlayButton: some View {
+        Button { showCarPlay = true } label: {
+            if compact {
+                Image(systemName: "steeringwheel").frame(width: 32, height: 32)
+            } else {
+                Label("CarPlay", systemImage: "steeringwheel")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(minHeight: 32)
+            }
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .accessibilityLabel("CarPlay")
+    }
+
     private var mapButtons: some View {
         GlassEffectContainer(spacing: 8) {
             HStack(spacing: 8) {
                 if compact {
+                    carPlayButton
                     TowerLegendButton(mode: .car(model.currentOperator))
                 }
                 MapUserLocationButton(scope: mapScope)
@@ -218,7 +261,7 @@ struct CarModeView: View {
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
                 Text("5G \(model.share5G.formatted(.percent.precision(.fractionLength(0))))").font(.subheadline.weight(.semibold))
-                Text("\(model.changes.count) trocas").font(.caption).foregroundStyle(.secondary)
+                Text("\(model.changeCount) trocas").font(.caption).foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: true, vertical: false)
         }
@@ -277,6 +320,7 @@ struct CarModeView: View {
                     .buttonStyle(.glassProminent)
                     .disabled(radio.dataPath == .none)
                     .accessibilityLabel(repeatTest ? "Repetir teste" : "Speedtest")
+                    .accessibilityValue(radio.dataPath == .wifi ? Text(verbatim: "Wi-Fi") : Text("Rede móvel"))
                     Button {
                         showSeries = true
                     } label: {

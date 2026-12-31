@@ -249,6 +249,39 @@ struct UsageChecks {
         check(0, 0, 5)
         dual.recordApp(bytes: 4, slot: 2, at: start.addingTimeInterval(11))
         check(0, 4, 5)
+
+        // Antes do acerto só foi possível medir o tráfego da app. Depois do acerto
+        // contam as novas leituras do aparelho sem descontar outra vez o mínimo antigo.
+        dual = UsageHistory(timeZone: calendar.timeZone)
+        dual.configure(UsagePlan(day: 31, alert: .amount(515)))
+        dual.recordApp(bytes: 70, slot: 1, at: start)
+        dual.recordApp(bytes: 30, slot: 2, at: start)
+        sample(1, 200, first)
+        dual.adjust(500, for: period, at: start.addingTimeInterval(1))
+        sample(2, 205, first)
+        check(5, 0, 500)
+        dual.recordApp(bytes: 5, slot: 1, at: start.addingTimeInterval(2))
+        check(5, 0, 500) // o mesmo tráfego da app e do aparelho só conta uma vez
+        dual = try JSONDecoder().decode(UsageHistory.self, from: JSONEncoder().encode(dual))
+        sample(3, 210, second)
+        check(5, 0, 505)
+        precondition(dual.takeAlert(for: dual.period(period)) == nil)
+        sample(4, 215, second)
+        check(5, 5, 505)
+        precondition(dual.takeAlert(for: dual.period(period)) != nil)
+        precondition(dual.takeAlert(for: dual.period(period)) == nil)
+        dual = UsageHistory(timeZone: calendar.timeZone)
+        dual.configure(UsagePlan(day: 31))
+        sample(0, 0, first)
+        dual.adjust(200, for: period, at: start)
+        dual.adjust(nil, for: period, at: start.addingTimeInterval(5))
+        sample(10, 30, first)
+        check(30, 0, 0) // retirar o acerto sem nova leitura não interrompe a contagem
+        let returned = UsageLine(id: first.id, slot: 1, dataServiceRevision: 2)
+        sample(12, 50, returned)
+        check(30, 0, 20) // A → B → A entre leituras, sem atribuir dados do outro cartão
+        sample(15, 60, returned)
+        check(40, 0, 20)
         print("OK — 12 ciclos, renovação de 1 a 31, limites em GB e %, acertos, memória, pausa, contadores, reinícios e estimativas por SIM")
     }
 }

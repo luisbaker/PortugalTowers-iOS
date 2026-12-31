@@ -24,6 +24,8 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
     private struct State {
         var invalidated = false
         var countsDownload = false
+        var expectedUpload: Int64 = 0
+        var sent: Int64 = 0
         var status = 0
         var continuation: CheckedContinuation<Bool, Error>?
         var nextUploadBytes = SpeedTestTuning.minUploadChunkBytes
@@ -65,16 +67,21 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
         SpeedTestEngine.noCache(&request)
         request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         let finalRequest = request
-        return try await run(countsDownload: false) { $0.uploadTask(with: finalRequest, from: body) }
+        return try await run(countsDownload: false, expectedUpload: Int64(body.count)) {
+            $0.uploadTask(with: finalRequest, from: body)
+        }
     }
 
-    private func run(countsDownload: Bool, makeTask: @escaping @Sendable (URLSession) -> URLSessionTask) async throws -> Bool {
+    private func run(countsDownload: Bool, expectedUpload: Int64 = 0,
+                     makeTask: @escaping @Sendable (URLSession) -> URLSessionTask) async throws -> Bool {
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
                 let task: URLSessionTask? = lock.withLock { state in
                     // Criar uma tarefa numa sessão já invalidada faz o URLSession abortar a app.
                     guard !state.invalidated, shouldContinue() else { return nil }
                     state.countsDownload = countsDownload
+                    state.expectedUpload = expectedUpload
+                    state.sent = 0
                     state.status = 0
                     state.continuation = continuation
                     return makeTask(session)
@@ -121,22 +128,25 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
                     totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        lock.withLock { $0.sent = totalBytesSent }
         firstByte.mark()
         if !shouldContinue() { task.cancel() }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let (continuation, status, countsDownload) = lock.withLock { state in
+        let (continuation, status, countsDownload, sent, expected) = lock.withLock { state in
             defer { state.continuation = nil }
-            return (state.continuation, state.status, state.countsDownload)
+            return (state.continuation, state.status, state.countsDownload, state.sent, state.expectedUpload)
         }
         guard let continuation else { return }
         continuation.resume(with: Result {
-            try Self.accepted(status: status, countsDownload: countsDownload, error: error)
+            try Self.accepted(status: status, countsDownload: countsDownload, error: error,
+                              sent: max(sent, task.countOfBytesSent), expected: expected)
         })
     }
 
-    static func accepted(status: Int, countsDownload: Bool, error: Error?) throws -> Bool {
+    static func accepted(status: Int, countsDownload: Bool, error: Error?,
+                         sent: Int64 = 0, expected: Int64 = 0) throws -> Bool {
         let ok = (200..<300).contains(status)
         // O delegate cancela propositadamente respostas de erro antes de ler o corpo.
         // Conservar o código HTTP em vez de mostrar um cancelamento ou um débito nulo.
@@ -146,6 +156,7 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
             // Na descarga os bytes já contaram. Um POST incompleto nunca conta.
             return countsDownload && ok
         }
-        return ok
+        // Uma resposta antecipada pode ser 2xx mesmo antes de o POST ter saído todo.
+        return ok && (countsDownload || (expected > 0 && sent == expected))
     }
 }

@@ -64,7 +64,7 @@ struct SpeedTestShareCard: View {
                            value: data.downloadMbps, samples: data.downloadSamples)
                 speedPanel("Upload", symbol: "arrow.up.circle.fill", tint: uploadTint,
                            value: data.uploadMbps, samples: data.uploadSamples)
-                towerPanel
+                if !data.onWiFi { towerPanel }
             }
             HStack(spacing: 12) {
                 latencyPanel
@@ -209,10 +209,10 @@ struct SpeedTestShareCard: View {
                 }
             } else {
                 Spacer(minLength: 0)
-                Image(systemName: data.onWiFi ? "wifi" : "antenna.radiowaves.left.and.right.slash")
+                Image(systemName: "antenna.radiowaves.left.and.right.slash")
                     .font(.system(size: 30))
                     .foregroundStyle(secondary)
-                Text(data.onWiFi ? "Wi-Fi" : "Sem antenas conhecidas por perto")
+                Text("Sem antenas conhecidas por perto")
                     .font(.system(size: 13))
                     .foregroundStyle(secondary)
                 Spacer(minLength: 0)

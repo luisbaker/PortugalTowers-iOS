@@ -49,6 +49,8 @@ final class SpeedTestModel {
     private(set) var testedOperator: Operator?
     private(set) var testedTechnology: String?
     private(set) var finishedAt: Date?
+    /// Posição da medição para o envio e o cartão. Não é gravada no histórico.
+    private(set) var finishedLocation: CLLocation?
 
     /// Duração de cada fase (descarga e envio), como o seletor do Android.
     var durationSeconds = 15
@@ -91,6 +93,7 @@ final class SpeedTestModel {
         let display = SpeedTestPanel(stage, test: currentTest, plan: plan, ping: pingMs,
                                      download: downloadMbps, upload: uploadMbps, waiting: secondsUntilNext)
         background.update(test: currentTest, fraction: overallProgress, waiting: secondsUntilNext, display: display)
+        if isBusy && !inCar { NetworkWatch.shared.publishSpeed(carPlayReading) }
     }
 
     func enteredBackground() {
@@ -115,12 +118,18 @@ final class SpeedTestModel {
     func start(radio: RadioStatus, settings: AppSettings, location: LocationService,
                plan: SpeedTestPlan = .single, intent: Progress? = nil,
                carLocation: (() -> CLLocation?)? = nil, onResult: (() -> Void)? = nil,
+               onFinish: (() -> Void)? = nil,
                onPanel: (@MainActor (String, String) -> Void)? = nil) {
         guard !isBusy, radio.dataPath != .none else { return }
         runID = UUID()
         inCar = carLocation != nil
         let onWiFi = radio.dataPath == .wifi
         let firstSIM = radio.sims.first(where: \.carriesData)?.id
+        // A → B → A pode deixar o mesmo identificador no início e no fim da medição.
+        let firstRevision = settings.dataServiceRevision
+        func sameService(_ id: String?) -> Bool {
+            onWiFi || (firstSIM == id && firstRevision == settings.dataServiceRevision)
+        }
         let chosen = SpeedTestServers.chosen(tag: settings.speedTestServerHost)
         let monitor = CellularGuard()
         networkGuard = monitor
@@ -132,7 +141,9 @@ final class SpeedTestModel {
         stoppedAfterResult = nil
         isBusy = true
         reset()
+        ranOnWiFi = onWiFi
         phase = .ping
+        if !inCar { NetworkWatch.shared.publishSpeed(carPlayReading) }
         background.begin(plan, inCar: inCar, intent: intent, onPanel: onPanel) { [weak self] in self?.cancel(.backgroundExpired) }
 
         runTask = Task {
@@ -151,9 +162,11 @@ final class SpeedTestModel {
                 networkGuard = nil
                 secondsUntilNext = nil
                 nextTestAt = nil
+                if !inCar { NetworkWatch.shared.publishSpeed(carPlayReading, finished: true) }
                 inCar = false
                 isBusy = false
                 runTask = nil
+                onFinish?()
             }
 
             // O widget pode iniciar a app sem passar pela vista Rede.
@@ -163,7 +176,7 @@ final class SpeedTestModel {
             for number in 1...plan.count {
                 guard monitor.abortReason == nil else { return }
                 let dataSim = radio.sims.first(where: \.carriesData)
-                guard onWiFi || firstSIM == dataSim?.id else { monitor.cancel(.changedSIM); return }
+                guard sameService(dataSim?.id) else { monitor.cancel(.changedSIM); return }
                 let detection = OperatorDetector.Request(radio: radio, settings: settings)
                 let op = dataSim.flatMap { settings.operatorFor(slot: $0.slot) }
                 currentTest = number
@@ -178,14 +191,19 @@ final class SpeedTestModel {
                                                         chosen: chosen, onWiFi: onWiFi,
                                                         abortReason: { monitor.abortReason })
                 guard completed, monitor.abortReason == nil, let download, let upload else { return }
-                if !onWiFi && firstSIM != radio.sims.first(where: \.carriesData)?.id {
+                guard sameService(radio.sims.first(where: \.carriesData)?.id) else {
                     monitor.cancel(.changedSIM)
                     return
                 }
-                finishedAt = .now
+                let date = Date.now
+                finishedAt = date
+                finishedLocation = [carLocation?(), location.location].compactMap { $0 }.first {
+                    $0.horizontalAccuracy >= 0 && CLLocationCoordinate2DIsValid($0.coordinate)
+                        && abs($0.timestamp.timeIntervalSince(date)) <= 60
+                }
                 completedTests += 1
                 SpeedTestHistory.shared.add(SpeedTestRecord(
-                    date: .now, downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
+                    date: date, downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
                     pingMs: pingMs ?? 0, operatorName: testedOperator?.rawValue, technology: testedTechnology,
                     onWiFi: onWiFi, server: serverLabel, jitterMs: jitterMs, peakDownloadMbps: download.peakMbps))
                 onResult?()
@@ -194,7 +212,7 @@ final class SpeedTestModel {
                 } else {
                     await submit(download: download, upload: upload, technology: dataSim?.technology,
                                  op: op, slot: dataSim?.slot, settings: settings, radio: radio, detection: detection,
-                                 fix: carLocation?() ?? location.location)
+                                 fix: finishedLocation)
                 }
                 guard number < plan.count else { return }
                 nextTestAt = plan.interval > 0 ? Date.now.addingTimeInterval(TimeInterval(plan.interval)) : nil
@@ -220,6 +238,7 @@ final class SpeedTestModel {
         serverLabel = nil
         submission = .none
         finishedAt = nil
+        finishedLocation = nil
     }
 
     // MARK: Tentativas por servidor
@@ -403,7 +422,8 @@ final class SpeedTestModel {
                     submission = .notRanked(Self.explain(response.reason))
                 }
             } else {
-                submission = .ranked(response.operatorName)
+                // Sem o campo ranked, a interface só pode confirmar a receção do resultado.
+                submission = .ranked(response.ranked == true ? response.operatorName : nil)
             }
         } catch let error as CellularHTTPError where error == .cellularUnavailable {
             submission = .failed(String(localized: "Os dados móveis deixaram de estar disponíveis e o resultado não foi enviado."))

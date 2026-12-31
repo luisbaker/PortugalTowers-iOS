@@ -15,7 +15,7 @@ nonisolated enum APIError: LocalizedError {
     }
 }
 
-/// Cliente da API Portugal Towers (só leitura pública + envio de fotografias, por agora).
+/// Leituras públicas, envio de fotografias e resultados dos testes em dados móveis.
 nonisolated struct APIClient: Sendable {
     static let shared = APIClient()
 
@@ -140,10 +140,13 @@ nonisolated struct APIClient: Sendable {
     /// Envia um resultado do teste, assinado, **pela rede móvel** — o servidor decide o operador
     /// pelo IP de origem. Tenta outra vez em 429/5xx/falha de rede (logo a seguir a um teste é
     /// quando o rádio tem mais dificuldade em levar um pedido), como o Android.
-    func submitSpeedTest(_ submission: SpeedTestSubmission) async throws -> SpeedTestSubmitResponse {
+    func submitSpeedTest(_ submission: SpeedTestSubmission,
+                         send: @Sendable (URLRequest) async throws -> CellularHTTP.Response = { try await CellularHTTP.send($0) })
+        async throws -> SpeedTestSubmitResponse {
         let body = try JSONEncoder().encode(submission)
         var lastError: Error = APIError.decoding
         for delay in [0, 2, 5] {
+            try Task.checkCancellation()
             if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
             var request = URLRequest(url: baseURL.appending(path: "/api/speedtests"))
             request.httpMethod = "POST"
@@ -152,17 +155,22 @@ nonisolated struct APIClient: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Accept")
             RequestSigner.sign(&request)   // assinado de novo em cada tentativa: o timestamp vale 5 min
             do {
-                let response = try await CellularHTTP.send(request)
+                let response = try await send(request)
                 switch response.status {
                 case 200..<300:
-                    return try JSONDecoder().decode(SpeedTestSubmitResponse.self, from: response.body)
+                    // O servidor já aceitou o POST. Uma resposta inesperada não
+                    // justifica repetir a escrita do mesmo teste.
+                    do { return try JSONDecoder().decode(SpeedTestSubmitResponse.self, from: response.body) }
+                    catch { throw APIError.decoding }
                 case 429, 500...:
                     lastError = APIError.http(response.status, nil)
                 default:
                     let message = (try? JSONSerialization.jsonObject(with: response.body) as? [String: Any])?["error"] as? String
                     throw APIError.http(response.status, message)
                 }
-            } catch let error as CellularHTTPError where error == .cellularUnavailable {
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as CellularHTTPError where error == .cellularUnavailable || error == .malformedResponse {
                 throw error
             } catch let error as APIError {
                 throw error
@@ -190,7 +198,7 @@ nonisolated struct APIClient: Sendable {
     }
 
     private func check(_ response: URLResponse, data: Data) throws {
-        guard let http = response as? HTTPURLResponse else { return }
+        guard let http = response as? HTTPURLResponse else { throw APIError.decoding }
         guard (200..<300).contains(http.statusCode) else {
             let message = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
             throw APIError.http(http.statusCode, message)

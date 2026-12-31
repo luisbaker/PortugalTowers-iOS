@@ -16,7 +16,7 @@ struct SpeedtestView: View {
     @State private var confirmWiFi = false
     @State private var shareImage: UIImage?
     @State private var shareText: String?
-    @State private var preparingImage = false
+    @State private var shareDate: Date?
     @State private var showServerPicker = false
 
     static let downloadTint = Palette.accent
@@ -67,7 +67,10 @@ struct SpeedtestView: View {
             .navigationTitle("Velocidade")
             .toolbar { SettingsToolbar(showSettings: $showSettings) }
             .confirmationDialog("Estás ligado por Wi-Fi", isPresented: $confirmWiFi, titleVisibility: .visible) {
-                Button("Testar o Wi-Fi na mesma") { start() }
+                Button("Testar o Wi-Fi na mesma") {
+                    guard radio.dataPath == .wifi else { return }
+                    start()
+                }
                 Button("Cancelar", role: .cancel) {}
             } message: {
                 Text("Para medir a rede móvel, desliga o Wi-Fi. Um teste em Wi-Fi não vai para a comunidade.")
@@ -120,6 +123,8 @@ struct SpeedtestView: View {
     }
 
     private func start(_ plan: SpeedTestPlan = .single) {
+        guard !model.isBusy, radio.dataPath != .none else { return }
+        shareDate = nil
         shareImage = nil
         shareText = nil
         model.start(radio: radio, settings: settings, location: location, plan: plan)
@@ -230,14 +235,14 @@ struct SpeedtestView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
-                if preparingImage {
+                if shareDate != model.finishedAt {
                     ProgressView()
                 } else {
                     SpeedTestShareButton(text: { shareText }) { shareImage }
                 }
             }
 
-            if let shareImage {
+            if shareDate == model.finishedAt, let shareImage {
                 Image(uiImage: shareImage)
                     .resizable()
                     .scaledToFit()
@@ -275,21 +280,23 @@ struct SpeedtestView: View {
     }
 
     private func prepareShareImage() async {
-        guard model.phase == .done, let download = model.download, let upload = model.upload else { return }
-        preparingImage = true
-        defer { if !Task.isCancelled { preparingImage = false } }
-        let place = await SpeedTestShareCard.locality(for: location.location)
-        let tower = await shareTower(near: location.location)
-        guard !Task.isCancelled, !model.isBusy else { return }
+        guard model.phase == .done, let date = model.finishedAt, shareDate != date,
+              let download = model.download, let upload = model.upload else { return }
+        let fix = model.finishedLocation
+        let place = await SpeedTestShareCard.locality(for: fix)
+        guard !Task.isCancelled, model.finishedAt == date else { return }
+        let tower = await shareTower(near: fix)
+        guard !Task.isCancelled, model.finishedAt == date, !model.isBusy else { return }
         let data = SpeedTestShareData(
             downloadMbps: download.megabitsPerSecond, uploadMbps: upload.megabitsPerSecond,
             pingMs: model.pingMs ?? 0, jitterMs: model.jitterMs, peakDownloadMbps: download.peakMbps,
             operatorName: model.testedOperator?.rawValue, technology: model.testedTechnology,
-            onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: model.finishedAt ?? .now,
+            onWiFi: model.ranOnWiFi, server: model.serverLabel, location: place, date: date,
             downloadSamples: model.downloadSamples, uploadSamples: model.uploadSamples,
             tower: tower, device: SpeedTestShareCard.deviceLine())
         shareImage = SpeedTestShareCard.render(data)
         shareText = SpeedTestShareCard.shareText(data)
+        shareDate = date
     }
 
     /// A antena provável do teste, como a do separador Rede: a mais próxima do operador testado
@@ -540,8 +547,9 @@ private struct SpeedGauge: View {
                 Text(value.map(SpeedtestView.format) ?? "—")
                     .font(.system(size: 64, weight: .semibold, design: .rounded))
                     .monospacedDigit()
-                    .contentTransition(.numericText(value: value ?? 0))
-                    .animation(.smooth(duration: 0.25), value: value)
+                    // A velocidade pode mudar antes de terminar uma animação dos algarismos.
+                    .contentTransition(.identity)
+                    .animation(nil, value: value)
                 Text("Mbps").font(.headline).foregroundStyle(.secondary)
                 Text(caption)
                     .font(.subheadline.weight(.medium))

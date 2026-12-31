@@ -25,6 +25,11 @@ final class WidgetUpdates {
 
     func speed(_ record: SpeedTestRecord?) {
         publish(.speed) { state in
+            if CarModeModel.active == nil {
+                if state.carTrip != nil { state.confirmation = nil }
+                state.carTrip = nil
+                state.carPlan = nil
+            }
             if state.speed?.date != record?.date { state.speedMessage = nil }
             state.speed = record.map {
                 .init(date: $0.date, download: $0.downloadMbps, upload: $0.uploadMbps, ping: $0.pingMs,
@@ -57,10 +62,11 @@ final class WidgetUpdates {
 
     func select(_ network: Operator?, denied: Bool) {
         publish(.nearby) {
-            if $0.selectedNetwork != network?.rawValue {
+            let selected = denied ? nil : network?.rawValue
+            if $0.selectedNetwork != selected || (!denied && $0.nearby == nil) {
                 $0.nearbyMessage = nil
-                $0.selectedNetwork = network?.rawValue
             }
+            $0.selectedNetwork = selected
             if denied || $0.nearby?.network != network?.rawValue { $0.nearby = nil }
             if denied { $0.nearbyMessage = String(localized: "Localização desativada") }
         }

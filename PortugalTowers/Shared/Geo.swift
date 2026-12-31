@@ -1,5 +1,22 @@
 import CoreLocation
 
+nonisolated extension CLLocation {
+    func isValidFix(after previous: CLLocation?, now: Date = .now) -> Bool {
+        CLLocationCoordinate2DIsValid(coordinate) && horizontalAccuracy >= 0 &&
+            (-5...300).contains(now.timeIntervalSince(timestamp)) &&
+            (previous.map { timestamp >= $0.timestamp } ?? true)
+    }
+
+    /// Parado, atualizar a hora do último sinal real. A passagem de parado para em marcha
+    /// tem de chegar aos controlos do CarPlay mesmo antes de percorrer cinco metros.
+    func shouldPublish(after previous: CLLocation?, now: Date = .now) -> Bool {
+        guard isValidFix(after: previous, now: now) else { return false }
+        guard let previous else { return true }
+        return distance(from: previous) > 5 || horizontalAccuracy != previous.horizontalAccuracy ||
+            speed != previous.speed || timestamp.timeIntervalSince(previous.timestamp) >= 10
+    }
+}
+
 extension CLLocationCoordinate2D {
     /// Rumo inicial em graus (0 = norte), do ponto atual até `other`.
     func bearing(to other: CLLocationCoordinate2D) -> Double {
