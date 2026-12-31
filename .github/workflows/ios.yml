@@ -46,24 +46,37 @@ jobs:
 
       # A app usa APIs do iOS 27 (com @available): precisa do Xcode mais recente da imagem.
       - name: Escolher o Xcode mais recente
+        id: xcode
         run: |
           ls -d /Applications/Xcode_*.app
           XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           echo "A usar $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "SDK do Simulador: iOS $SDK"
+          # Sem o SDK do iOS 27 a app não compila (o Gustavo usa o Xcode 27). Até o GitHub o instalar
+          # na imagem, os testes correm na mesma e a compilação e as capturas ficam para depois.
+          if [ "${SDK%%.*}" -ge 27 ]; then
+            echo "compilar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "compilar=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Sem Xcode 27::O Mac do GitHub só tem o SDK do iOS $SDK. A compilação e as capturas recomeçam sozinhas quando o GitHub instalar o Xcode 27."
+          fi
 
       - name: Testes (Tests/verificar.sh)
         run: bash Tests/verificar.sh
 
       # Compilação incremental: guarda o DerivedData entre execuções.
       - uses: actions/cache@v4
+        if: steps.xcode.outputs.compilar == 'true'
         with:
           path: build
           key: dd-${{ runner.os }}-${{ hashFiles('PortugalTowers.xcodeproj/project.pbxproj') }}-${{ github.sha }}
           restore-keys: dd-${{ runner.os }}-${{ hashFiles('PortugalTowers.xcodeproj/project.pbxproj') }}-
 
       - name: Compilar para o Simulador
+        if: steps.xcode.outputs.compilar == 'true'
         run: |
           if ! xcodebuild -project PortugalTowers.xcodeproj -scheme PortugalTowers -configuration Debug \
                  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
@@ -79,6 +92,7 @@ jobs:
           test -d build/Build/Products/Debug-iphonesimulator/PortugalTowers.app
 
       - name: Capturas no Simulador
+        if: steps.xcode.outputs.compilar == 'true'
         run: bash .github/scripts/capturas.sh build/Build/Products/Debug-iphonesimulator/PortugalTowers.app capturas
 
       - name: Guardar capturas e registo da compilação
@@ -92,7 +106,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publicar as capturas no ramo `capturas`
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: steps.xcode.outputs.compilar == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

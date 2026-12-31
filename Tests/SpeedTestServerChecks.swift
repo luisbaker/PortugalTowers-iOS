@@ -15,7 +15,7 @@ struct SpeedTestServerChecks {
         let localities = [
             "Norte": ["Porto", "Vila Nova de Gaia", "Riba de Ave", "Vila Nova de Famalicão"],
             "Centro": ["Aveiro", "Coimbra", "Vila Nova de Paiva"],
-            "Lisboa": ["Lisboa", "Oeiras"],
+            "Lisboa": ["Lisboa", "Oeiras", "Carnaxide"],
             "Península de Setúbal": ["Palmela 1", "Palmela 2"],
             "Algarve": ["Almancil", "Portimão"],
             "Madeira": ["Madeira", "Funchal"],
