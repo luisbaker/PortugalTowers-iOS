@@ -6,7 +6,7 @@ struct SitesMapView: View {
     @State private var model = SitesMapModel()
     @State private var position: MapCameraPosition = .userLocation(fallback: .region(.portugal))
     @State private var selection: Site?
-    @AppStorage("mapStyle") private var style: MapStyleChoice = .hybrid
+    @AppStorage("mapStyle") private var style: MapStyleChoice = .standard
     @Namespace private var mapScope
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 

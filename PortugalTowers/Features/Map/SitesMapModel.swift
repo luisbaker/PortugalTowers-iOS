@@ -73,6 +73,11 @@ final class SitesMapModel {
     /// Área já carregada (com margem) e os filtros com que foi pedida.
     @ObservationIgnored private var loadedBox: BoundingBox?
     @ObservationIgnored private var loadedFilterKey = ""
+    /// Todas as antenas do país (~11 000, ~1 MB), para o mapa afastado em bolhas. Pedidas uma vez
+    /// por combinação de filtros e guardadas em memória.
+    @ObservationIgnored private var national: (key: String, sites: [Site])?
+    /// Portugal continental, Açores e Madeira.
+    private static let portugal = BoundingBox(west: -31.5, south: 32.4, east: -6.1, north: 42.2)
 
     /// Limite de marcadores desenhados de uma vez: acima disto o mapa fica lento e ilegível.
     static let maxPins = 600
@@ -145,13 +150,31 @@ final class SitesMapModel {
 
     private func load() async {
         guard let region else { return }
+        if tooFarOut { tooFarOut = false }
         guard max(region.span.latitudeDelta, region.span.longitudeDelta) <= Self.maxSpanDegrees else {
-            if !tooFarOut { tooFarOut = true }
-            if !sites.isEmpty { sites = [] }
+            // Mapa afastado: o país inteiro, juntado em bolhas pelo rebuildItems (como no georadio).
             loadedBox = nil
+            let key = filterKey
+            if let national, national.key == key {
+                if national.sites.map(\.id) != sites.map(\.id) { sites = national.sites }
+                return
+            }
+            isLoading = true
+            defer { isLoading = false }
+            do {
+                let all = try await APIClient.shared.sites(in: Self.portugal, operators: Array(operators).sorted { $0.rawValue < $1.rawValue },
+                                                           technologies: Array(technologies).sorted())
+                guard !Task.isCancelled else { return }
+                national = (key, all)
+                sites = all
+                if error != nil { error = nil }
+            } catch is CancellationError {
+            } catch let urlError as URLError where urlError.code == .cancelled {
+            } catch {
+                self.error = error.localizedDescription
+            }
             return
         }
-        if tooFarOut { tooFarOut = false }
         // Pede o dobro da área visível para que pequenos movimentos não obriguem a novo pedido.
         let box = BoundingBox(
             west: region.center.longitude - region.span.longitudeDelta,
