@@ -13,6 +13,7 @@
 
 ### Correções
 
+- Teste de velocidade: os testes em 5G NSA iam para a comunidade como 5G, e o servidor podia contá-los como 5G SA. Agora vão como 4G, tal como no Android; só o 5G SA vai como 5G.
 - Operador do SIM: escolher «Automático» depois de um operador manual não funcionava, a app voltava sempre ao operador escolhido à mão.
 - Teste de velocidade: a imagem de partilha podia mostrar o endereço do servidor e «Manual». A opção de escrever um servidor à mão saiu; só ficam os servidores da lista da app.
 - Mapa: abria em satélite e, afastado, não mostrava antenas («Aproxima para ver as antenas»). Os setores só apareciam muito perto.

@@ -341,8 +341,10 @@ final class SpeedTestModel {
         }
         let tech: String
         switch technology {
-        case .lte: tech = "4G"
-        case .nr, .nrNSA: tech = "5G"
+        // Para a comunidade, "5G" é só o 5G autónomo (SA). O 5G NSA assenta no 4G e vai como 4G,
+        // tal como na app de Android; o ecrã e a imagem de partilha continuam a mostrar «5G NSA».
+        case .lte, .nrNSA: tech = "4G"
+        case .nr: tech = "5G"
         default:
             submission = .skipped(String(localized: "Só os testes em 4G e 5G vão para a comunidade."))
             return
