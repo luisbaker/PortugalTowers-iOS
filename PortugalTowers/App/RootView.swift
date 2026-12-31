@@ -36,10 +36,16 @@ struct RootView: View {
         }
         .onOpenURL { url in
             guard url.scheme == "portugaltowers" else { return }
+            // `map` e `settings` servem também às capturas automáticas do GitHub Actions
+            // (`xcrun simctl openurl … portugaltowers://map`).
             switch url.host {
             case "speedtest": tab = .speedtest
             case "towers": tab = .community
             case "nearby": tab = .network
+            case "map": tab = .map
+            case "settings":
+                showSettings = true
+                return
             default: return
             }
             showSettings = false

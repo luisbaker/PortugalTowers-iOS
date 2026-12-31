@@ -1,0 +1,93 @@
+# Compila a app iPhone num Mac do GitHub, corre os testes e tira capturas de cada ecrã no Simulador,
+# em português, inglês e francês. As capturas ficam no ramo `capturas` (vêem-se no browser, sem Mac)
+# e também como artefacto de cada execução.
+#
+# Sem segredo nem assinatura: compila em Debug para o Simulador com CODE_SIGNING_ALLOWED=NO, por isso
+# os envios para portugaltowers.eu dão 401 — não interessa para as capturas.
+name: iOS — compilar, testar e capturas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Escolher o Xcode 26 mais recente
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "A usar $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Testes (Tests/verificar.sh)
+        run: bash Tests/verificar.sh
+
+      - name: Compilar para o Simulador
+        run: |
+          if ! xcodebuild -project PortugalTowers.xcodeproj -scheme PortugalTowers -configuration Debug \
+                 -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+                 -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; then
+            echo "::group::Erros de compilação"
+            grep -E "error:" build.log | sort -u | head -100 || tail -100 build.log
+            echo "::endgroup::"
+            grep -E "error:" build.log | sort -u | head -30 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          echo "Avisos: $(grep -c 'warning:' build.log || true)"
+          test -d build/Build/Products/Debug-iphonesimulator/PortugalTowers.app
+
+      - name: Capturas no Simulador
+        run: bash .github/scripts/capturas.sh build/Build/Products/Debug-iphonesimulator/PortugalTowers.app capturas
+
+      - name: Guardar capturas e registo da compilação
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ github.sha }}
+          path: |
+            capturas/
+            build.log
+          if-no-files-found: ignore
+
+      - name: Publicar as capturas no ramo `capturas`
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DEST=$(mktemp -d)
+          cp -R capturas/. "$DEST/"
+          cd "$DEST"
+          {
+            echo "# Capturas da app iPhone"
+            echo
+            echo "Geradas automaticamente pelo GitHub Actions no Simulador ($(date -u '+%Y-%m-%d %H:%M UTC'))."
+            echo "Commit: [\`${GITHUB_SHA:0:7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})."
+            echo "Posição simulada em Lisboa, cartão simulado NOS em 5G NSA."
+            for LOC in pt-PT en-GB fr-FR; do
+              [ -d "$LOC" ] || continue
+              echo; echo "## $LOC"; echo
+              for IMG in "$LOC"/*.png; do
+                echo "<img src=\"$IMG\" width=\"240\" alt=\"$IMG\">"
+              done
+            done
+          } > README.md
+          git init -q -b capturas
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Capturas de ${GITHUB_SHA:0:7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas
