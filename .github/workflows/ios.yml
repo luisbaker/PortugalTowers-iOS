@@ -1,17 +1,15 @@
-# Compila a app iPhone num Mac do GitHub, corre os testes e tira capturas de cada ecrã no Simulador,
-# em português, inglês e francês. As capturas ficam no ramo `capturas` (vêem-se no browser, sem Mac)
-# e também como artefacto de cada execução.
+# Compila a app num Mac do GitHub, corre os testes e tira capturas de ecrã no Simulador, em português,
+# inglês e francês. As capturas ficam no ramo `capturas` e também em cada execução, para transferir.
 #
-# Sem segredo nem assinatura: compila em Debug para o Simulador com CODE_SIGNING_ALLOWED=NO, por isso
-# os envios para portugaltowers.eu dão 401 — não interessa para as capturas.
-name: iOS — testes, compilação e capturas
+# A compilação é feita sem assinatura e sem o segredo da API, por isso não envia nada para a comunidade.
+name: Compilação e capturas
 
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
@@ -23,43 +21,39 @@ concurrency:
 
 jobs:
   ios:
+    name: iPhone
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - name: Obter o código
+        uses: actions/checkout@v5
 
-      # A app usa APIs do iOS 27 (com @available): precisa do Xcode mais recente da imagem.
-      - name: Escolher o Xcode mais recente
-        id: xcode
+      - name: Escolher o Xcode
         run: |
-          ls -d /Applications/Xcode_*.app
           XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
-          echo "A usar $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
           echo "SDK do Simulador: iOS $SDK"
-          echo "compilar=true" >> "$GITHUB_OUTPUT"
-          # A app usa APIs do iOS 27 (compila-se no Xcode 27). Sem esse SDK, só nesta cópia do GitHub,
-          # as duas ações de widget do iOS 27 passam a versões vazias (.github/ci/). O repositório não muda.
+          # A app compila-se no Xcode 27. Enquanto o GitHub não o tiver, as duas ações de widget do
+          # iOS 27 passam a versões vazias, só nesta cópia (.github/ci/). O código da app não muda.
           if [ "${SDK%%.*}" -lt 27 ]; then
             cp .github/ci/StartSpeedTestIntent-sdk26.swift WidgetShared/StartSpeedTestIntent.swift
-            echo "::notice title=SDK do iOS $SDK::Sem o Xcode 27: compila sem as ações de widget do iOS 27, que não são usadas no Simulador do iOS 26."
+            echo "::notice title=Sem o Xcode 27::Compilado com o SDK do iOS $SDK, sem as ações de widget do iOS 27 (não são usadas no Simulador)."
           fi
 
-      - name: Testes (Tests/verificar.sh)
+      - name: Testes e traduções
         run: bash Tests/verificar.sh
 
-      # Compilação incremental: guarda o DerivedData entre execuções.
-      - uses: actions/cache@v4
-        if: steps.xcode.outputs.compilar == 'true'
+      # Guarda a compilação anterior, para a seguinte só refazer o que mudou.
+      - name: Recuperar a compilação anterior
+        uses: actions/cache@v4
         with:
           path: build
           key: dd-${{ runner.os }}-${{ hashFiles('PortugalTowers.xcodeproj/project.pbxproj') }}-${{ github.sha }}
           restore-keys: dd-${{ runner.os }}-${{ hashFiles('PortugalTowers.xcodeproj/project.pbxproj') }}-
 
       - name: Compilar para o Simulador
-        if: steps.xcode.outputs.compilar == 'true'
         run: |
           if ! xcodebuild -project PortugalTowers.xcodeproj -scheme PortugalTowers -configuration Debug \
                  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
@@ -74,11 +68,11 @@ jobs:
           echo "Avisos: $(grep -c 'warning:' build.log || true)"
           test -d build/Build/Products/Debug-iphonesimulator/PortugalTowers.app
 
-      - name: Capturas no Simulador
-        if: steps.xcode.outputs.compilar == 'true'
+      - name: Tirar as capturas de ecrã
+        timeout-minutes: 15
         run: bash .github/scripts/capturas.sh build/Build/Products/Debug-iphonesimulator/PortugalTowers.app capturas
 
-      - name: Guardar capturas e registo da compilação
+      - name: Guardar as capturas e o registo
         if: always()
         uses: actions/upload-artifact@v5
         with:
@@ -88,8 +82,8 @@ jobs:
             build.log
           if-no-files-found: ignore
 
-      - name: Publicar as capturas no ramo `capturas`
-        if: steps.xcode.outputs.compilar == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      - name: Publicar as capturas no ramo capturas
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -97,14 +91,15 @@ jobs:
           cp -R capturas/. "$DEST/"
           cd "$DEST"
           {
-            echo "# Capturas da app iPhone"
+            echo "# Capturas de ecrã"
             echo
-            echo "Geradas automaticamente pelo GitHub Actions no Simulador ($(date -u '+%Y-%m-%d %H:%M UTC'))."
-            echo "Commit: [\`${GITHUB_SHA:0:7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})."
-            echo "Posição simulada em Lisboa, cartão simulado NOS em 5G NSA."
+            echo "Tiradas automaticamente no Simulador do iPhone, em $(date -u '+%d/%m/%Y às %H:%M') (UTC),"
+            echo "a partir do commit [\`${GITHUB_SHA:0:7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})."
+            echo "Posição simulada em Lisboa e cartão simulado da NOS em 5G NSA."
             for LOC in pt-PT en-GB fr-FR; do
               [ -d "$LOC" ] || continue
-              echo; echo "## $LOC"; echo
+              case "$LOC" in pt-PT) NAME="Português";; en-GB) NAME="Inglês";; fr-FR) NAME="Francês";; esac
+              echo; echo "## $NAME"; echo
               for IMG in "$LOC"/*.png; do
                 echo "<img src=\"$IMG\" width=\"240\" alt=\"$IMG\">"
               done

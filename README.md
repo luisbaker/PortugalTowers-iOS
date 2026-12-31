@@ -5,31 +5,29 @@
 <h1 align="center">Portugal Towers para iPhone</h1>
 
 <p align="center">
-  Antenas de rede móvel em Portugal, teste de velocidade e modo carro, em SwiftUI para o iOS 26.<br>
+  As antenas de rede móvel de Portugal, o teste de velocidade e o modo carro, numa app nativa para iPhone.<br>
   Versão 0.2.0 (15) · <a href="https://portugaltowers.eu">portugaltowers.eu</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/luisbaker/PortugalTowers-iOS/actions/workflows/ios.yml"><img src="https://github.com/luisbaker/PortugalTowers-iOS/actions/workflows/ios.yml/badge.svg" alt="Estado do GitHub Actions"></a>
+  <a href="https://github.com/luisbaker/PortugalTowers-iOS/actions/workflows/ios.yml"><img src="https://github.com/luisbaker/PortugalTowers-iOS/actions/workflows/ios.yml/badge.svg" alt="Estado da compilação"></a>
   <img src="https://img.shields.io/badge/iOS-26%2B-0A84FF" alt="iOS 26 ou mais recente">
   <img src="https://img.shields.io/badge/l%C3%ADnguas-8-34C759" alt="8 línguas">
 </p>
 
-Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 15 por Gustavo Encarnação.
+## Funcionalidades
 
-## O que faz
-
-- **Rede** — a antena provável de cada SIM, com distância e direção (bússola), e as antenas à volta.
-- **Mapa** — todas as antenas confirmadas da comunidade, por operador e tecnologia, incluindo as partilhadas.
-- **Comunidade** — ranking de operadores (nacional e por região), melhores testes, contribuidores e fotografias.
-- **Velocidade** — teste com o protocolo Ookla em 32 servidores portugueses, em série ou isolado, com envio para o ranking.
-- **Modo carro** — antena provável, trocas de tecnologia (5G SA ↔ 5G NSA ↔ 4G) e speedtest, com Live Activity na Dynamic Island.
+- **Rede** — a antena provável de cada cartão SIM, com a distância e a direção na bússola, e as antenas à volta.
+- **Mapa** — as antenas confirmadas pela comunidade, por operador e tecnologia, agrupadas quando o mapa está afastado.
+- **Comunidade** — classificação dos operadores (nacional e por região), melhores testes, contribuidores e fotografias.
+- **Velocidade** — teste com o protocolo da Ookla em 32 servidores portugueses, isolado ou em série, com envio para a classificação.
+- **Modo carro** — antena provável, mudanças de tecnologia (5G SA, 5G NSA, 4G) e teste de velocidade, com atividade em direto na Dynamic Island.
 - **Widgets** — último teste, antenas próximas e série de testes.
 
-## Capturas
+## Capturas de ecrã
 
-As capturas são tiradas automaticamente no Simulador a cada alteração, em português, inglês e francês:
-**[ver todas no ramo `capturas`](https://github.com/luisbaker/PortugalTowers-iOS/tree/capturas)**.
+Tiradas automaticamente no Simulador a cada alteração, em português, inglês e francês.
+[Ver todas](https://github.com/luisbaker/PortugalTowers-iOS/tree/capturas).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/1-rede.png" width="19%" alt="Rede">
@@ -39,101 +37,28 @@ As capturas são tiradas automaticamente no Simulador a cada alteração, em por
   <img src="https://raw.githubusercontent.com/luisbaker/PortugalTowers-iOS/capturas/pt-PT/5-definicoes.png" width="19%" alt="Definições">
 </p>
 
-## Testes automáticos (GitHub Actions)
+## Compilar
 
-O ficheiro `.github/workflows/ios.yml` corre num Mac do GitHub a cada push e pull request:
-`Tests/verificar.sh` (testes e traduções), compilação para o Simulador e capturas dos cinco ecrãs em
-português, inglês e francês, publicadas no ramo `capturas`. É feito sem assinatura e sem o segredo, por isso
-não envia nada para a comunidade.
+1. Abrir `PortugalTowers.xcodeproj` no Xcode 27. A app funciona a partir do iOS 26.
+2. Em *Signing & Capabilities*, escolher a equipa da app e da extensão `PortugalTowersWidgets`. As duas usam o App Group `group.com.bakertelekom.portugaltowers`.
+3. Para enviar resultados para a comunidade, criar o ficheiro local `Config/Secrets.xcconfig` a partir do exemplo. Este ficheiro nunca vai para o Git.
+4. Escolher um iPhone ou o Simulador e executar.
 
-Para testar à mão os servidores de speedtest da app (DNS, porta 8080, certificado, descarga e envio), correr
-`python3 .github/scripts/verificar_servidores.py`. Os servidores vêm da
-[lista oficial da Ookla](https://www.speedtest.net/api/js/servers?engine=js&search=Portugal&limit=100).
+Para testar a versão no iPhone antes de a enviar para a App Store, seguir [docs/VERIFICACAO.md](docs/VERIFICACAO.md).
 
-## Abrir e compilar
+## Testes
 
-1. Abrir `PortugalTowers.xcodeproj` no Xcode 27 com o SDK do iOS 27. O destino mínimo é iOS 26.
-2. Em Signing & Capabilities, confirmar a equipa da app e da extensão `PortugalTowersWidgets`. Os dois alvos usam o mesmo App Group `group.com.bakertelekom.portugaltowers`.
-3. Para os envios assinados, usar o ficheiro local `Config/Secrets.xcconfig` conforme o exemplo. Nunca incluir esse ficheiro no Git.
-4. Selecionar o iPhone ou o simulador e executar.
+- `bash Tests/verificar.sh` — testes do motor de velocidade, dos servidores, da base offline, das séries, dos widgets e das traduções. Corre no Mac, sem enviar nada para a comunidade.
+- `python3 .github/scripts/verificar_servidores.py` — liga-se a cada servidor de teste de velocidade (DNS, porta 8080, certificado, descarga e envio). Corre em qualquer computador com Python 3.
 
-## Verificar a versão no iPhone
-
-- Em Rede, confirmar o operador de cada SIM. Abrir o carro para ver as torres do operador de dados, as mudanças de tecnologia, o percurso e a atividade em direto. Sair termina a sessão GPS e as medições iniciadas na viagem.
-- No Mapa e no Modo carro, abrir a Legenda na vertical e na horizontal. No Mapa as torres partilhadas têm várias cores. No Modo carro aparecem a roxo e o contorno verde indica uma estimativa.
-- No carro e em Velocidade, escolher um servidor ou usar o automático. Na série automática, escrever de 1 a 999 medições com pausa até 5 minutos. Verificar a duração e o consumo de dados antes de começar. Parar durante a pausa conserva os resultados completos. Um servidor manual ou uma medição Wi-Fi só produz um registo local.
-- Em Definições, verificar o tema e a atualização da base offline. A app verifica a base quando regressa ao primeiro plano e evita transferências concorrentes durante uma medição.
-- Os três widgets partilham resumos com a app. Em Velocidade, no iOS 27, manter premido e escolher Editar widget para configurar a série. Confirmar no widget antes de começar uma série ou um teste Wi-Fi. O iOS 26 usa medições rápidas, de uma ou duas repetições. O sistema pode interromper a execução em segundo plano.
-- No widget de proximidade, autorizar a localização para os widgets e tocar em Atualizar. O tamanho grande mostra até cinco torres por distância. A extensão guarda identificadores das torres e distâncias, sem guardar coordenadas do iPhone. A hora da leitura permite distinguir dados recentes de uma consulta falhada.
-- Para executar os oito testes locais e a verificação das traduções no Mac, correr `bash Tests/verificar.sh` na raiz do projeto. Estes testes não enviam resultados para a comunidade.
-- Para ver outra língua, mudar a língua da app em Definições › Portugal Towers › Idioma, ou a do iPhone. No esquema do Xcode, Run › Options › App Language também serve. Em árabe, confirmar que o ecrã fica espelhado (da direita para a esquerda) e que a bússola e o velocímetro continuam legíveis.
+A cada alteração no GitHub, um Mac compila a app, corre os testes e atualiza as capturas de ecrã
+(`.github/workflows/ios.yml`). Esta compilação não tem assinatura nem o segredo, por isso não envia nada.
 
 ## Línguas
 
-A app está em oito línguas, as mais faladas do mundo: inglês (`en-GB`), chinês simplificado (`zh-Hans`),
-hindi (`hi`), espanhol (`es`), árabe (`ar`), francês (`fr-FR`), bengali (`bn`) e português (`pt-PT`).
-Não há seletor de língua dentro da app: segue a língua escolhida para a app nas Definições do iPhone
-(Definições › Portugal Towers › Idioma), ou a do sistema. Se a língua do iPhone não estiver na lista,
-a app abre em inglês (`en-GB` é a língua de base do projeto). O português do Brasil usa `pt-PT`, o inglês dos
-EUA usa `en-GB`, o francês do Canadá usa `fr-FR` e todas as variantes de espanhol usam `es`.
-
-As traduções estão em três catálogos (String Catalogs):
-
-| Ficheiro | Conteúdo |
-|---|---|
-| `PortugalTowers/Localizable.xcstrings` | textos da app e de `WidgetShared/` |
-| `PortugalTowersWidgets/Localizable.xcstrings` | textos dos widgets, das atividades em direto e de `WidgetShared/` |
-| `PortugalTowers/InfoPlist.xcstrings` | nome da app e mensagens dos pedidos de autorização |
-
-`WidgetShared/` é compilado nos dois alvos, por isso os seus textos têm de estar nos dois catálogos.
-Não pôr um catálogo dentro de `WidgetShared/`: ficaria duplicado nos dois alvos.
-
-**As chaves são o texto português que está no código**, por exemplo `"Sem ligação à internet."`.
-Assim os testes de `Tests/verificar.sh`, que correm sem catálogo, continuam a ver o português.
-Cada chave tem um valor explícito nas oito línguas, `pt-PT` incluído. Quando o texto português precisa de
-mudar, muda-se no código e no catálogo ao mesmo tempo, porque a chave muda.
-
-### Acrescentar ou mudar um texto
-
-1. No SwiftUI, `Text("…")`, `Button("…")`, `Label("…", systemImage:)`, `.navigationTitle("…")` e outros com
-   literal já são traduzíveis. Um texto guardado numa `String` tem de usar `String(localized: "…")`. Um parâmetro
-   de uma vista que recebe texto para mostrar deve ser `LocalizedStringKey` (ou `LocalizedStringResource`), nunca
-   `String`. Para texto que não se traduz (números, identificadores, unidades), usar `Text(verbatim:)`.
-2. Nunca construir frases com pedaços: `"\(n) de \(total) concluídos."` é uma chave, não três. As línguas
-   mudam a ordem das palavras.
-3. Números, datas, distâncias e percentagens passam pelos formatadores do sistema (`.formatted()`,
-   `Measurement`, `Duration`, `.percent`) para usarem os algarismos e separadores de cada língua.
-4. Acrescentar a chave aos catálogos certos, com as oito línguas. No Xcode basta abrir o catálogo depois de
-   compilar: as chaves novas aparecem com o estado *New*. Os marcadores seguem o tipo interpolado:
-   `Int` → `%lld`, `Double` → `%lf`, `String` ou valor formatado → `%@`; um `%` literal numa chave com
-   interpolação escreve-se `%%`.
-5. Contagens pequenas (`"\(n) células"`) levam variações de plural. As categorias exigidas são as do CLDR:
-   `one`/`other` em inglês, hindi e bengali; só `other` em chinês; `one`/`many`/`other` em espanhol, francês e
-   português; `zero`/`one`/`two`/`few`/`many`/`other` em árabe. Números grandes já formatados (`%@`) não levam plural.
-6. Correr `python3 Tests/verificar_traducoes.py` (também corre no fim de `Tests/verificar.sh`). Falha se uma chave
-   não estiver traduzida nas oito línguas, se estiver em estado *New*, se uma chave estiver repetida, se os
-   marcadores de uma tradução não corresponderem aos da chave, se faltar uma categoria de plural, ou se um texto
-   do código que parece visível não estiver no catálogo do seu alvo. Textos técnicos que não passam por tradução
-   ficam em `Tests/traducoes-excecoes.txt`. Com `--listar` mostra cada texto do código e o catálogo onde está.
-   Corre em qualquer sistema com Python 3, sem Xcode.
-
-### Glossário
-
-| pt-PT | en-GB | Nota |
-|---|---|---|
-| antena, torre | mast | o mastro físico; «célula» é *cell* |
-| operador | carrier | |
-| cartão (SIM) | SIM | |
-| teste de velocidade | speed test | em francês *test de débit* |
-| ranking | ranking | em francês *classement* |
-| Definições | Settings | nome da app de definições do iPhone em cada língua |
-| Mbps, ms, km, PCI, TAC, eNB, gNB, 4G, 5G SA/NSA | iguais | não se traduzem |
-
-Ficam sempre em português, de propósito: os nomes das regiões NUTS 3 e das cidades dos servidores (são nomes de
-lugares e identificadores da API) e os textos que chegam do servidor (período do ranking, mensagens de erro da API).
-
-As traduções em inglês, francês, espanhol, chinês, hindi, árabe e bengali foram escritas sem revisão de um falante
-nativo. Antes de uma versão pública, pedir a alguém que as leia no iPhone.
+Português de Portugal, inglês, francês, espanhol, chinês simplificado, hindi, árabe e bengali. A app segue a
+língua do iPhone, ou a escolhida em *Definições › Portugal Towers › Idioma*. Para acrescentar ou mudar um texto,
+ver [docs/TRADUCOES.md](docs/TRADUCOES.md).
 
 ## O que o iOS não permite
 
@@ -144,9 +69,9 @@ e o nome do operador deixou de ser fiável desde o iOS 16. O que há:
 |---|---|
 | Célula servidora real (NetMonster) | Antena **provável** do operador escolhido para o SIM, dando prioridade à tecnologia atual e à distância |
 | Sinal em dBm | Tecnologia por SIM (4G / 5G NSA / 5G SA) via `CTTelephonyNetworkInfo` |
-| Operador lido do SIM | Escolhido pelo utilizador nas Definições |
+| Operador lido do SIM | Detetado pela rede móvel ou escolhido nas Definições |
 | Registo de células em segundo plano | Não é possível |
-| Modo carro com o mastro ligado | Modo carro com a antena **provável**, trocas de tecnologia (5G SA ↔ 5G NSA ↔ 4G), speedtest manual ou em série e Live Activity na Dynamic Island |
+| Modo carro com o mastro ligado | Modo carro com a antena **provável**, mudanças de tecnologia (5G SA ↔ 5G NSA ↔ 4G), teste de velocidade isolado ou em série e atividade em direto na Dynamic Island |
 
 Por isso a app iOS foca-se no mapa de antenas, na ficha de cada antena (células confirmadas, fotografias),
 nas antenas próximas com distância e direção (bússola), na comunidade, no teste de velocidade e no modo carro.
@@ -160,12 +85,18 @@ a mostrar a tecnologia e a antena com o ecrã bloqueado.
 ```
 PortugalTowers/
   App/        entrada, separadores, preferências (UserDefaults)
-  Theme/      paleta da especificação de design, operadores (cores, MNC, logótipos)
+  Theme/      cores, operadores (MNC, logótipos)
   API/        modelos, cliente URLSession, assinatura HMAC
   Location/   posição (CLLocationUpdate) e bússola
   Radio/      tecnologia por SIM e tipo de ligação (Wi-Fi / rede móvel)
   Features/   Rede, Mapa, Antena, Comunidade, Velocidade, Modo carro, Definições
 PortugalTowersWidgets/   widgets, atualização de antenas e atividades em direto
 WidgetShared/            modelos e ações comuns à app e à extensão
-Tests/                   verificações de rede, servidor, GPS, base offline, séries e widgets
+Tests/                   testes de rede, servidores, GPS, base offline, séries, widgets e traduções
+.github/                 compilação automática, capturas e teste dos servidores
 ```
+
+## Créditos
+
+Desenvolvimento original de Luis Baker. Integração e melhorias das compilações 13 a 15 por Gustavo Encarnação.
+Os dados das antenas vêm da comunidade do [portugaltowers.eu](https://portugaltowers.eu).

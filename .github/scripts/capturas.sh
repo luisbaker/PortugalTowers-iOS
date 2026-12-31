@@ -6,7 +6,7 @@
 # - Cartão SIM simulado (`-simulateSIM`, `-simulateOperator`, só nas builds Debug): o Simulador não
 #   tem rede móvel, e sem operador o separador Rede não mostra antenas.
 # - Os separadores abrem pelos links da app (`portugaltowers://map`, …), tratados no `RootView`.
-set -euo pipefail
+set -euxo pipefail
 
 APP="$1"
 OUT="$2"
@@ -58,13 +58,16 @@ for LOC in pt-PT en-GB fr-FR; do
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" \
     -AppleLanguages "($LOC)" -AppleLocale "${LOC/-/_}" \
-    -simulateSIM "5G NSA" -simulateOperator NOS >/dev/null
+    -simulateSIM "5G NSA" -simulateOperator NOS -captureShareCard YES >/dev/null
   # O primeiro arranque espera pela posição e pelas antenas de /api/sites.
   shot 1-rede 10
   open_url map;        shot 2-mapa 6
   open_url towers;     shot 3-comunidade 5
   open_url speedtest;  shot 4-velocidade 3
   open_url settings;   shot 5-definicoes 3
+  # Cartão de partilha de exemplo, gravado pela app (só Debug) na sua pasta Documents.
+  CARD="$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents/partilha.png"
+  if [ -f "$CARD" ]; then cp "$CARD" "$OUT/$LOC/6-partilha.png"; echo "  $LOC/6-partilha.png"; fi
 done
 
 xcrun simctl shutdown "$UDID" || true

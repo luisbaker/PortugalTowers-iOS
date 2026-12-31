@@ -51,6 +51,9 @@ struct RootView: View {
             showSettings = false
         }
         .task { WidgetUpdates.shared.speed(SpeedTestHistory.shared.records.first) }
+        #if DEBUG
+        .task { SpeedTestShareCard.captureSampleIfRequested() }
+        #endif
         .onChange(of: directory.updatedAt, initial: true) { _, _ in WidgetUpdates.shared.mapped(directory) }
         .onChange(of: directory.checkedAt) { _, _ in WidgetUpdates.shared.mapped(directory) }
         .task(id: scenePhase == .active && !speedTest.isBusy) {

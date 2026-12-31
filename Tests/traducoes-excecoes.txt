@@ -23,3 +23,5 @@ accept-encoding
 content-length
 transfer-encoding
 speedTestHistory
+NOS - Carnaxide
+Lisboa
