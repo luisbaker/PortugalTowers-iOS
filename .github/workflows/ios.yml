@@ -12,8 +12,6 @@ on:
     paths-ignore: ["**.md"]
   pull_request:
     paths-ignore: ["**.md"]
-  schedule:
-    - cron: "0 6 * * *"   # todos os dias às 6h: só os servidores de speedtest
   workflow_dispatch:
 
 permissions:
@@ -24,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Linux, ~1 minuto: cada servidor de speedtest (DNS, certificado, descarga, envio), os logótipos
-  # e os catálogos de traduções. Corre também todos os dias, para saber quando um servidor cai.
+  # Linux, ~15 segundos: cada servidor de speedtest (DNS, certificado, descarga, envio), os logótipos
+  # e os catálogos de traduções.
   servidores:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -38,7 +36,6 @@ jobs:
         run: python3 Tests/verificar_traducoes.py
 
   ios:
-    if: github.event_name != 'schedule'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
