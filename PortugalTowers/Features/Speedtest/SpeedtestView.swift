@@ -301,7 +301,7 @@ struct SpeedtestView: View {
         guard let likely = NearbySitesModel.selection(in: ranked, for: op, technology: filter, catalog: directory.info).primary
         else { return nil }
         var address = directory.address(for: likely.site.id)
-        if address == nil { address = await directory.address(for: likely.site) }
+        if address == nil { address = await ReverseGeocoder.shared.address(for: likely.site) }
         let detail = likely.subtitle(for: op, catalog: directory.info)
             .components(separatedBy: " · ").dropFirst().joined(separator: " · ")
         return .init(address: address, distance: likely.distance, bearing: likely.bearing, detail: detail)

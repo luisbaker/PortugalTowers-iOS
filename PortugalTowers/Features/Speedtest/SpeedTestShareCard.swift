@@ -449,12 +449,20 @@ extension SpeedTestShareCard {
     /// cartão de exemplo em Documents/partilha.png, que o `capturas.sh` junta às capturas.
     static func captureSampleIfRequested() {
         guard UserDefaults.standard.bool(forKey: "captureShareCard") else { return }
+        let steps: [Double] = (0..<80).map(Double.init)
+        let downloadCurve: [Double] = steps.map { step in
+            let ramp: Double = 1 - exp(-step / 9)
+            return 120 + 840 * ramp + 45 * sin(step / 3)
+        }
+        let uploadCurve: [Double] = steps.map { step in
+            let ramp: Double = 1 - exp(-step / 7)
+            return 30 + 52 * ramp + 6 * sin(step / 2)
+        }
         let sample = SpeedTestShareData(
             downloadMbps: 905.8, uploadMbps: 80.4, pingMs: 34, jitterMs: 26, peakDownloadMbps: 1005.9,
             operatorName: "NOS", technology: "5G NSA", onWiFi: false, server: "NOS - Carnaxide",
             location: "Marco de Canaveses, distrito do Porto", date: .now,
-            downloadSamples: (0..<80).map { 120 + 840 * (1 - exp(-Double($0) / 9)) + 45 * sin(Double($0) / 3) },
-            uploadSamples: (0..<80).map { 30 + 52 * (1 - exp(-Double($0) / 7)) + 6 * sin(Double($0) / 2) },
+            downloadSamples: downloadCurve, uploadSamples: uploadCurve,
             tower: .init(address: "Rua Alves Redol 15, Lisboa", distance: 204, bearing: 92,
                          detail: "4G/5G · 700, 1800, 3500 MHz"),
             device: deviceLine())
