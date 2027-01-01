@@ -494,10 +494,8 @@ extension View {
     /// Menu de contexto comum às antenas (HIG: ações relacionadas com o conteúdo).
     func siteContextMenu(_ site: Site, address: String?) -> some View {
         contextMenu {
-            Button("Obter itinerário", systemImage: "arrow.triangle.turn.up.right.diamond") {
-                let item = MKMapItem(location: CLLocation(latitude: site.lat, longitude: site.lon), address: nil)
-                item.name = address ?? String(localized: "Antena \(site.id)")
-                item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+            SiteDirectionsMenu(site: site, address: address) {
+                Label("Obter itinerário", systemImage: "arrow.triangle.turn.up.right.diamond")
             }
             if let address {
                 Button("Copiar morada", systemImage: "doc.on.doc") { UIPasteboard.general.string = address }

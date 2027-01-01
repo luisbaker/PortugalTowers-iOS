@@ -185,19 +185,101 @@ struct MetricTile: View {
     }
 }
 
-/// Pré-visualização de mapa estática (sem interação) centrada numa antena.
+/// A ficha mantém uma só antena mesmo ao explorar outra parte do mapa.
 struct SiteMapPreview: View {
     let site: Site
-    var height: CGFloat = 150
-    var distance: Double = 600
+    @State private var position: MapCameraPosition
+    @State private var camera: MapCamera
+    @State private var expanded = false
+
+    init(site: Site) {
+        self.site = site
+        let initial = MapCamera(centerCoordinate: site.coordinate, distance: 700)
+        _camera = State(initialValue: initial)
+        _position = State(initialValue: .camera(initial))
+    }
 
     var body: some View {
-        Map(initialPosition: .camera(MapCamera(centerCoordinate: site.coordinate, distance: distance))) {
-            Annotation("", coordinate: site.coordinate) { SitePin(site: site, selected: true) }
-            UserAnnotation()
+        // Manter a altura da linha sem duplicar o mapa e os controlos de acessibilidade.
+        ZStack(alignment: .topLeading) {
+            if !expanded {
+                map(fullScreen: false)
+                Button {
+                    position = .camera(camera)
+                    expanded = true
+                } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: 28, height: 28)
+                }
+                .buttonBorderShape(.circle)
+                .buttonStyle(.glass)
+                .accessibilityLabel("Abrir mapa em ecrã inteiro")
+                .accessibilityIdentifier("site.map.expand")
+                .padding(10)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 220)
+        .fullScreenCover(isPresented: $expanded) {
+            NavigationStack {
+                map(fullScreen: true)
+                    .navigationTitle("Antena \(site.id)")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Fechar", systemImage: "xmark") {
+                                position = .camera(camera)
+                                expanded = false
+                            }
+                        }
+                    }
+            }
+        }
+    }
+
+    private func map(fullScreen: Bool) -> some View {
+        Map(position: $position, interactionModes: [.pan, .zoom]) {
+            Annotation("", coordinate: site.coordinate) {
+                SitePin(site: site, selected: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Antena \(site.id)")
+                    .accessibilityIdentifier("site.pin.\(site.id)")
+            }
+            .annotationTitles(.hidden)
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
-        .allowsHitTesting(false)
-        .frame(height: height)
+        .mapControls { }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            // Depois de um gesto, a posição pode já não conter a câmara.
+            if expanded == fullScreen { camera = context.camera }
+        }
+        .overlay(alignment: .topTrailing) {
+            GlassEffectContainer(spacing: 6) {
+                VStack(spacing: 8) {
+                    Button { move(to: site.coordinate, distance: 700) } label: {
+                        Image(systemName: "scope").frame(width: 28, height: 28)
+                    }
+                    .accessibilityLabel("Centrar na antena")
+                    .accessibilityIdentifier("site.map.center")
+                    Button { move(to: camera.centerCoordinate, distance: camera.distance / 2) } label: {
+                        Image(systemName: "plus").frame(width: 28, height: 28)
+                    }
+                    .accessibilityLabel("Aproximar")
+                    .accessibilityIdentifier("site.map.in")
+                    Button { move(to: camera.centerCoordinate, distance: camera.distance * 2) } label: {
+                        Image(systemName: "minus").frame(width: 28, height: 28)
+                    }
+                    .accessibilityLabel("Afastar")
+                    .accessibilityIdentifier("site.map.out")
+                }
+                .buttonBorderShape(.circle)
+                .buttonStyle(.glass)
+            }
+            .padding(10)
+        }
+    }
+
+    private func move(to center: CLLocationCoordinate2D, distance: Double) {
+        camera = MapCamera(centerCoordinate: center, distance: max(40, min(distance, 40_000_000)))
+        withAnimation(.snappy) { position = .camera(camera) }
     }
 }

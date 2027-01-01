@@ -51,3 +51,9 @@ usageSingleServiceToken
 
 [RAN VDF]
 [RAN NOS]
+
+# Marcas das aplicações de navegação e par de coordenadas codificado para um URL
+Waze
+Google Maps
+Apple Maps
+¤%%2C¤

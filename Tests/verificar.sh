@@ -17,10 +17,10 @@ else
     "$out/api"
 fi
 
-swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Shared/NUTS3,Features/Community/CommunityModel}.swift Tests/CommunityChecks.swift -o "$out/community"
+swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Shared/NUTS3,Features/Community/CommunityModel,Features/Site/SiteDirections}.swift Tests/CommunityChecks.swift -o "$out/community"
 "$out/community"
 
-swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Features/Map/SitesMapModel}.swift Tests/SitesMapChecks.swift -o "$out/map"
+swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Features/Map/SitesMapModel,Features/CarMode/CarModeMapExplorer}.swift Tests/SitesMapChecks.swift -o "$out/map"
 "$out/map"
 
 swiftc PortugalTowers/Features/Usage/CellularByteReader.swift Tests/CellularReaderChecks.swift -o "$out/reader"
@@ -50,7 +50,7 @@ swiftc WidgetShared/OfflineCell.swift -default-isolation MainActor PortugalTower
 swiftc WidgetShared/OfflineCell.swift -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Data/SiteDirectory,Shared/Geo,Features/Network/{NearbySitesModel,WidgetSiteCounts}}.swift Tests/WidgetSiteCountsChecks.swift -o "$out/counts"
 "$out/counts"
 
-swiftc WidgetShared/OfflineCell.swift WidgetShared/WidgetSnapshot.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o "$out/refresh"
+swiftc WidgetShared/OfflineCell.swift WidgetShared/WidgetSnapshot.swift PortugalTowers/Features/CarMode/CarWidgetPreferences.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o "$out/refresh"
 "$out/refresh"
 
 swiftc -default-isolation MainActor PortugalTowers/Features/Site/SitePhotoJPEG.swift Tests/SitePhotoJPEGChecks.swift -o "$out/jpeg"

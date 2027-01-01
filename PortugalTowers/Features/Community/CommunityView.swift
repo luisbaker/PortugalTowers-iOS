@@ -53,6 +53,7 @@ struct CommunityView: View {
             case .speedTests: SpeedTestsListView(model: model)
             case .contributors: ContributorsListView(model: model)
             case .cells: RecentCellsView(model: model)
+            case .tower(let tower): CommunityTowerView(tower: tower).id(tower)
             }
         }
     }
@@ -247,7 +248,64 @@ struct CommunityView: View {
     }
 }
 
-enum CommunityRoute: Hashable { case ranking, regions, speedTests, contributors, cells }
+enum CommunityRoute: Hashable {
+    case ranking, regions, speedTests, contributors, cells
+    case tower(CommunityTower)
+}
+
+private struct CommunityTowerView: View {
+    let tower: CommunityTower
+    @State private var result: CommunityModel.Load<SiteDetail> = .loading
+    @State private var attempt = 0
+
+    var body: some View {
+        Group {
+            switch result {
+            case .loaded(let detail):
+                SiteDetailView(detail: detail)
+            case .loading:
+                ProgressView("A carregar…")
+                    .navigationTitle("Antena \(tower.id)")
+                    .navigationBarTitleDisplayMode(.inline)
+            case .failed(let message):
+                ContentUnavailableView {
+                    Label("Antena \(tower.id)", systemImage: "antenna.radiowaves.left.and.right")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("Tentar novamente") {
+                        result = .loading
+                        attempt += 1
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+        }
+        .task(id: attempt) {
+            guard case .loading = result else { return }
+            do {
+                let detail = try await APIClient.shared.site(id: tower.id)
+                guard !Task.isCancelled else { return }
+                guard tower.matches(detail) else { throw APIError.decoding }
+                result = .loaded(detail)
+            } catch {
+                if !Task.isCancelled { result = .failed(error.localizedDescription) }
+            }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func towerLink(_ tower: CommunityTower?, section: String) -> some View {
+        if let tower {
+            NavigationLink(value: CommunityRoute.tower(tower)) { self }
+                .accessibilityIdentifier("community.\(section).tower.\(tower.id)")
+        } else {
+            self
+        }
+    }
+}
 
 // MARK: - Ecrãs "Ver tudo"
 
@@ -432,6 +490,7 @@ private struct RegionRow: View {
 private struct SpeedTestRow: View {
     let position: Int
     let test: CommunitySpeedTest
+    private var tower: CommunityTower? { CommunityTower(test.siteID) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -442,7 +501,8 @@ private struct SpeedTestRow: View {
                     (test.nickname.map { Text($0) } ?? Text("Anónimo")).font(.body.weight(.medium)).lineLimit(1)
                     if let tech = test.technology { TechBadge(text: tech) }
                 }
-                Text(subtitle).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 0) {
@@ -451,11 +511,12 @@ private struct SpeedTestRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .towerLink(tower, section: "speed")
     }
 
     private var subtitle: String {
         var parts = ["↑ \(CommunityFormat.mbps(test.uploadMbps)) Mbps"]
-        if let site = test.siteID { parts.append(String(localized: "Torre \(site)")) }
+        if let tower { parts.insert(String(localized: "Torre \(tower.id)"), at: 0) }
         return parts.joined(separator: " · ")
     }
 }
@@ -500,6 +561,7 @@ private struct ContributorRow: View {
 
 private struct RecentCellRow: View {
     let cell: RecentCell
+    private var tower: CommunityTower? { CommunityTower(cell.siteID) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -510,11 +572,13 @@ private struct RecentCellRow: View {
                         .font(.body.weight(.medium).monospacedDigit())
                     TechBadge(text: cell.bandMHz.map { "\(cell.technology) · \($0)" } ?? cell.technology)
                 }
-                Text(subtitle).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+        .towerLink(tower, section: "cell")
     }
 
     private var subtitle: String {
@@ -522,7 +586,7 @@ private struct RecentCellRow: View {
         if let sector = cell.sector { parts.append("S\(sector)") }
         if let lcid = cell.localCellId { parts.append("LCID \(lcid)") }
         if let pci = cell.pci { parts.append("PCI \(pci)") }
-        if let site = cell.siteID { parts.append(String(localized: "Torre \(site)")) }
+        if let tower { parts.insert(String(localized: "Torre \(tower.id)"), at: 0) }
         return parts.joined(separator: " · ")
     }
 }

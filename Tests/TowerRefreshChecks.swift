@@ -1,4 +1,4 @@
-// swiftc WidgetShared/OfflineCell.swift WidgetShared/WidgetSnapshot.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o /tmp/pt-refresh && /tmp/pt-refresh
+// swiftc WidgetShared/OfflineCell.swift WidgetShared/WidgetSnapshot.swift PortugalTowers/Features/CarMode/CarWidgetPreferences.swift PortugalTowersWidgets/TowerRefresh.swift Tests/TowerRefreshChecks.swift -o /tmp/pt-refresh && /tmp/pt-refresh
 // Argumentos opcionais /tmp/pt-refresh DerivedData/Checks/pto-check.pto --live
 // Só --live faz pedidos, com uma posição pública fixa de Lisboa.
 #if os(macOS)
@@ -7,7 +7,32 @@ import Foundation
 
 @main
 struct TowerRefreshChecks {
+    static func checkCarPreferences() {
+        let suite = "pt.car.tests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func reopened() -> CarWidgetPreferences {
+            CarWidgetPreferences(defaults: UserDefaults(suiteName: suite)!)
+        }
+        let initial = reopened()
+        precondition(!initial.allowsLockedTests && initial.plan == .init())
+        initial.allowsLockedTests = true
+        initial.plan = .init(count: 3, pause: 120)
+        let next = reopened()
+        precondition(next.allowsLockedTests && next.plan.matches(count: 3, interval: 120))
+        next.allowsLockedTests = false
+        precondition(!reopened().allowsLockedTests && reopened().plan == next.plan)
+        next.plan = .init(count: 1, pause: 120)
+        precondition(reopened().plan.pause == 120 && reopened().plan.interval == 0)
+        next.plan = .init(count: 999, pause: 22)
+        precondition(reopened().plan == .init(count: 1, pause: 120))
+        defaults.set(Data("{}".utf8), forKey: "carWidget.plan")
+        precondition(reopened().plan == .init())
+        precondition(defaults.object(forKey: "carTrip") == nil && defaults.object(forKey: "confirmation") == nil)
+    }
+
     static func main() async throws {
+        checkCarPreferences()
         var plan = WidgetSnapshot.CarPlan()
         precondition(plan.matches(count: 1, interval: 0))
         precondition(!plan.matches(count: 1, interval: 60))

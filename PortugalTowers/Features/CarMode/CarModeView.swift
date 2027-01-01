@@ -13,11 +13,11 @@ struct CarModeView: View {
     @Namespace private var mapScope
     @State private var model = CarModeModel()
     @State private var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
+    @State private var exploration = CarModeMapExplorer()
     @State private var showChanges = false
     @State private var showSeries = false
     @State private var showServers = false
     @State private var showCarPlay = false
-    @State private var allowCarTests = false
     @State private var confirmWiFi = false
 
     private var compact: Bool { verticalSizeClass == .compact }
@@ -67,21 +67,18 @@ struct CarModeView: View {
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             model.start(radio: radio, settings: settings, heading: { [locationService] in locationService.heading })
-            CarWidgetTrip.set(allowCarTests, for: model)
         }
         .onChange(of: locationService.isDenied, initial: true) { _, denied in
             if denied { model.clearPosition() }
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
-            CarWidgetTrip.set(false, for: model)
-            allowCarTests = false
             model.stop()
         }
         // Em paisagem as folhas não devem ocultar a viagem e acionar onDisappear.
         .sheet(isPresented: $showChanges) { changesSheet.presentationCompactAdaptation(.sheet) }
         .sheet(isPresented: $showCarPlay) {
-            CarPlayTripSheet(model: model, allowTests: $allowCarTests)
+            CarPlayTripSheet(model: model)
                 .presentationCompactAdaptation(.sheet)
         }
         .sheet(isPresented: $showServers) { ServerPickerSheet().presentationCompactAdaptation(.sheet) }
@@ -107,6 +104,9 @@ struct CarModeView: View {
     private var map: some View {
         let likely = model.likelyTower
         let likelyID = likely?.id
+        let network = model.currentOperator
+        let filter = camera.followsUserLocation ? nil : network
+        let markers = exploration.items(for: filter) ?? model.operatorSites.map { SiteMapItem.site($0.site) }
         return Map(position: $camera, scope: mapScope) {
             UserAnnotation()
             if model.trail.count > 1 {
@@ -117,16 +117,35 @@ struct CarModeView: View {
                 MapPolyline(coordinates: [here.coordinate, tower.site.coordinate])
                     .stroke(Color.green, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
             }
-            ForEach(model.operatorSites) { nearby in
-                Annotation("Antena", coordinate: nearby.site.coordinate) {
-                    CarTowerPin(tint: nearby.site.isShared ? Operator.sharedColor : model.currentOperator?.color ?? .gray,
-                                highlighted: nearby.id == likelyID)
+            ForEach(markers) { marker in
+                switch marker {
+                case .site(let site):
+                    Annotation("Antena", coordinate: site.coordinate) {
+                        CarTowerPin(tint: site.isShared ? Operator.sharedColor : network?.color ?? .gray,
+                                    highlighted: site.id == likelyID)
+                    }
+                    .annotationTitles(.hidden)
+                case .cluster(let cluster):
+                    Annotation("", coordinate: cluster.coordinate) {
+                        Button {
+                            withAnimation(.smooth) { camera = .region(cluster.region) }
+                        } label: {
+                            ClusterPin(cluster: cluster)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .annotationTitles(.hidden)
                 }
-                .annotationTitles(.hidden)
             }
         }
         .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
         .mapControls { }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            exploration.update(region: context.region, network: camera.followsUserLocation ? nil : model.currentOperator)
+        }
+        .onChange(of: filter) { _, network in
+            exploration.update(network: network)
+        }
         .ignoresSafeArea()
     }
 
@@ -157,6 +176,7 @@ struct CarModeView: View {
                 }
                 MapUserLocationButton(scope: mapScope)
                     .accessibilityLabel("Centrar no carro")
+                    .accessibilityIdentifier("car.map.locate")
                 MapPitchToggle(scope: mapScope)
                     .accessibilityLabel("Inclinar mapa")
                 MapCompass(scope: mapScope)

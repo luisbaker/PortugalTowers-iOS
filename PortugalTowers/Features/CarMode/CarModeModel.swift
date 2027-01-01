@@ -34,7 +34,9 @@ final class CarModeModel {
     private(set) var share5G = 0.0
     private(set) var startedAt: Date?
     private(set) var testsDone = 0
-    var carPlan = WidgetSnapshot.CarPlan()
+    private let widgetPreferences = CarWidgetPreferences()
+    private(set) var allowsLockedTests = false
+    private(set) var carPlan = WidgetSnapshot.CarPlan()
     let nearby = NearbySitesModel()
     let speedTest = AppServices.speedTest
     private var ownedRunID: UUID?
@@ -66,6 +68,9 @@ final class CarModeModel {
         self.heading = heading
         isRunning = true
         startedAt = .now
+        carPlan = widgetPreferences.plan
+        allowsLockedTests = widgetPreferences.allowsLockedTests
+        CarWidgetTrip.set(allowsLockedTests, for: self)
         radio.refresh()
         technology = Self.dataTechnology(radio)
         lastTechSample = .now
@@ -120,9 +125,26 @@ final class CarModeModel {
         )
     }
 
+    func setLockedTests(_ enabled: Bool) {
+        guard isRunning, Self.active === self, enabled != allowsLockedTests else { return }
+        widgetPreferences.allowsLockedTests = enabled
+        allowsLockedTests = enabled
+        CarWidgetTrip.set(enabled, for: self)
+    }
+
+    func setCarPlan(_ plan: WidgetSnapshot.CarPlan) {
+        guard isRunning, Self.active === self, !speedTest.isBusy, plan != carPlan,
+              plan.matches(count: plan.count, interval: plan.interval) else { return }
+        widgetPreferences.plan = plan
+        carPlan = plan
+        CarWidgetTrip.updatePlan(for: self)
+    }
+
     func stop() {
         guard isRunning else { return }
         isRunning = false
+        allowsLockedTests = false
+        CarWidgetTrip.set(false, for: self)
         if Self.active === self { Self.active = nil }
         stopSpeedTest()
         locationTask?.cancel(); locationTask = nil

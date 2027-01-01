@@ -1,5 +1,17 @@
 # Changelog — Portugal Towers iOS
 
+## 0.4.0 (compilação 34)
+
+Melhorias de Gustavo Encarnação.
+
+- Na Comunidade, toca num dos downloads mais rápidos da semana ou numa das últimas células confirmadas para abrir a ficha da torre associada. Também funciona nas listas completas.
+- Na ficha, podes arrastar o mapa, aproximar, afastar e abrir em ecrã inteiro. Só vês a antena que escolheste e podes voltar a centrá-la com um toque.
+- Em Itinerário, escolhe Waze, Google Maps ou Apple Maps para obter o percurso até à antena.
+- No Modo carro, podes arrastar o mapa para explorar as antenas do teu operador noutras zonas. A antena provável e o trajeto continuam a acompanhar a tua posição.
+- No iPhone, em Modo carro → CarPlay, a lista de destinos mostra todas as antenas do teu operador num raio de 4 km, com a distância a cada uma.
+- A app guarda o número de testes, o intervalo e a tua escolha sobre usar o widget com o iPhone bloqueado. A autorização só está ativa durante o Modo carro. Os testes começam quando os pedes.
+- O mapa reutiliza as antenas já carregadas ao mudar de zona e dá prioridade às que estão visíveis.
+
 ## 0.4.0 (compilação 33)
 
 Melhorias de Gustavo Encarnação.

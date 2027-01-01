@@ -52,14 +52,27 @@ nonisolated extension Sector {
     var mapID: String { "\(siteID):\(id)" }
 }
 
+private nonisolated extension BoundingBox {
+    /// A mesma margem de meio ecrã para o pedido e para os marcadores disponíveis no arrasto.
+    init(around region: MKCoordinateRegion, margin: Double) {
+        let lat = region.span.latitudeDelta * margin, lon = region.span.longitudeDelta * margin
+        self.init(west: region.center.longitude - lon, south: region.center.latitude - lat,
+                  east: region.center.longitude + lon, north: region.center.latitude + lat)
+    }
+
+    func contains(_ site: Site) -> Bool {
+        site.lon >= west && site.lon <= east && site.lat >= south && site.lat <= north
+    }
+}
+
 /// Carrega as antenas da área visível do mapa, com filtros de operador e tecnologia.
 @Observable
 final class SitesMapModel {
-    private(set) var sites: [Site] = [] { didSet { rebuildItems() } }
+    private(set) var sites: [Site] = []
     /// Antenas e bolhas a desenhar, refeitas quando muda a área, as antenas ou os filtros.
     private(set) var items: [SiteMapItem] = []
     /// Faces das antenas (azimutes), pedidas com as antenas; só se desenham com o mapa perto.
-    private var sectors: [Sector] = [] { didSet { rebuildItems() } }
+    private var sectors: [Sector] = []
     private(set) var visibleSectors: [Sector] = []
     private(set) var isLoading = false
     private(set) var tooFarOut = false
@@ -71,6 +84,12 @@ final class SitesMapModel {
     var technologies: Set<String> = [] { didSet { if technologies != oldValue { filtersChanged() } } }
     var sharedOnly = false { didSet { rebuildItems() } }
 
+    private let showsSectors: Bool
+
+    init(showsSectors: Bool = true) {
+        self.showsSectors = showsSectors
+    }
+
     private var filterKey: String {
         operators.map(\.rawValue).sorted().joined(separator: ",") + "|" + technologies.sorted().joined(separator: ",")
     }
@@ -81,6 +100,14 @@ final class SitesMapModel {
     @ObservationIgnored private var region: MKCoordinateRegion?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var renderTask: Task<Void, Never>?
+    private struct Request {
+        let box: BoundingBox
+        let key: String
+        let national: Bool
+        let needsSites: Bool
+        let needsSectors: Bool
+    }
+    @ObservationIgnored private var pending: Request?
     /// Área já carregada (com margem) e os filtros com que foi pedida.
     @ObservationIgnored private var loadedBox: BoundingBox?
     @ObservationIgnored private var loadedFilterKey = ""
@@ -93,6 +120,8 @@ final class SitesMapModel {
 
     /// Limite de marcadores desenhados de uma vez: acima disto o mapa fica lento e ilegível.
     nonisolated static let maxPins = 600
+    /// Manter a grelha leve mesmo com a margem adicional em modo paisagem.
+    nonisolated static let maxGroups = 240
     /// Cada setor cria dois elementos do MapKit (traço e ponto).
     nonisolated static let maxSectors = 240
 
@@ -111,14 +140,18 @@ final class SitesMapModel {
 
     private func rebuildItems() {
         renderTask?.cancel()
-        guard let region, !sites.isEmpty else {
+        // A resposta local prevalece dentro da sua caixa, mesmo que esteja vazia.
+        // Fora dela a lista nacional evita zonas em branco durante o pedido ou sem rede.
+        let fallback = loadedBox != nil && national?.key == filterKey ? national?.sites ?? [] : []
+        guard let region, !sites.isEmpty || !fallback.isEmpty else {
             items = []
             visibleSectors = []
             return
         }
-        let faces = includesLTE && region.span.latitudeDelta <= Self.sectorSpan ? sectors : []
-        renderTask = Task { [weak self, sites, operators, sharedOnly] in
-            let result = await Self.prepare(region, sites: sites, sectors: faces, operators: operators, sharedOnly: sharedOnly)
+        let faces = showsSectors && includesLTE && region.span.latitudeDelta <= Self.sectorSpan ? sectors : []
+        renderTask = Task { [weak self, sites, loadedBox, operators, sharedOnly] in
+            let result = await Self.prepare(region, sites: sites, loadedBox: loadedBox, fallback: fallback,
+                                            sectors: faces, operators: operators, sharedOnly: sharedOnly)
             guard !Task.isCancelled else { return }
             self?.items = result.items
             self?.visibleSectors = result.sectors
@@ -126,20 +159,38 @@ final class SitesMapModel {
     }
 
     /// Recortar antes de agrupar ou ordenar. Durante um zoom podemos ainda ter a lista do país
-    /// inteiro. A margem de 25% de cada lado deixa os marcadores próximos disponíveis ao arrastar.
+    /// inteiro. O recorte só é refeito no fim do gesto ou quando chegam novos dados.
     @concurrent nonisolated private static func prepare(
-        _ region: MKCoordinateRegion, sites: [Site], sectors: [Sector], operators: Set<Operator>, sharedOnly: Bool
+        _ region: MKCoordinateRegion, sites: [Site], loadedBox: BoundingBox?, fallback: [Site],
+        sectors: [Sector], operators: Set<Operator>, sharedOnly: Bool
     ) async -> (items: [SiteMapItem], sectors: [Sector]) {
         let center = region.center, span = region.span
+        let viewport = BoundingBox(around: region, margin: 0.5)
+        let area = BoundingBox(around: region, margin: 1)
         var seen = Set<Int>()
         var nearby: [Site] = []
+        func matches(_ site: Site) -> Bool {
+            guard !operators.isEmpty || sharedOnly else { return true }
+            let networks = site.knownOperators
+            return (!sharedOnly || networks.count > 1) && (operators.isEmpty || !operators.isDisjoint(with: networks))
+        }
         for site in sites {
             if Task.isCancelled { return ([], []) }
-            guard abs(site.lat - center.latitude) <= span.latitudeDelta * 0.75,
-                  abs(site.lon - center.longitude) <= span.longitudeDelta * 0.75,
-                  CLLocationCoordinate2DIsValid(site.coordinate), !sharedOnly || site.isShared,
-                  seen.insert(site.id).inserted else { continue }
+            guard area.contains(site), CLLocationCoordinate2DIsValid(site.coordinate),
+                  matches(site), seen.insert(site.id).inserted else { continue }
             nearby.append(site)
+        }
+        if let loadedBox, !fallback.isEmpty,
+           area.west < loadedBox.west || area.east > loadedBox.east ||
+            area.south < loadedBox.south || area.north > loadedBox.north {
+            // Uma antena pode ter mudado de posição desde o pedido nacional.
+            seen.formUnion(sites.lazy.map(\.id))
+            for site in fallback {
+                if Task.isCancelled { return ([], []) }
+                guard area.contains(site), !loadedBox.contains(site), CLLocationCoordinate2DIsValid(site.coordinate),
+                      matches(site), seen.insert(site.id).inserted else { continue }
+                nearby.append(site)
+            }
         }
 
         if span.latitudeDelta > clusterSpan {
@@ -147,12 +198,18 @@ final class SitesMapModel {
             let cellLat = span.latitudeDelta / gridRows
             let cellLon = max(cellLat / max(cos(center.latitude * .pi / 180), 0.2), span.longitudeDelta / 12)
             var cells: [String: [Site]] = [:]
+            var visible = Set<String>()
             for site in nearby {
                 let key = "\(Int((site.lat / cellLat).rounded(.down))):\(Int((site.lon / cellLon).rounded(.down)))"
                 cells[key, default: []].append(site)
+                if viewport.contains(site) { visible.insert(key) }
+            }
+            var keys = cells.keys.sorted()
+            if keys.count > maxGroups {
+                keys.sort { visible.contains($0) && !visible.contains($1) }
             }
             var items: [SiteMapItem] = []
-            for key in cells.keys.sorted() {
+            for key in keys.prefix(maxGroups) {
                 if Task.isCancelled { return ([], []) }
                 guard let group = cells[key], let first = group.first else { continue }
                 items.append(group.count == 1 ? .site(first) : .cluster(SiteCluster(id: key, sites: group)))
@@ -160,11 +217,12 @@ final class SitesMapModel {
             return (items, [])
         }
 
-        // Dar prioridade ao centro quando a zona é muito densa.
+        // Nunca trocar um marcador visível por outro da margem só por estar mais perto do centro.
         if nearby.count > maxPins || sectors.count > maxSectors {
             let origin = MKMapPoint(center)
-            nearby = nearby.map { (site: $0, distance: origin.distance(to: MKMapPoint($0.coordinate))) }
-                .sorted { $0.distance < $1.distance }.prefix(maxPins).map(\.site)
+            nearby = nearby.map { (site: $0, visible: viewport.contains($0), distance: origin.distance(to: MKMapPoint($0.coordinate))) }
+                .sorted { $0.visible != $1.visible ? $0.visible : $0.distance < $1.distance }
+                .prefix(maxPins).map(\.site)
         }
         let items = nearby.map(SiteMapItem.site)
         guard !sectors.isEmpty, !items.isEmpty else { return (items, []) }
@@ -195,87 +253,93 @@ final class SitesMapModel {
         let compact = region.span.latitudeDelta > Self.compactSpan
         if compact != isCompact { isCompact = compact }
         rebuildItems()
-        let tooFar = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
-        // Os setores podem ter falhado ou ainda não ter sido pedidos neste nível de zoom.
-        if !tooFar, let loadedBox, loadedFilterKey == filterKey, loadedBox.contains(region),
-           !includesLTE || region.span.latitudeDelta > Self.sectorSpan || sectorBox?.contains(region) == true {
-            loadTask?.cancel()
-            error = nil
-            return
-        }
         scheduleReload()
     }
 
     private func filtersChanged() {
         // Se a nova consulta falhar, não deixar antenas da rede anterior sob os novos filtros.
         loadedBox = nil
-        sites = []
+        sites = national?.key == filterKey ? national?.sites ?? [] : []
         error = nil
+        rebuildItems()
         scheduleReload()
     }
 
-    private func scheduleReload() {
+    /// Ao deixar de explorar o mapa, cancelar o trabalho e manter só as preferências.
+    func reset() {
+        cancelLoad()
+        region = nil
+        loadedBox = nil
+        sectorBox = nil
+        national = nil
+        sites = []
+        sectors = []
+        error = nil
+        isCompact = false
+        rebuildItems()
+    }
+
+    private func cancelLoad() {
         loadTask?.cancel()
-        loadTask = Task {
+        pending = nil
+        loadTask = nil
+        isLoading = false
+    }
+
+    private func scheduleReload() {
+        guard let region else { return }
+        let key = filterKey
+        let country = max(region.span.latitudeDelta, region.span.longitudeDelta) > Self.maxSpanDegrees
+        let needsSites = country ? national?.key != key : loadedFilterKey != key || loadedBox?.contains(region) != true
+        let needsSectors = !country && showsSectors && includesLTE && region.span.latitudeDelta <= Self.sectorSpan
+            && sectorBox?.contains(region) != true
+        guard needsSites || needsSectors else {
+            cancelLoad()
+            error = nil
+            return
+        }
+        // Pequenos movimentos dentro da caixa pedida não devem recomeçar a espera
+        // ou interromper uma transferência que já cobre a nova região.
+        if let pending, pending.key == key, pending.national == country,
+           country || pending.box.contains(region), !needsSites || pending.needsSites,
+           !needsSectors || pending.needsSectors { return }
+        cancelLoad()
+        let request = Request(box: country ? Self.portugal : BoundingBox(around: region, margin: 1),
+                              key: key, national: country, needsSites: needsSites, needsSectors: needsSectors)
+        pending = request
+        loadTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled, let self else { return }
+            self.isLoading = true
+            await self.load(request)
+            // Uma resposta cancelada não pode desligar o indicador de um pedido posterior.
             guard !Task.isCancelled else { return }
-            await load()
+            self.pending = nil
+            self.loadTask = nil
+            self.isLoading = false
         }
     }
 
-    private func load() async {
-        guard let region else { return }
-        if tooFarOut { tooFarOut = false }
-        guard max(region.span.latitudeDelta, region.span.longitudeDelta) <= Self.maxSpanDegrees else {
-            // Mapa afastado: o país inteiro, juntado em bolhas pelo rebuildItems (como no georadio).
-            loadedBox = nil
-            let key = filterKey
-            if let national, national.key == key {
-                if national.sites != sites { sites = national.sites }
-                error = nil
-                return
-            }
-            isLoading = true
-            defer { isLoading = false }
-            do {
-                let all = try await APIClient.shared.sites(in: Self.portugal, operators: Array(operators).sorted { $0.rawValue < $1.rawValue },
-                                                           technologies: Array(technologies).sorted())
-                guard !Task.isCancelled else { return }
-                national = (key, all)
-                sites = all
-                if error != nil { error = nil }
-            } catch is CancellationError {
-            } catch let urlError as URLError where urlError.code == .cancelled {
-            } catch {
-                if !Task.isCancelled { self.error = error.localizedDescription }
-            }
-            return
-        }
-        // Pede o dobro da área visível para que pequenos movimentos não obriguem a novo pedido.
-        let box = BoundingBox(
-            west: region.center.longitude - region.span.longitudeDelta,
-            south: region.center.latitude - region.span.latitudeDelta,
-            east: region.center.longitude + region.span.longitudeDelta,
-            north: region.center.latitude + region.span.latitudeDelta
-        )
-        let key = filterKey
-        isLoading = true
-        defer { isLoading = false }
+    private func load(_ request: Request) async {
         do {
-            if loadedBox?.contains(region) != true || loadedFilterKey != key {
-                let result = try await APIClient.shared.sites(in: box, operators: Array(operators).sorted { $0.rawValue < $1.rawValue },
+            if request.needsSites {
+                let result = try await APIClient.shared.sites(in: request.box, operators: Array(operators).sorted { $0.rawValue < $1.rawValue },
                                                               technologies: Array(technologies).sorted())
                 guard !Task.isCancelled else { return }
-                loadedBox = box
-                loadedFilterKey = key
-                if result != sites { sites = result }
+                if request.national { national = (request.key, result) }
+                loadedBox = request.national ? nil : request.box
+                loadedFilterKey = request.key
+                sites = result
+                rebuildItems()
             }
             if error != nil { error = nil }
             // Carregar só a área próxima e guardar a cobertura apenas após uma resposta válida.
-            if includesLTE, region.span.latitudeDelta <= Self.sectorSpan, sectorBox?.contains(region) != true,
-               let faces = try? await APIClient.shared.sectors(in: box), !Task.isCancelled {
-                sectorBox = box
-                if faces != sectors { sectors = faces }
+            if request.needsSectors, let faces = try? await APIClient.shared.sectors(in: request.box), !Task.isCancelled {
+                sectorBox = request.box
+                if faces != sectors {
+                    sectors = faces
+                    rebuildItems()
+                }
             }
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {

@@ -2,6 +2,20 @@ import Foundation
 import Observation
 import CoreLocation
 
+/// Só o site_id identifica a torre. O ID do teste e o CID pertencem a outras entidades.
+nonisolated struct CommunityTower: Hashable {
+    let id: Int
+
+    init?(_ siteID: Int?) {
+        guard let siteID, siteID > 0 else { return nil }
+        id = siteID
+    }
+
+    func matches(_ detail: SiteDetail) -> Bool {
+        detail.site.id == id && CLLocationCoordinate2DIsValid(detail.site.coordinate)
+    }
+}
+
 /// Dados do separador Comunidade. Cada fonte carrega à parte: se uma falhar, as outras aparecem na mesma.
 @Observable
 final class CommunityModel {

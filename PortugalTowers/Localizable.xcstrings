@@ -2495,6 +2495,58 @@
         }
       }
     },
+    "A app guarda a tua escolha. Com esta opção ligada e o Modo carro ativo, quem usar o widget Velocidade pode iniciar testes e gastar dados móveis." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحفظ التطبيق اختيارك. عند تفعيل هذا الخيار وتشغيل وضع السيارة، يمكن لأي شخص يستخدم أداة السرعة بدء اختبارات تستهلك بيانات الهاتف المحمول."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপটি আপনার পছন্দ মনে রাখে। এই বিকল্প ও গাড়ি মোড চালু থাকলে গতি উইজেট থেকে যে কেউ পরীক্ষা শুরু করতে পারবেন। এতে মোবাইল ডেটা খরচ হতে পারে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app remembers your choice. When this option is on and Car mode is active, anyone using the Speed widget can start tests and use mobile data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app guarda tu elección. Si esta opción y el Modo coche están activados, cualquiera que use el widget Velocidad puede iniciar pruebas y consumir datos móviles."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app mémorise ton choix. Quand cette option et le Mode voiture sont activés, toute personne qui utilise le widget Débit peut lancer des tests et consommer des données mobiles."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप आपकी पसंद याद रखता है। यह विकल्प और कार मोड चालू होने पर गति विजेट का इस्तेमाल करने वाला कोई भी व्यक्ति परीक्षण शुरू कर सकता है। इससे मोबाइल डेटा खर्च हो सकता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app guarda a tua escolha. Com esta opção ligada e o Modo carro ativo, quem usar o widget Velocidade pode iniciar testes e gastar dados móveis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 会记住你的选择。开启此选项并启用汽车模式后，任何使用“速度”小组件的人都可以开始测试并消耗蜂窝数据。"
+          }
+        }
+      }
+    },
     "A atualização em segundo plano está indisponível. Abre a app para atualizar o consumo." : {
       "localizations" : {
         "ar" : {
@@ -3067,6 +3119,58 @@
         }
       }
     },
+    "A identificar o operador do cartão de dados…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحديد مشغّل شريحة البيانات…"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডেটা SIM-এর অপারেটর শনাক্ত করা হচ্ছে…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifying the carrier for your data SIM…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identificando al operador de la SIM de datos…"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identification de l’opérateur de la carte SIM de données…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा SIM के ऑपरेटर की पहचान हो रही है…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A identificar o operador do cartão de dados…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在识别数据 SIM 卡的运营商…"
+          }
+        }
+      }
+    },
     "A identificar o operador pela rede móvel…" : {
       "localizations" : {
         "ar" : {
@@ -3271,6 +3375,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接已离开 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "A lista acompanha a tua posição GPS. Escolhe uma antena para abrir o percurso no Mapas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتحدّث القائمة تلقائيًا مع تغيّر موقعك حسب نظام GPS. اختر برجًا لفتح المسار في تطبيق الخرائط."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার GPS অবস্থান বদলালে তালিকাটি আপডেট হয়। ম্যাপস-এ পথ দেখতে একটি টাওয়ার বেছে নিন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list updates as your GPS location changes. Choose a mast to open directions in Maps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista se actualiza al cambiar tu posición GPS. Elige una antena para abrir la ruta en Mapas."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste se met à jour en fonction de ta position GPS. Choisis une antenne pour ouvrir l’itinéraire dans Plans."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी GPS लोकेशन बदलने पर सूची अपडेट होती है। मैप्स में रास्ता देखने के लिए कोई टावर चुनें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lista acompanha a tua posição GPS. Escolhe uma antena para abrir o percurso no Mapas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表会随你的 GPS 位置变化而更新。选择一个基站，在“地图”中打开路线。"
           }
         }
       }
@@ -4107,6 +4263,58 @@
         }
       }
     },
+    "Abrir mapa em ecrã inteiro" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الخريطة بملء الشاشة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পূর্ণ পর্দায় মানচিত্র খুলুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open map in full screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el mapa a pantalla completa"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la carte en plein écran"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरी स्क्रीन पर मानचित्र खोलें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir mapa em ecrã inteiro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全屏打开地图"
+          }
+        }
+      }
+    },
     "Acertar consumo" : {
       "localizations" : {
         "ar" : {
@@ -4363,6 +4571,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加照片"
+          }
+        }
+      }
+    },
+    "Adicionar o widget ao CarPlay" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة الأداة إلى CarPlay"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay-তে উইজেট যোগ করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the widget to CarPlay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir el widget a CarPlay"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter le widget à CarPlay"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay में विजेट जोड़ें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar o widget ao CarPlay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将小组件添加到 CarPlay 车载"
+          }
+        }
+      }
+    },
+    "Afastar" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصغير"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছোট করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom arrière"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़ूम आउट करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afastar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩小"
           }
         }
       }
@@ -5407,6 +5719,58 @@
         }
       }
     },
+    "Aproximar" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكبير"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বড় করুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom avant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़ूम इन करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproximar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大"
+          }
+        }
+      }
+    },
     "As fotografias ficam visíveis para a comunidade depois de aprovadas." : {
       "localizations" : {
         "ar" : {
@@ -5923,6 +6287,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刷新用量"
+          }
+        }
+      }
+    },
+    "Até 4 km da tua posição" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضمن 4 كم من موقعك"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার অবস্থান থেকে ৪ কিমির মধ্যে"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within 4 km of your location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un radio de 4 km de tu ubicación"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un rayon de 4 km autour de toi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी लोकेशन से 4 किमी के दायरे में"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até 4 km da tua posição"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距你所在位置 4 公里以内"
           }
         }
       }
@@ -6967,6 +7383,58 @@
         }
       }
     },
+    "Centrar na antena" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التوسيط على البرج"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "টাওয়ারকে কেন্দ্রে রাখুন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centre on mast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en la antena"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrer sur l’antenne"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टावर पर केंद्रित करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar na antena"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以基站为中心"
+          }
+        }
+      }
+    },
     "Centrar no carro" : {
       "localizations" : {
         "ar" : {
@@ -7223,6 +7691,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停车后，在“速度”小组件中轻点 × 或计时器来调整连续测试。轻点“开始”即可启动测试。"
+          }
+        }
+      }
+    },
+    "Com o carro estacionado, usa os botões do widget no ecrã tátil para ajustar a série e iniciar o teste." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ركن السيارة، استخدم أزرار الأداة على شاشة اللمس لضبط سلسلة الاختبارات وبدء الاختبار."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি পার্ক করার পর টাচস্ক্রিনে উইজেটের বোতামগুলি দিয়ে পরীক্ষার সিরিজ ঠিক করে পরীক্ষা শুরু করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the car parked, use the widget buttons on the touchscreen to adjust the series and start the test."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el coche aparcado, usa los botones del widget en la pantalla táctil para ajustar la serie e iniciar la prueba."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois la voiture garée, utilise les boutons du widget sur l’écran tactile pour régler la série et lancer le test."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाड़ी पार्क करने के बाद टचस्क्रीन पर विजेट के बटनों से परीक्षण शृंखला सेट करें और परीक्षण शुरू करें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o carro estacionado, usa os botões do widget no ecrã tátil para ajustar a série e iniciar o teste."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停好车后，使用触控屏上的小组件按钮调整连续测试设置并开始测试。"
           }
         }
       }
@@ -14694,6 +15214,58 @@
         }
       }
     },
+    "No iPhone, abre Definições → Geral → CarPlay → o teu carro → Widgets → Adicionar widgets. Escolhe Portugal Towers e adiciona o widget Velocidade." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على iPhone، انتقل إلى الإعدادات ← عام ← CarPlay ← سيارتك ← الأدوات ← إضافة أدوات. اختر Portugal Towers وأضف أداة السرعة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-এ সেটিংস → সাধারণ → CarPlay → আপনার গাড়ি → উইজেট → “উইজেট যোগ করুন” খুলুন। Portugal Towers বেছে নিয়ে গতি উইজেটটি যোগ করুন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your iPhone, go to Settings → General → CarPlay → your car → Widgets → Add Widgets. Choose Portugal Towers and add the Speed widget."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el iPhone, ve a Ajustes → General → CarPlay → tu coche → Widgets → Añadir widgets. Elige Portugal Towers y añade el widget Velocidad."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ton iPhone, ouvre Réglages → Général → CarPlay → ta voiture → Widgets → Ajouter des widgets. Choisis Portugal Towers et ajoute le widget Débit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर सेटिंग्ज़ → सामान्य → CarPlay → अपनी कार → विजेट → विजेट जोड़ें पर जाएँ। Portugal Towers चुनें और गति विजेट जोड़ें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iPhone, abre Definições → Geral → CarPlay → o teu carro → Widgets → Adicionar widgets. Escolhe Portugal Towers e adiciona o widget Velocidade."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上，前往“设置”→“通用”→“CarPlay 车载”→ 你的车辆 →“小组件”→“添加小组件”。选择“Portugal Towers”，然后添加“速度”小组件。"
+          }
+        }
+      }
+    },
     "Nome na comunidade" : {
       "localizations" : {
         "ar" : {
@@ -14898,6 +15470,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法载入社区数据。请检查互联网连接。"
+          }
+        }
+      }
+    },
+    "Não foi possível abrir o itinerário." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح المسار."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রুট খোলা যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t open directions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido abrir la ruta."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir l’itinéraire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मार्ग नहीं खोला जा सका।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir o itinerário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开路线。"
           }
         }
       }
@@ -16302,6 +16926,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自动模式只能识别数据 SIM 卡。你可以手动选择这张卡的运营商。"
+          }
+        }
+      }
+    },
+    "O número de testes e o intervalo ficam guardados. O servidor é o mesmo que escolhes em Velocidade." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحفظ عدد الاختبارات والفترة بينها. يُستخدم الخادم نفسه الذي تختاره في قسم السرعة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরীক্ষার সংখ্যা ও প্রতিটি পরীক্ষার মধ্যের বিরতি সংরক্ষিত থাকে। গতি ট্যাবে আপনার বেছে নেওয়া সার্ভারটিই ব্যবহার করা হয়।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of tests and the interval are saved. Tests use the server you select in Speed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guardan el número de pruebas y el intervalo entre ellas. Se usa el mismo servidor que eliges en Velocidad."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nombre de tests et l’intervalle entre eux sont enregistrés. Les tests utilisent le serveur que tu choisis dans Débit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "परीक्षणों की संख्या और उनके बीच का अंतराल सेव हो जाते हैं। परीक्षणों के लिए वही सर्वर इस्तेमाल होता है जो आप गति टैब में चुनते हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O número de testes e o intervalo ficam guardados. O servidor é o mesmo que escolhes em Velocidade."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试次数和间隔会自动保存。测试使用你在“速度”中选择的服务器。"
           }
         }
       }
@@ -21716,6 +22392,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "附近没有已知基站"
+          }
+        }
+      }
+    },
+    "Sem antenas deste operador num raio de 4 km." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد أبراج لهذا المشغّل ضمن 4 كم."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "৪ কিমির মধ্যে এই অপারেটরের কোনো টাওয়ার নেই।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No masts from this carrier within 4 km."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay antenas de este operador en un radio de 4 km."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune antenne de cet opérateur dans un rayon de 4 km."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 किमी के दायरे में इस ऑपरेटर का कोई टावर नहीं है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem antenas deste operador num raio de 4 km."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 公里内没有该运营商的基站。"
           }
         }
       }

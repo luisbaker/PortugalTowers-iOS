@@ -34,6 +34,55 @@ final class APIClient {
 @main
 struct CommunityChecks {
     static func main() async throws {
+        let decoder = JSONDecoder()
+        let tests = try decoder.decode(SpeedTestsResponse.self, from: Data("""
+        {"results":[{"id":91,"download_mbps":822.5,"upload_mbps":56,"site_id":5103},
+                     {"id":92,"download_mbps":741,"upload_mbps":42}]}
+        """.utf8)).results
+        let cells = try decoder.decode(RecentCellsResponse.self, from: Data("""
+        {"cells":[{"enb_gnb_id":2916525,"enb":11392,"technology":"4G","site_id":5103},
+                  {"enb_gnb_id":2916526,"technology":"4G","site_id":null}]}
+        """.utf8)).cells
+        let tower = CommunityTower(tests[0].siteID)
+        precondition(tower?.id == 5103 && tower == CommunityTower(cells[0].siteID))
+        precondition(CommunityTower(tests[1].siteID) == nil && CommunityTower(cells[1].siteID) == nil)
+        precondition(CommunityTower(0) == nil && CommunityTower(-1) == nil)
+        func detail(_ id: Int, latitude: Int = 38) throws -> SiteDetail {
+            try decoder.decode(SiteDetail.self, from: Data("""
+            {"site":{"id":\(id),"lat":\(latitude),"lon":-9}}
+            """.utf8))
+        }
+        let correct = try detail(5103)
+        let wrong = try detail(91)
+        let invalid = try detail(5103, latitude: 120)
+        precondition(tower?.matches(correct) == true)
+        precondition(tower?.matches(wrong) == false && tower?.matches(invalid) == false)
+        print("Comunidade OK · ligação à torre, registos sem torre, ID incorreto e coordenadas inválidas")
+
+        let destination = CLLocationCoordinate2D(latitude: 38.736921, longitude: -9.142702)
+        func checkLink(_ app: SiteDirections, host: String, path: String, query: [String: String]) {
+            guard case .link(let link) = app.destination(for: destination),
+                  let parts = URLComponents(url: link, resolvingAgainstBaseURL: false) else {
+                preconditionFailure("Falta a ligação do itinerário.")
+            }
+            precondition(parts.scheme == "https" && parts.host == host && parts.path == path)
+            let items = parts.queryItems ?? []
+            precondition(items.count == query.count)
+            for item in items { precondition(query[item.name] == item.value) }
+        }
+        checkLink(.waze, host: "waze.com", path: "/ul", query: ["ll": "38.736921,-9.142702", "navigate": "yes"])
+        checkLink(.google, host: "www.google.com", path: "/maps/dir/",
+                  query: ["api": "1", "destination": "38.736921,-9.142702", "travelmode": "driving"])
+        guard case .mapItem(let point) = SiteDirections.apple.destination(for: destination) else {
+            preconditionFailure("Falta o destino do Apple Maps.")
+        }
+        precondition(point.latitude == destination.latitude && point.longitude == destination.longitude)
+        for app in SiteDirections.allCases {
+            precondition(app.destination(for: invalid.site.coordinate) == nil)
+            precondition(app.destination(for: .init(latitude: .nan, longitude: -9)) == nil)
+        }
+        print("Itinerários OK · Waze, Google Maps e Apple Maps usam a posição da antena")
+
         func wait(for condition: () -> Bool) async throws {
             for _ in 0..<200 {
                 if condition() { return }

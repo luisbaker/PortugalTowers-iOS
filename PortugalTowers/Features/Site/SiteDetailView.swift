@@ -14,13 +14,25 @@ struct SiteDetailView: View {
     @State private var photoSource: SitePhotoSource?
     @State private var uploadState: SitePhotoStatus = .idle
 
+    init(site: Site, showsMap: Bool = true) {
+        self.site = site
+        self.showsMap = showsMap
+    }
+
+    /// A Comunidade já precisou de obter a ficha para conhecer as coordenadas.
+    init(detail: SiteDetail) {
+        site = detail.site
+        _detail = State(initialValue: detail)
+    }
+
     var body: some View {
         let cells = allCells
         let technologies = Set((cells.map(\.technology) + site.technologies).map { $0.uppercased() }).sorted()
         List {
             Section {
                 if showsMap {
-                    SiteMapPreview(site: site, height: 220, distance: 700)
+                    SiteMapPreview(site: site)
+                        .id(site.id)
                         .listRowInsets(EdgeInsets())
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -34,6 +46,7 @@ struct SiteDetailView: View {
                     }
                     FlowChips(ops: site.knownOperators, technologies: technologies, ranSharing: site.ranSharing)
                 }
+                .accessibilityIdentifier("site.detail.\(site.id)")
                 .padding(.top, 6)
                 actionBar
                     .padding(.bottom, 4)
@@ -59,7 +72,7 @@ struct SiteDetailView: View {
             }
         }
         .sensoryFeedback(.success, trigger: uploadState == .sent)
-        .task(id: site.id) { await load() }
+        .task(id: site.id) { if detail?.site.id != site.id { await load() } }
         .task(id: "\(site.id)-\(photoRetry)") { await loadPhotos() }
         .modifier(SitePhotoPicker(siteID: site.id, source: $photoSource, status: $uploadState))
     }
@@ -71,7 +84,7 @@ struct SiteDetailView: View {
     private var actionBar: some View {
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
-                Button { openInMaps() } label: {
+                SiteDirectionsMenu(site: site) {
                     ActionLabel(title: "Itinerário", symbol: "arrow.triangle.turn.up.right.diamond.fill")
                 }
                 .buttonStyle(.glassProminent)
@@ -293,10 +306,41 @@ struct SiteDetailView: View {
         }
     }
 
-    private func openInMaps() {
-        let item = MKMapItem(location: CLLocation(latitude: site.lat, longitude: site.lon), address: nil)
-        item.name = String(localized: "Antena \(site.id)")
-        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+}
+
+struct SiteDirectionsMenu<Content: View>: View {
+    let site: Site
+    var address: String? = nil
+    @ViewBuilder let label: () -> Content
+    @Environment(\.openURL) private var openURL
+    @State private var failed = false
+
+    var body: some View {
+        Menu {
+            ForEach(SiteDirections.allCases, id: \.self) { app in
+                Button { open(app) } label: { Text(verbatim: app.rawValue) }
+            }
+        } label: {
+            label()
+        }
+        .menuOrder(.fixed)
+        .menuIndicator(.hidden)
+        .alert("Não foi possível abrir o itinerário.", isPresented: $failed) {
+            Button("Fechar", role: .cancel) {}
+        }
+    }
+
+    private func open(_ app: SiteDirections) {
+        switch app.destination(for: site.coordinate) {
+        case .mapItem(let point):
+            let item = MKMapItem(location: CLLocation(latitude: point.latitude, longitude: point.longitude), address: nil)
+            item.name = address ?? String(localized: "Antena \(site.id)")
+            failed = !item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+        case .link(let url):
+            openURL(url) { accepted in failed = !accepted }
+        case nil:
+            failed = true
+        }
     }
 }
 

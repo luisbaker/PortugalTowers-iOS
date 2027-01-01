@@ -69,7 +69,7 @@ enum CarWidgetTrip {
     private static var token: String?
 
     static func permits(_ value: String) -> Bool {
-        guard let owner, owner === CarModeModel.active, owner.isRunning else { return false }
+        guard let owner, owner === CarModeModel.active, owner.isRunning, owner.allowsLockedTests else { return false }
         return token == value && !value.isEmpty
     }
 
@@ -86,24 +86,22 @@ enum CarWidgetTrip {
         guard permits(value), let owner, !owner.speedTest.isBusy else { return }
         var plan = owner.carPlan
         plan.advance(count: count)
-        configure(plan, for: owner)
+        owner.setCarPlan(plan)
     }
 
-    static func configure(_ plan: WidgetSnapshot.CarPlan, for car: CarModeModel) {
-        guard let current, owner === car, !car.speedTest.isBusy,
-              plan.matches(count: plan.count, interval: plan.interval), plan != car.carPlan else { return }
-        car.carPlan = plan
+    static func updatePlan(for car: CarModeModel) {
+        guard let current, owner === car else { return }
         WidgetUpdates.shared.publish(.speed) {
             guard $0.carTrip == current else { return }
             $0.confirmation = nil
-            $0.carPlan = plan
+            $0.carPlan = car.carPlan
             $0.speedMessage = nil
         }
     }
 
     static func set(_ enabled: Bool, for car: CarModeModel) {
         if enabled {
-            guard car.isRunning, car === CarModeModel.active else { return }
+            guard car.isRunning, car === CarModeModel.active, car.allowsLockedTests else { return }
             owner = car
             token = UUID().uuidString
         } else {

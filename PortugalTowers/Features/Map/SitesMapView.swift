@@ -150,6 +150,7 @@ struct SitesMapView: View {
                 }
                 .buttonStyle(.glass)
                 .accessibilityLabel("Tipo de mapa")
+                .accessibilityIdentifier("map.style")
 
                 // A bússola ocupa uma posição própria, sem a sobreposição automática do MapKit.
                 MapCompass(scope: mapScope)
