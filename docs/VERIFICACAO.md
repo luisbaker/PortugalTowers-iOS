@@ -16,6 +16,8 @@ Lista para testar à mão antes de enviar uma versão para a App Store.
 - Reabrir a app e confirmar nas Definições que a opção está desligada. Sair novamente e confirmar que a atividade não reaparece.
 - Repetir com **Parar** no ecrã bloqueado e, em separado, com a opção de dispensar a atividade do iOS. Verificar que o acompanhamento da rede termina em ambos os casos.
 - Com a opção ligada, entrar e sair do Modo carro. Confirmar que a atividade da viagem substitui temporariamente a da rede e que a preferência se mantém ligada.
+- Com a atividade visível, voltar à app e arrastar o cartão do Portugal Towers para cima no seletor de apps. Verificar a Dynamic Island e o ecrã bloqueado sem reabrir a app. Repetir a partir do Modo carro.
+- Repetir após deixar a app em segundo plano durante pelo menos 20 segundos. O iOS pode terminar o processo sem aviso. Se a atividade de rede ficar visível, tocar em **Parar** sem abrir a app, confirmar que desaparece e que a preferência fica desligada na próxima abertura.
 
 ## Mapa
 

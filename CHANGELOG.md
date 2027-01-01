@@ -1,5 +1,11 @@
 # Changelog — Portugal Towers iOS
 
+## 0.4.0 (compilação 32)
+
+Melhorias de Gustavo Encarnação.
+
+- Quando o iOS avisa que a app vai terminar, o Portugal Towers retira as suas atividades da Dynamic Island e do ecrã bloqueado. Se o sistema fechar a app sem aviso, o cartão da rede pode continuar visível. Nesse caso, toca em **Parar** no próprio cartão.
+
 ## 0.4.0 (compilação 31)
 
 Melhorias de Gustavo Encarnação.
