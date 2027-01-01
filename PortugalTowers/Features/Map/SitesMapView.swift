@@ -12,18 +12,17 @@ struct SitesMapView: View {
 
     var body: some View {
         NavigationStack {
-            Map(position: $position, selection: $selection, scope: mapScope) {
+            Map(position: $position, scope: mapScope) {
                 UserAnnotation()
                 // Cada setor é um traço na cor do operador, do mastro para onde a face aponta, com um
                 // ponto branco na ponta; tracejado quando o azimute ainda é estimado.
-                ForEach(model.visibleSectors) { sector in
+                ForEach(model.visibleSectors, id: \.mapID) { sector in
                     let tint = Operator(apiName: sector.operatorName)?.color ?? .gray
-                    MapPolyline(coordinates: [sector.coordinate, SectorWedge.tip(for: sector)])
+                    let tip = SectorWedge.tip(for: sector)
+                    MapPolyline(coordinates: [sector.coordinate, tip])
                         .stroke(tint, style: StrokeStyle(lineWidth: 3.5, lineCap: .round,
                                                          dash: sector.measured ? [] : [6, 5]))
-                }
-                ForEach(model.visibleSectors) { sector in
-                    Annotation("", coordinate: SectorWedge.tip(for: sector), anchor: .center) {
+                    Annotation("", coordinate: tip, anchor: .center) {
                         Circle()
                             .fill(.white)
                             .frame(width: 9, height: 9)
@@ -36,9 +35,14 @@ struct SitesMapView: View {
                     switch item {
                     case .site(let site):
                         Annotation("", coordinate: site.coordinate, anchor: .center) {
-                            SitePin(site: site, selected: selection == site, compact: model.isCompact && selection != site)
+                            // A ficha e as fotografias em edição sobrevivem à remoção do marcador
+                            // quando se desloca o mapa ou se volta a agrupar as antenas.
+                            let selected = selection?.id == site.id
+                            Button { selection = site } label: {
+                                SitePin(site: site, selected: selected, compact: model.isCompact && !selected)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .tag(site)
                         .annotationTitles(.hidden)
                     case .cluster(let cluster):
                         Annotation("", coordinate: cluster.coordinate, anchor: .center) {
@@ -208,7 +212,7 @@ struct ClusterPin: View {
     var body: some View {
         let counts = cluster.operatorCounts
         let total = max(counts.map(\.count).reduce(0, +), 1)
-        let n = cluster.sites.count
+        let n = cluster.count
         let size: CGFloat = n < 10 ? 30 : n < 100 ? 36 : 42
         let ring: CGFloat = 4.5
         let starts = counts.indices.map { i in counts[..<i].map(\.count).reduce(0, +) }

@@ -5,7 +5,6 @@ struct SiteDetailView: View {
     let site: Site
     /// Falso quando a ficha abre por cima do próprio mapa (não repetir o mapa).
     var showsMap = true
-    @Environment(LocationService.self) private var location
     @Environment(SiteDirectory.self) private var directory
     @State private var detail: SiteDetail?
     @State private var photos: [CommunityPhoto] = []
@@ -16,6 +15,8 @@ struct SiteDetailView: View {
     @State private var uploadState: SitePhotoStatus = .idle
 
     var body: some View {
+        let cells = allCells
+        let technologies = Set((cells.map(\.technology) + site.technologies).map { $0.uppercased() }).sorted()
         List {
             Section {
                 if showsMap {
@@ -38,34 +39,9 @@ struct SiteDetailView: View {
                     .padding(.bottom, 4)
             }
 
-            if let here = location.location?.coordinate {
-                Section {
-                    HStack(spacing: 16) {
-                        CompassDial(bearing: here.bearing(to: site.coordinate), heading: location.heading,
-                                    distance: here.distance(to: site.coordinate), size: 104)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(Formatters.relativeDirection(bearing: here.bearing(to: site.coordinate), heading: location.heading))
-                                .font(.headline)
-                            if let h = detail?.heightM, h > 0 {
-                                Label("\(Formatters.height(h)) de altura", systemImage: "arrow.up.and.down")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            if let count = cellCount, count > 0 {
-                                Label("\(count) células confirmadas",
-                                      systemImage: "antenna.radiowaves.left.and.right")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 6)
-                    .accessibilityElement(children: .combine)
-                } header: {
-                    Text("Onde fica")
-                }
-            }
-
+            SiteDirectionSection(site: site, height: detail?.heightM, count: cells.count)
             photosSection
-            cellsSection
+            cellsSection(cells)
             contributorsSection
 
             Section {
@@ -120,25 +96,9 @@ struct SiteDetailView: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private var technologies: [String] {
-        Set((allCells.map(\.technology) + site.technologies).map { $0.uppercased() }).sorted()
-    }
-
     /// Células da API, completadas com as da base offline que a API ainda não tem.
     private var allCells: [SiteCell] {
         SiteCell.merged(online: detail?.cells ?? [], offline: directory.info[site.id]?.cells ?? [])
-    }
-
-    private var cellCount: Int? {
-        let n = allCells.count
-        return n > 0 ? n : (detail == nil ? nil : 0)
-    }
-
-    private var fullAddress: String? {
-        if let street = detail?.streetLine {
-            return [AddressFormatter.tidy(street), detail?.placeLine].compactMap { $0 }.joined(separator: ", ")
-        }
-        return directory.address(for: site.id)
     }
 
     // MARK: Fotografias
@@ -161,7 +121,7 @@ struct SiteDetailView: View {
         let label = uploadLabel
         return Section {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                LazyHStack(spacing: 10) {
                     photoMenu {
                         VStack(spacing: 6) {
                             Image(systemName: symbol).font(.title2)
@@ -173,26 +133,18 @@ struct SiteDetailView: View {
                     .accessibilityLabel("Adicionar fotografia")
 
                     ForEach(photos) { photo in
-                        AsyncImage(url: photo.url) { phase in
-                            switch phase {
-                            case .success(let image): image.resizable().scaledToFill()
-                            case .empty where photo.url != nil:
-                                Rectangle().fill(.quaternary).overlay(ProgressView())
-                            default:
-                                Rectangle().fill(.quaternary).overlay(Image(systemName: "exclamationmark.triangle"))
+                        SitePhotoThumbnail(url: photo.url)
+                            .frame(width: 110, height: 140)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(alignment: .bottomLeading) {
+                                if let nick = photo.nickname {
+                                    Text(nick).font(.caption2.weight(.medium))
+                                        .padding(.horizontal, 7).padding(.vertical, 3)
+                                        .glassEffect(.regular, in: .capsule)
+                                        .padding(6)
+                                }
                             }
-                        }
-                        .frame(width: 110, height: 140)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(alignment: .bottomLeading) {
-                            if let nick = photo.nickname {
-                                Text(nick).font(.caption2.weight(.medium))
-                                    .padding(.horizontal, 7).padding(.vertical, 3)
-                                    .glassEffect(.regular, in: .capsule)
-                                    .padding(6)
-                            }
-                        }
-                        .accessibilityLabel(photo.nickname.map { Text("Fotografia de \($0)") } ?? Text("Fotografia anónima"))
+                            .accessibilityLabel(photo.nickname.map { Text("Fotografia de \($0)") } ?? Text("Fotografia anónima"))
                     }
                 }
                 .padding(.vertical, 4)
@@ -202,7 +154,7 @@ struct SiteDetailView: View {
             Text("Fotografias")
         } footer: {
             if uploadState == .sent {
-                Text("Fotografia enviada. Vai aparecer aqui depois de ser aprovada.")
+                Text("Envio concluído. As fotografias ficam visíveis depois de aprovadas.")
             } else if photoLoad == .failed {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Não foi possível carregar as fotografias.")
@@ -232,8 +184,7 @@ struct SiteDetailView: View {
     // MARK: Células
 
     @ViewBuilder
-    private var cellsSection: some View {
-        let cells = allCells
+    private func cellsSection(_ cells: [SiteCell]) -> some View {
         if !cells.isEmpty {
             ForEach(operatorGroups(cells), id: \.op) { group in
                 Section {
@@ -323,7 +274,8 @@ struct SiteDetailView: View {
         do {
             let result = try await APIClient.shared.photos(siteID: site.id)
             guard !Task.isCancelled else { return }
-            photos = result
+            var seen = Set<Int>()
+            photos = result.filter { seen.insert($0.id).inserted }
             photoLoad = .loaded
         } catch {
             if !Task.isCancelled { photoLoad = .failed }
@@ -345,6 +297,43 @@ struct SiteDetailView: View {
         let item = MKMapItem(location: CLLocation(latitude: site.lat, longitude: site.lon), address: nil)
         item.name = String(localized: "Antena \(site.id)")
         item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+    }
+}
+
+/// As leituras da bússola mudam várias vezes por segundo. Só esta secção
+/// precisa de acompanhar o rumo e a posição do telefone.
+private struct SiteDirectionSection: View {
+    let site: Site
+    let height: Double?
+    let count: Int
+    @Environment(LocationService.self) private var location
+
+    var body: some View {
+        if let here = location.location?.coordinate {
+            Section {
+                HStack(spacing: 16) {
+                    CompassDial(bearing: here.bearing(to: site.coordinate), heading: location.heading,
+                                distance: here.distance(to: site.coordinate), size: 104)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(Formatters.relativeDirection(bearing: here.bearing(to: site.coordinate), heading: location.heading))
+                            .font(.headline)
+                        if let h = height, h > 0 {
+                            Label("\(Formatters.height(h)) de altura", systemImage: "arrow.up.and.down")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        if count > 0 {
+                            Label("\(count) células confirmadas",
+                                  systemImage: "antenna.radiowaves.left.and.right")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.vertical, 6)
+                .accessibilityElement(children: .combine)
+            } header: {
+                Text("Onde fica")
+            }
+        }
     }
 }
 

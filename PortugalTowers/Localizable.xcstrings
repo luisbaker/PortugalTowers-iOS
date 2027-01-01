@@ -1024,6 +1024,58 @@
         }
       }
     },
+    "%lld de %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld من %lld"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld-এর মধ্যে %1$lld"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sur %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld"
+          }
+        }
+      }
+    },
     "%lld de %lld concluídos." : {
       "localizations" : {
         "ar" : {
@@ -5355,6 +5407,58 @@
         }
       }
     },
+    "As fotografias ficam visíveis para a comunidade depois de aprovadas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر الصور لأعضاء المجتمع بعد الموافقة عليها."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অনুমোদনের পর কমিউনিটির সদস্যরা ছবিগুলি দেখতে পারবেন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The community will be able to see the photos once they’re approved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comunidad podrá ver las fotos cuando se aprueben."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La communauté pourra voir les photos une fois qu’elles seront approuvées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मंज़ूरी मिलने के बाद समुदाय के सदस्य ये फ़ोटो देख सकेंगे।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As fotografias ficam visíveis para a comunidade depois de aprovadas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "审核通过后，社区成员就能看到这些照片。"
+          }
+        }
+      }
+    },
     "As torres vêm do mapa comunitário do grupo CellMapper PT e as células das medições enviadas pela comunidade." : {
       "localizations" : {
         "ar" : {
@@ -9563,6 +9667,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "发送照片"
+          }
+        }
+      }
+    },
+    "Enviar fotografias" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال الصور"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবিগুলি পাঠান"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar fotos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer les photos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो भेजें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar fotografias"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送照片"
+          }
+        }
+      }
+    },
+    "Envio concluído. As fotografias ficam visíveis depois de aprovadas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتمل الإرسال. ستظهر الصور بعد الموافقة عليها."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি পাঠানো হয়েছে। অনুমোদনের পর ছবিগুলি দেখা যাবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos sent. They’ll be visible once approved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envío completado. Las fotos serán visibles cuando se aprueben."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi terminé. Les photos seront visibles après approbation."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो भेज दी गई हैं। मंज़ूरी मिलने के बाद वे दिखाई देंगी।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envio concluído. As fotografias ficam visíveis depois de aprovadas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送完成。照片将在审核通过后显示。"
           }
         }
       }
@@ -15422,6 +15630,58 @@
         }
       }
     },
+    "Não foi possível preparar todas as fotografias. Confirma a seleção antes de enviar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تجهيز بعض الصور. راجع الصور المحددة قبل الإرسال."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব ছবি প্রস্তুত করা যায়নি। পাঠানোর আগে নির্বাচিত ছবিগুলি দেখে নিন।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some photos couldn’t be prepared. Check your selection before sending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido preparar todas las fotos. Revisa la selección antes de enviarlas."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines photos n’ont pas pu être préparées. Vérifiez votre sélection avant l’envoi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ फ़ोटो तैयार नहीं हो सकीं। भेजने से पहले चुनी हुई फ़ोटो जाँच लें।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível preparar todas as fotografias. Confirma a seleção antes de enviar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分照片无法处理。请在发送前确认所选照片。"
+          }
+        }
+      }
+    },
     "Não há antenas deste operador num raio de 4 km." : {
       "localizations" : {
         "ar" : {
@@ -15626,6 +15886,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据 SIM 卡已更改。"
+          }
+        }
+      }
+    },
+    "O envio parou. Só ficam na lista as fotografias por enviar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقف الإرسال. لم يتبقَّ في القائمة سوى الصور التي لم تُرسل بعد."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাঠানো বন্ধ হয়ে গেছে। তালিকায় শুধু যে ছবিগুলি এখনও পাঠানো হয়নি সেগুলিই আছে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending stopped. Only unsent photos remain in the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha interrumpido el envío. En la lista solo quedan las fotos pendientes de envío."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’envoi a été interrompu. Seules les photos qui restent à envoyer figurent dans la liste."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो भेजना रुक गया। सूची में अब सिर्फ़ वे फ़ोटो हैं जो अभी भेजी नहीं गई हैं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O envio parou. Só ficam na lista as fotografias por enviar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送已中断。列表中仅保留尚未发送的照片。"
           }
         }
       }
@@ -20160,6 +20472,58 @@
         }
       }
     },
+    "Remover fotografia" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الصورة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবিটি সরান"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar foto"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la photo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो हटाएँ"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover fotografia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除照片"
+          }
+        }
+      }
+    },
     "Renova a %@" : {
       "localizations" : {
         "ar" : {
@@ -20618,6 +20982,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rever fotografia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览照片"
+          }
+        }
+      }
+    },
+    "Rever fotografias" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مراجعة الصور"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবিগুলি দেখে নিন"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar fotos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier les photos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो की समीक्षा करें"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rever fotografias"
           }
         },
         "zh-Hans" : {

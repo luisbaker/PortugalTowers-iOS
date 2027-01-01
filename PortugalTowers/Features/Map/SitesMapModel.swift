@@ -1,38 +1,41 @@
 import MapKit
 import Observation
 
-/// Carrega as antenas da área visível do mapa, com filtros de operador e tecnologia.
 /// Antenas próximas desenhadas como uma bolha com o número (mapa afastado).
-struct SiteCluster: Identifiable, Hashable {
+nonisolated struct SiteCluster: Identifiable, Sendable {
     let id: String
     let coordinate: CLLocationCoordinate2D
-    let sites: [Site]
+    let count: Int
+    let operatorCounts: [(op: Operator, count: Int)]
+    let region: MKCoordinateRegion
 
-    /// Quantas antenas de cada operador, pela ordem de `Operator.allCases`; um mastro partilhado
-    /// conta para cada operador. Dá as fatias do anel.
-    var operatorCounts: [(op: Operator, count: Int)] {
-        let all = sites.flatMap(\.knownOperators)
-        return Operator.allCases.compactMap { op in
-            let n = all.filter { $0 == op }.count
-            return n > 0 ? (op, n) : nil
+    /// O anel e a região são calculados uma vez. A vista não precisa de reter e percorrer
+    /// as milhares de antenas de uma bolha a cada atualização do mapa.
+    init(id: String, sites: [Site]) {
+        self.id = id
+        count = sites.count
+        var south = 90.0, north = -90.0, west = 180.0, east = -180.0
+        var lat = 0.0, lon = 0.0
+        var counts: [Operator: Int] = [:]
+        for site in sites {
+            lat += site.lat
+            lon += site.lon
+            south = min(south, site.lat)
+            north = max(north, site.lat)
+            west = min(west, site.lon)
+            east = max(east, site.lon)
+            for op in site.knownOperators { counts[op, default: 0] += 1 }
         }
+        coordinate = .init(latitude: lat / Double(count), longitude: lon / Double(count))
+        operatorCounts = Operator.allCases.compactMap { op in counts[op].map { (op, $0) } }
+        region = MKCoordinateRegion(center: .init(latitude: (north + south) / 2, longitude: (east + west) / 2),
+                                    span: .init(latitudeDelta: max((north - south) * 1.6, 0.004),
+                                                longitudeDelta: max((east - west) * 1.6, 0.004)))
     }
-
-    /// Região que mostra todas as antenas da bolha, com margem.
-    var region: MKCoordinateRegion {
-        let lats = sites.map(\.lat), lons = sites.map(\.lon)
-        let span = MKCoordinateSpan(latitudeDelta: max((lats.max()! - lats.min()!) * 1.6, 0.004),
-                                    longitudeDelta: max((lons.max()! - lons.min()!) * 1.6, 0.004))
-        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: (lats.max()! + lats.min()!) / 2,
-                                                                 longitude: (lons.max()! + lons.min()!) / 2), span: span)
-    }
-
-    static func == (a: SiteCluster, b: SiteCluster) -> Bool { a.id == b.id && a.sites.count == b.sites.count }
-    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 /// O que o mapa desenha: uma antena ou uma bolha de antenas.
-enum SiteMapItem: Identifiable {
+nonisolated enum SiteMapItem: Identifiable, Sendable {
     case site(Site)
     case cluster(SiteCluster)
 
@@ -44,13 +47,20 @@ enum SiteMapItem: Identifiable {
     }
 }
 
+nonisolated extension Sector {
+    /// O mesmo eNB pode aparecer em mais de um local.
+    var mapID: String { "\(siteID):\(id)" }
+}
+
+/// Carrega as antenas da área visível do mapa, com filtros de operador e tecnologia.
 @Observable
 final class SitesMapModel {
     private(set) var sites: [Site] = [] { didSet { rebuildItems() } }
     /// Antenas e bolhas a desenhar, refeitas quando muda a área, as antenas ou os filtros.
     private(set) var items: [SiteMapItem] = []
     /// Faces das antenas (azimutes), pedidas com as antenas; só se desenham com o mapa perto.
-    private(set) var sectors: [Sector] = []
+    private var sectors: [Sector] = [] { didSet { rebuildItems() } }
+    private(set) var visibleSectors: [Sector] = []
     private(set) var isLoading = false
     private(set) var tooFarOut = false
     private(set) var error: String?
@@ -70,6 +80,7 @@ final class SitesMapModel {
 
     @ObservationIgnored private var region: MKCoordinateRegion?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var renderTask: Task<Void, Never>?
     /// Área já carregada (com margem) e os filtros com que foi pedida.
     @ObservationIgnored private var loadedBox: BoundingBox?
     @ObservationIgnored private var loadedFilterKey = ""
@@ -81,65 +92,105 @@ final class SitesMapModel {
     private static let portugal = BoundingBox(west: -31.5, south: 32.4, east: -6.1, north: 42.2)
 
     /// Limite de marcadores desenhados de uma vez: acima disto o mapa fica lento e ilegível.
-    static let maxPins = 600
-
-    var visibleSites: [Site] {
-        let base = sharedOnly ? sites.filter(\.isShared) : sites
-        guard base.count > Self.maxPins, let center = region?.center else { return base }
-        // Ao aproximar a partir do país inteiro, calcular cada distância uma única vez.
-        let origin = MKMapPoint(center)
-        return base.map { (site: $0, distance: origin.distance(to: MKMapPoint($0.coordinate))) }
-            .sorted { $0.distance < $1.distance }.prefix(Self.maxPins).map(\.site)
-    }
+    nonisolated static let maxPins = 600
+    /// Cada setor cria dois elementos do MapKit (traço e ponto).
+    nonisolated static let maxSectors = 240
 
     // O endpoint de setores só fornece faces de eNB (4G).
     private var includesLTE: Bool { technologies.isEmpty || technologies.contains("4g") }
 
-    /// Faces das antenas que estão desenhadas (respeita os filtros de operador e de partilha).
-    var visibleSectors: [Sector] {
-        guard includesLTE, let region, region.span.latitudeDelta <= Self.sectorSpan else { return [] }
-        let shown = Set(items.compactMap { if case .site(let site) = $0 { site.id } else { nil } })
-        return sectors.filter { sector in
-            shown.contains(sector.siteID)
-                && (operators.isEmpty || Operator(apiName: sector.operatorName).map(operators.contains) == true)
-        }
-    }
-
     /// Abaixo disto (mapa perto) cada antena tem o seu ícone; acima, as próximas juntam-se em bolhas.
-    static let clusterSpan = 0.06
+    nonisolated static let clusterSpan = 0.06
     /// Abaixo disto (~3 km de altura) desenham-se os setores de cada antena; mais longe os traços
     /// ficavam escondidos debaixo dos ícones.
     static let sectorSpan = 0.03
     /// Acima disto as antenas soltas passam ao ponto pequeno, para não se taparem.
     static let compactSpan = 0.025
     /// Quantas células da grelha cabem na altura do mapa: 8 deixa as bolhas (até 42 pt) sem se taparem.
-    static let gridRows = 8.0
+    nonisolated static let gridRows = 8.0
 
-    /// Junta as antenas numa grelha fixa ao globo (não ao ecrã), para que as bolhas não saltem
-    /// ao arrastar o mapa; só o tamanho da célula muda com o zoom.
     private func rebuildItems() {
-        let base = sharedOnly ? sites.filter(\.isShared) : sites
-        guard let region, region.span.latitudeDelta > Self.clusterSpan else {
-            items = visibleSites.map(SiteMapItem.site)
+        renderTask?.cancel()
+        guard let region, !sites.isEmpty else {
+            items = []
+            visibleSectors = []
             return
         }
-        let cellLat = region.span.latitudeDelta / Self.gridRows
-        let cellLon = cellLat / max(cos(region.center.latitude * .pi / 180), 0.2)
-        var cells: [String: [Site]] = [:]
-        for site in base {
-            let key = "\(Int((site.lat / cellLat).rounded(.down))):\(Int((site.lon / cellLon).rounded(.down)))"
-            cells[key, default: []].append(site)
-        }
-        items = cells.map { key, group in
-            if group.count == 1 { return .site(group[0]) }
-            let lat = group.map(\.lat).reduce(0, +) / Double(group.count)
-            let lon = group.map(\.lon).reduce(0, +) / Double(group.count)
-            return .cluster(SiteCluster(id: key, coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon),
-                                        sites: group))
+        let faces = includesLTE && region.span.latitudeDelta <= Self.sectorSpan ? sectors : []
+        renderTask = Task { [weak self, sites, operators, sharedOnly] in
+            let result = await Self.prepare(region, sites: sites, sectors: faces, operators: operators, sharedOnly: sharedOnly)
+            guard !Task.isCancelled else { return }
+            self?.items = result.items
+            self?.visibleSectors = result.sectors
         }
     }
 
+    /// Recortar antes de agrupar ou ordenar. Durante um zoom podemos ainda ter a lista do país
+    /// inteiro. A margem de 25% de cada lado deixa os marcadores próximos disponíveis ao arrastar.
+    @concurrent nonisolated private static func prepare(
+        _ region: MKCoordinateRegion, sites: [Site], sectors: [Sector], operators: Set<Operator>, sharedOnly: Bool
+    ) async -> (items: [SiteMapItem], sectors: [Sector]) {
+        let center = region.center, span = region.span
+        var seen = Set<Int>()
+        var nearby: [Site] = []
+        for site in sites {
+            if Task.isCancelled { return ([], []) }
+            guard abs(site.lat - center.latitude) <= span.latitudeDelta * 0.75,
+                  abs(site.lon - center.longitude) <= span.longitudeDelta * 0.75,
+                  CLLocationCoordinate2DIsValid(site.coordinate), !sharedOnly || site.isShared,
+                  seen.insert(site.id).inserted else { continue }
+            nearby.append(site)
+        }
+
+        if span.latitudeDelta > clusterSpan {
+            // Grelha fixa ao globo, limitada também na horizontal para o modo paisagem.
+            let cellLat = span.latitudeDelta / gridRows
+            let cellLon = max(cellLat / max(cos(center.latitude * .pi / 180), 0.2), span.longitudeDelta / 12)
+            var cells: [String: [Site]] = [:]
+            for site in nearby {
+                let key = "\(Int((site.lat / cellLat).rounded(.down))):\(Int((site.lon / cellLon).rounded(.down)))"
+                cells[key, default: []].append(site)
+            }
+            var items: [SiteMapItem] = []
+            for key in cells.keys.sorted() {
+                if Task.isCancelled { return ([], []) }
+                guard let group = cells[key], let first = group.first else { continue }
+                items.append(group.count == 1 ? .site(first) : .cluster(SiteCluster(id: key, sites: group)))
+            }
+            return (items, [])
+        }
+
+        // Dar prioridade ao centro quando a zona é muito densa.
+        if nearby.count > maxPins || sectors.count > maxSectors {
+            let origin = MKMapPoint(center)
+            nearby = nearby.map { (site: $0, distance: origin.distance(to: MKMapPoint($0.coordinate))) }
+                .sorted { $0.distance < $1.distance }.prefix(maxPins).map(\.site)
+        }
+        let items = nearby.map(SiteMapItem.site)
+        guard !sectors.isEmpty, !items.isEmpty else { return (items, []) }
+        let shown = Set(nearby.map(\.id))
+        var faces: [Int: [Sector]] = [:]
+        var unique = Set<String>()
+        for sector in sectors {
+            guard shown.contains(sector.siteID), CLLocationCoordinate2DIsValid(sector.coordinate),
+                  (0...360).contains(sector.azimuth), (sector.rangeMeters ?? 1) > 0,
+                  operators.isEmpty || Operator(apiName: sector.operatorName).map(operators.contains) == true,
+                  unique.insert(sector.mapID).inserted else { continue }
+            faces[sector.siteID, default: []].append(sector)
+        }
+        var visible: [Sector] = []
+        for site in nearby {
+            guard let group = faces[site.id] else { continue }
+            if visible.count + group.count > maxSectors { break }
+            visible.append(contentsOf: group)
+        }
+        return (items, visible)
+    }
+
     func regionChanged(_ region: MKCoordinateRegion) {
+        guard CLLocationCoordinate2DIsValid(region.center),
+              region.span.latitudeDelta.isFinite, region.span.latitudeDelta > 0,
+              region.span.longitudeDelta.isFinite, region.span.longitudeDelta > 0 else { return }
         self.region = region
         let compact = region.span.latitudeDelta > Self.compactSpan
         if compact != isCompact { isCompact = compact }

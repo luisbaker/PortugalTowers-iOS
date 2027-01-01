@@ -62,7 +62,36 @@ struct SitePhotoJPEGChecks {
         let source = CGImageSourceCreateWithData(wide as CFData, nil)!
         let scaled = CGImageSourceCreateImageAtIndex(source, 0, nil)!
         precondition(scaled.width == 4096 && scaled.height == 128)
-        print("OK — câmara, galeria e ficheiros, oito orientações, privacidade e limites do JPEG")
+        try checkDrafts(jpeg: file, original: url)
+        let large = SitePhotoJPEG.make(from: quadrants(width: 3000, height: 3000), orientation: .up)!
+        let reduced = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithData(large as CFData, nil)!, 0, nil)!
+        precondition(reduced.width == reduced.height && reduced.width * reduced.height <= 6_000_000)
+        print("OK — câmara, galeria e ficheiros, orientações, privacidade, miniaturas, limites e limpeza do lote")
+    }
+
+    static func checkDrafts(jpeg: Data, original: URL) throws {
+        let preview = SitePhotoJPEG.thumbnail(from: original, maxPixelSize: 96)!
+        precondition(preview.width == 48 && preview.height == 96)
+        let fromData = SitePhotoJPEG.thumbnail(from: jpeg, maxPixelSize: 96)!
+        precondition(colors(in: fromData) == colors(in: preview))
+        precondition(SitePhotoJPEG.thumbnail(from: jpeg, maxPixelSize: 0) == nil)
+        precondition(SitePhotoJPEG.thumbnail(from: Data("texto".utf8), maxPixelSize: 96) == nil)
+
+        var drafts = try (0..<3).map { _ in try SitePhotoDraft(jpeg: jpeg) }
+        let urls = drafts.map(\.url)
+        precondition(Set(urls).count == 3)
+        for url in urls {
+            let bytes = try Data(contentsOf: url)
+            precondition(bytes == jpeg)
+        }
+        // Enviar uma, remover outra, cancelar o resto. O original mantém-se intacto.
+        drafts.removeFirst()
+        precondition(!FileManager.default.fileExists(atPath: urls[0].path))
+        drafts.removeLast()
+        precondition(FileManager.default.fileExists(atPath: urls[1].path))
+        drafts.removeAll()
+        precondition(urls.allSatisfy { !FileManager.default.fileExists(atPath: $0.path) })
+        precondition(FileManager.default.fileExists(atPath: original.path))
     }
 
     static func fixture(_ image: CGImage, orientation: CGImagePropertyOrientation, type: UTType = .jpeg) -> Data? {

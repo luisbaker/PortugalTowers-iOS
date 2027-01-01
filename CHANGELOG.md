@@ -1,5 +1,14 @@
 # Changelog — Portugal Towers iOS
 
+## 0.4.0 (compilação 33)
+
+Melhorias de Gustavo Encarnação.
+
+- O mapa prepara as antenas e os setores da zona visível em segundo plano. Ao arrastar ou alterar o zoom, a app cancela o trabalho da zona anterior.
+- A ficha da antena mantém-se aberta se o marcador sair do ecrã. As fotografias da comunidade são carregadas em miniatura à medida que aparecem no ecrã.
+- Podes escolher várias fotografias na Galeria ou em Ficheiros, acrescentar imagens da câmara e rever a seleção antes de enviar.
+- Se a ligação falhar durante o envio, podes retomar na mesma ficha. As fotografias que o servidor já confirmou saem da lista.
+
 ## 0.4.0 (compilação 32)
 
 Melhorias de Gustavo Encarnação.

@@ -60,6 +60,20 @@ nonisolated struct APIClient: Sendable {
         return response.photos
     }
 
+    /// O chamador apaga o ficheiro temporário depois de ler a miniatura.
+    func downloadPhoto(at url: URL) async throws -> URL {
+        guard url.scheme?.lowercased() == "https" else { throw URLError(.badURL) }
+        let (file, response) = try await session.download(for: URLRequest(url: url), delegate: metricsDelegate)
+        do {
+            try Task.checkCancellation()
+            try check(response, data: Data())
+            return file
+        } catch {
+            try? FileManager.default.removeItem(at: file)
+            throw error
+        }
+    }
+
     func stats() async throws -> NetworkStats {
         try await get("/api/stats")
     }
@@ -99,7 +113,8 @@ nonisolated struct APIClient: Sendable {
     // MARK: Escritas
 
     /// `POST /api/sites/{id}/photos` (multipart, sem assinatura). Fica pendente até um admin aprovar.
-    func uploadPhoto(siteID: Int, jpeg: Data, nickname: String?) async throws {
+    @concurrent func uploadPhoto(siteID: Int, jpeg: Data, nickname: String?) async throws {
+        try Task.checkCancellation()
         let boundary = "PT-\(UUID().uuidString)"
         var request = URLRequest(url: baseURL.appending(path: "/api/sites/\(siteID)/photos"))
         request.httpMethod = "POST"
@@ -183,12 +198,16 @@ nonisolated struct APIClient: Sendable {
 
     // MARK: Infraestrutura
 
-    private func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
+    // O pedido nacional pode trazer milhares de antenas. A descodificação
+    // não deve ocupar a interface nem começar se o mapa já mudou de zona.
+    @concurrent private func get<T: Decodable & Sendable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
+        try Task.checkCancellation()
         var url = baseURL.appending(path: path)
         if !query.isEmpty { url.append(queryItems: query) }
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request, delegate: metricsDelegate)
+        try Task.checkCancellation()
         try check(response, data: data)
         do {
             return try JSONDecoder().decode(T.self, from: data)
