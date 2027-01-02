@@ -12,10 +12,20 @@ struct SpeedTestPlanChecks {
         precondition(SpeedTestPlan.parseCount(" 42 ") == 42)
         precondition(SpeedTestPlan(count: 1, interval: 300).estimatedSeconds(secondsPerPhase: 15) == 35)
         precondition(SpeedTestPlan(count: 999, interval: 300).estimatedSeconds(secondsPerPhase: 15) == 35 * 999 + 998 * 300)
+        let single = SpeedTestPlan.single
+        precondition(single.estimatedBytes(secondsPerPhase: 15, downloadMbps: 100, uploadMbps: 20) == 225_000_000)
+        precondition(single.estimatedBytes(secondsPerPhase: 3, downloadMbps: 100, uploadMbps: 20) == 45_000_000)
+        precondition(single.estimatedBytes(secondsPerPhase: 0, downloadMbps: 100, uploadMbps: 20) == nil)
+        for invalid: Double in [-1, 0, .nan, .infinity, .greatestFiniteMagnitude] {
+            precondition(single.estimatedBytes(secondsPerPhase: 15, downloadMbps: invalid, uploadMbps: 2) == nil)
+            precondition(single.estimatedBytes(secondsPerPhase: 15, downloadMbps: 8, uploadMbps: invalid) == nil)
+        }
         for count in [1, 2, 3, 10, 50, 51, 100, 999] {
             precondition(SpeedTestPlan.parseCount(String(count)) == count)
             for interval in SpeedTestPlan.intervals {
                 let plan = SpeedTestPlan(count: count, interval: interval)
+                precondition(plan.estimatedBytes(secondsPerPhase: 15, downloadMbps: 100, uploadMbps: 20) == 225_000_000 * Int64(count))
+                precondition(plan.estimatedSeconds(secondsPerPhase: 15) == count * 35 + (count - 1) * interval)
                 var last: Int64 = 0
                 for test in 1...plan.count {
                     for fraction in [0.0, 0.1, 0.5, 0.9, 1.0] {
@@ -35,6 +45,6 @@ struct SpeedTestPlanChecks {
                 precondition(last == plan.totalUnits)
             }
         }
-        print("OK — 64 combinações de séries e intervalos, validação, duração e progresso")
+        print("OK — 64 combinações de séries e intervalos, validação, duração, tráfego e progresso")
     }
 }

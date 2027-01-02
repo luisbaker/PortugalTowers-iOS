@@ -58,6 +58,22 @@ final class CarModeModel {
 
     private static let log = Logger(subsystem: "com.bakertelekom.portugaltowers", category: "CarMode")
 
+    static var allowsTowerRefresh: Bool {
+        !AppServices.speedTest.isBusy || AppServices.speedTest.nextTestAt != nil
+    }
+
+    /// Cancelar até um pedido em curso ao iniciar a medição. Na pausa, retomar com
+    /// a última posição conhecida, mesmo que o carro esteja parado ou o ecrã bloqueado.
+    static func observeTowerRefresh(_ followGPS: @escaping @MainActor () async -> Void) async {
+        var updates: Task<Void, Never>?
+        defer { updates?.cancel() }
+        for await _ in Observations({ allowsTowerRefresh }) {
+            guard !Task.isCancelled else { return }
+            updates?.cancel()
+            updates = Task { await followGPS() }
+        }
+    }
+
     // MARK: Ligar e desligar
 
     func start(radio: RadioStatus, settings: AppSettings, heading: @escaping () -> Double?) {
@@ -99,14 +115,16 @@ final class CarModeModel {
         }
         // Um pedido lento de antenas não deve bloquear o GPS, o traçado ou a velocidade.
         nearbyTask = Task { [weak self] in
-            for await position in Observations({ self?.location }) {
-                guard let self, self.isRunning, !Task.isCancelled else { return }
-                guard let position, self.location == position, !AppServices.location.isDenied else { continue }
-                await self.nearby.update(for: position)
-                guard self.isRunning, !Task.isCancelled else { return }
-                guard self.location == position, !AppServices.location.isDenied else { continue }
-                if let counts = WidgetSiteCounts.nearby(in: self.nearby, location: position, operator: self.currentOperator) {
-                    WidgetUpdates.shared.nearby(counts)
+            await Self.observeTowerRefresh { [weak self] in
+                for await position in Observations({ self?.location }) {
+                    guard let self, self.isRunning, !Task.isCancelled else { return }
+                    guard let position, self.location == position, !AppServices.location.isDenied else { continue }
+                    await self.nearby.update(for: position, allowNetwork: Self.allowsTowerRefresh)
+                    guard self.isRunning, !Task.isCancelled else { return }
+                    guard self.location == position, !AppServices.location.isDenied else { continue }
+                    if let counts = WidgetSiteCounts.nearby(in: self.nearby, location: position, operator: self.currentOperator) {
+                        WidgetUpdates.shared.nearby(counts)
+                    }
                 }
             }
         }

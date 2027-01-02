@@ -2703,6 +2703,58 @@
         }
       }
     },
+    "A carregar contornos…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحميل حدود الخلايا…"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেলের সীমানা লোড হচ্ছে…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading cell outlines…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando contornos…"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement des contours…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेल की रूपरेखाएँ लोड हो रही हैं…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A carregar contornos…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入小区轮廓…"
+          }
+        }
+      }
+    },
     "A carregar…" : {
       "localizations" : {
         "ar" : {
@@ -4103,6 +4155,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "传输已停止"
+          }
+        }
+      }
+    },
+    "A área sombreada indica a incerteza do azimute. A associação das células aos setores é estimada pelo Cell ID local." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُظهر المنطقة المظللة مقدار عدم اليقين في زاوية السمت. يُقدّر القطاع الذي تنتمي إليه كل خلية بناءً على معرّفها المحلي."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছায়াযুক্ত অংশটি অ্যাজিমুথের অনিশ্চয়তা দেখায়। প্রতিটি সেলের স্থানীয় সেল আইডি থেকে সেটির সেক্টর অনুমান করা হয়।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shaded area shows the uncertainty in the azimuth. Each cell’s sector is estimated from its local Cell ID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La zona sombreada indica la incertidumbre del acimut. El sector de cada celda se estima a partir de su identificador local."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La zone ombrée indique l’incertitude de l’azimut. Le secteur de chaque cellule est estimé à partir de son identifiant local."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छायांकित क्षेत्र दिगंश की अनिश्चितता दिखाता है। हर सेल के स्थानीय सेल आईडी से उसके सेक्टर का अनुमान लगाया जाता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A área sombreada indica a incerteza do azimute. A associação das células aos setores é estimada pelo Cell ID local."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阴影区域表示方位角的不确定范围。小区所属的扇区根据本地小区 ID 估算得出。"
           }
         }
       }
@@ -7643,6 +7747,110 @@
         }
       }
     },
+    "Com base em até 5 testes recentes com este operador e tecnologia. O consumo pode variar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستند التقدير إلى ما يصل إلى 5 اختبارات حديثة باستخدام المشغّل وتقنية الشبكة نفسيهما. قد يختلف الاستهلاك."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই অপারেটর ও নেটওয়ার্ক প্রযুক্তিতে করা সাম্প্রতিক সর্বোচ্চ ৫টি পরীক্ষার ভিত্তিতে এই হিসাব করা হয়েছে। ডেটা ব্যবহারের পরিমাণ ভিন্ন হতে পারে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on up to 5 recent tests with this carrier and network technology. Data usage may vary."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basado en un máximo de 5 pruebas recientes con este operador y esta tecnología de red. El consumo puede variar."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation basée sur 5 tests récents au maximum avec cet opérateur et cette technologie réseau. La consommation peut varier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अनुमान इसी ऑपरेटर और नेटवर्क तकनीक के साथ हाल में किए गए अधिकतम 5 टेस्ट पर आधारित है। डेटा का इस्तेमाल अलग हो सकता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base em até 5 testes recentes com este operador e tecnologia. O consumo pode variar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据近期使用此运营商和网络技术的最多 5 次测试结果估算。实际流量用量可能有所不同。"
+          }
+        }
+      }
+    },
+    "Com base em até 5 testes recentes em Wi-Fi. O consumo pode variar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستند التقدير إلى ما يصل إلى 5 اختبارات حديثة عبر Wi-Fi. قد يختلف الاستهلاك."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi-তে করা সাম্প্রতিক সর্বোচ্চ ৫টি পরীক্ষার ভিত্তিতে এই হিসাব করা হয়েছে। ডেটা ব্যবহারের পরিমাণ ভিন্ন হতে পারে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on up to 5 recent Wi-Fi tests. Data usage may vary."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basado en un máximo de 5 pruebas recientes por Wi-Fi. El consumo puede variar."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation basée sur 5 tests Wi-Fi récents au maximum. La consommation peut varier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अनुमान Wi-Fi पर हाल में किए गए अधिकतम 5 टेस्ट पर आधारित है। डेटा का इस्तेमाल अलग हो सकता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base em até 5 testes recentes em Wi-Fi. O consumo pode variar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据近期最多 5 次 Wi-Fi 测试结果估算。实际流量用量可能有所不同。"
+          }
+        }
+      }
+    },
     "Com o carro estacionado, toca em × ou no temporizador no widget Velocidade para mudar a série. Toca em Iniciar para começar." : {
       "localizations" : {
         "ar" : {
@@ -8267,6 +8475,58 @@
         }
       }
     },
+    "Consumo estimado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستهلاك المقدّر"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক ব্যবহার"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated data usage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumo estimado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consommation estimée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमानित डेटा इस्तेमाल"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumo estimado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算用量"
+          }
+        }
+      }
+    },
     "Consumo estimado por SIM" : {
       "localizations" : {
         "ar" : {
@@ -8523,6 +8783,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "绿色轮廓"
+          }
+        }
+      }
+    },
+    "Contornos das células" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدود الخلايا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেলের সীমানা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cell outlines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contornos de las celdas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contours des cellules"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेल की रूपरेखाएँ"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contornos das células"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小区轮廓"
           }
         }
       }
@@ -8835,6 +9147,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相机不可用"
+          }
+        }
+      }
+    },
+    "Célula atual" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخلية الحالية"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বর্তমান সেল"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current cell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celda actual"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cellule actuelle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौजूदा सेल"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Célula atual"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前小区"
           }
         }
       }
@@ -9199,6 +9563,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通过有线传输数据"
+          }
+        }
+      }
+    },
+    "Dados transferidos" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البيانات المنقولة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্থানান্তরিত ডেটা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data transferred"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos transferidos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données transférées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसफ़र किया गया डेटा"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados transferidos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已传输数据量"
           }
         }
       }
@@ -9823,6 +10239,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "预计时长"
+          }
+        }
+      }
+    },
+    "Duração total" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المدة الإجمالية"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোট সময়"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total duration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración total"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée totale"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुल अवधि"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duração total"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总时长"
           }
         }
       }
@@ -11331,6 +11799,214 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完整统计"
+          }
+        }
+      }
+    },
+    "Estes valores incluem o download e o upload. O consumo faturado pelo operador pode variar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشمل هذه القيم بيانات التنزيل والرفع. قد يختلف الاستهلاك الذي يحتسبه المشغّل في الفاتورة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই হিসাবে ডাউনলোড ও আপলোড দুটোই অন্তর্ভুক্ত। অপারেটরের বিলে দেখানো ডেটা ব্যবহারের পরিমাণ ভিন্ন হতে পারে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These figures include both downloads and uploads. The data usage billed by your carrier may differ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas cifras incluyen tanto la descarga como la subida. El consumo facturado por el operador puede variar."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces valeurs incluent les données téléchargées et envoyées. La consommation facturée par l’opérateur peut varier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इन आँकड़ों में डाउनलोड और अपलोड दोनों शामिल हैं। आपके ऑपरेटर के बिल में डेटा इस्तेमाल की मात्रा अलग हो सकती है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes valores incluem o download e o upload. O consumo faturado pelo operador pode variar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些数值包括下载和上传的数据量。运营商计费的流量可能有所不同。"
+          }
+        }
+      }
+    },
+    "Estimado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقديري"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमानित"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算"
+          }
+        }
+      }
+    },
+    "Estimativa baseada no último teste com este operador e tecnologia." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستند التقدير إلى آخر اختبار أُجري باستخدام المشغّل وتقنية الشبكة نفسيهما."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই অপারেটর ও নেটওয়ার্ক প্রযুক্তিতে করা সর্বশেষ পরীক্ষার ভিত্তিতে এই হিসাব করা হয়েছে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate based on the last test with this carrier and network technology."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación basada en la última prueba con este operador y esta tecnología de red."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation basée sur le dernier test avec cet opérateur et cette technologie réseau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमान इसी ऑपरेटर और नेटवर्क तकनीक के साथ किए गए पिछले टेस्ट पर आधारित है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativa baseada no último teste com este operador e tecnologia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据上次使用此运营商和网络技术的测试结果估算。"
+          }
+        }
+      }
+    },
+    "Estimativa baseada no último teste em Wi-Fi." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستند التقدير إلى آخر اختبار عبر Wi-Fi."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi-তে করা সর্বশেষ পরীক্ষার ভিত্তিতে এই হিসাব করা হয়েছে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate based on the last Wi-Fi test."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación basada en la última prueba por Wi-Fi."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation basée sur le dernier test en Wi-Fi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमान Wi-Fi पर किए गए पिछले टेस्ट पर आधारित है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativa baseada no último teste em Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据上次 Wi-Fi 测试结果估算。"
           }
         }
       }
@@ -14382,6 +15058,58 @@
         }
       }
     },
+    "Medido" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقاس"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরিমাপ করা"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measured"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesuré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मापा गया"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实测"
+          }
+        }
+      }
+    },
     "Medir velocidade na rede ativa" : {
       "localizations" : {
         "ar" : {
@@ -15786,6 +16514,110 @@
         }
       }
     },
+    "Não foi possível carregar os contornos." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحميل حدود الخلايا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেলের সীমানা লোড করা যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the cell outlines."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido cargar los contornos."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les contours."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेल की रूपरेखाएँ लोड नहीं हो सकीं।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os contornos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法载入小区轮廓。"
+          }
+        }
+      }
+    },
+    "Não foi possível carregar os setores." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحميل القطاعات."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেক্টরগুলি লোড করা যায়নি।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the sectors."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los sectores."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les secteurs."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्टर लोड नहीं हो सके।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os setores."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法载入扇区。"
+          }
+        }
+      }
+    },
     "Não foi possível enviar a fotografia." : {
       "localizations" : {
         "ar" : {
@@ -16510,6 +17342,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据 SIM 卡已更改。"
+          }
+        }
+      }
+    },
+    "O consumo pode ser estimado após o primeiro teste neste tipo de ligação." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن تقدير الاستهلاك بعد أول اختبار على هذا النوع من الاتصال."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ধরনের সংযোগে প্রথম পরীক্ষার পর ডেটা ব্যবহারের আনুমানিক হিসাব পাওয়া যাবে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data usage can be estimated after the first test on this type of connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se puede estimar el consumo después de la primera prueba con este tipo de conexión."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La consommation peut être estimée après le premier test sur ce type de connexion."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस तरह के कनेक्शन पर पहले टेस्ट के बाद डेटा इस्तेमाल का अनुमान लगाया जा सकता है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O consumo pode ser estimado após o primeiro teste neste tipo de ligação."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此类连接上完成首次测试后，即可估算流量用量。"
           }
         }
       }
@@ -18018,6 +18902,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "朝向正北"
+          }
+        }
+      }
+    },
+    "Os contornos unem os pontos registados por célula. A distância é medida da antena ao ponto mais afastado do contorno. Pode haver zonas sem cobertura no interior." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصل الخطوط بين النقاط المسجّلة لكل خلية. تُقاس المسافة من الهوائي إلى أبعد نقطة على الخط المحيط بالخلية. قد توجد مناطق بلا تغطية داخل هذه الحدود."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতিটি সেলের জন্য রেকর্ড করা বিন্দুগুলিকে যুক্ত করে সীমানা দেখানো হয়েছে। অ্যান্টেনা থেকে সীমানার সবচেয়ে দূরের বিন্দু পর্যন্ত দূরত্ব মাপা হয়। সীমানার ভিতরেও কিছু এলাকায় কভারেজ না থাকতে পারে।"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each outline joins the points recorded for one cell. The distance is measured from the mast to the furthest point on the outline. Some areas inside it may have no coverage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los contornos unen los puntos registrados para cada celda. La distancia se mide desde la antena hasta el punto más alejado del contorno. Puede haber zonas sin cobertura en el interior."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les contours relient les points enregistrés pour chaque cellule. La distance est mesurée entre l’antenne et le point le plus éloigné du contour. Certaines zones à l’intérieur du contour peuvent être sans couverture."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर सेल के लिए दर्ज किए गए बिंदुओं को जोड़कर उसकी रूपरेखा बनाई जाती है। दूरी एंटीना से रूपरेखा के सबसे दूर के बिंदु तक मापी जाती है। रूपरेखा के अंदर भी कुछ जगहों पर कवरेज न हो सकती है।"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os contornos unem os pontos registados por célula. A distância é medida da antena ao ponto mais afastado do contorno. Pode haver zonas sem cobertura no interior."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轮廓线连接每个小区的实测点。距离从基站算起，量至轮廓线上最远的点。轮廓内的部分区域可能没有信号覆盖。"
           }
         }
       }
@@ -22500,6 +23436,162 @@
         }
       }
     },
+    "Sem azimutes disponíveis" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتوفر زوايا السمت"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাজিমুথ পাওয়া যায়নি"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No azimuths available"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay acimuts disponibles"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun azimut disponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिगंश उपलब्ध नहीं हैं"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem azimutes disponíveis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无方位角数据"
+          }
+        }
+      }
+    },
+    "Sem contornos registados" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد حدود مسجّلة للخلايا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেলের কোনো সীমানা রেকর্ড করা হয়নি"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cell outlines recorded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay contornos registrados"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun contour enregistré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेल की कोई रूपरेखा दर्ज नहीं है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem contornos registados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无小区轮廓记录"
+          }
+        }
+      }
+    },
+    "Sem células associadas" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد خلايا مرتبطة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোনও সেল যুক্ত নেই"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No associated cells"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin celdas asociadas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune cellule associée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सेल संबद्ध नहीं है"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem células associadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有关联的小区"
+          }
+        }
+      }
+    },
     "Sem dados de %@" : {
       "localizations" : {
         "ar" : {
@@ -23332,6 +24424,58 @@
         }
       }
     },
+    "Sem setor identificado" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القطاع غير محدد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেক্টর শনাক্ত করা যায়নি"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sector unknown"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sector sin identificar"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secteur non identifié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्टर की पहचान नहीं हुई"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem setor identificado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扇区未知"
+          }
+        }
+      }
+    },
     "Sem trocas de rede" : {
       "localizations" : {
         "ar" : {
@@ -23848,6 +24992,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知扇区，%@，%@"
+          }
+        }
+      }
+    },
+    "Setores" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القطاعات"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেক্টর"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sectors"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sectores"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secteurs"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्टर"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setores"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扇区"
           }
         }
       }
@@ -24816,6 +26012,58 @@
         }
       }
     },
+    "Tempo decorrido" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقت المنقضي"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অতিবাহিত সময়"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elapsed time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo transcurrido"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps écoulé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बीता हुआ समय"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo decorrido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已用时间"
+          }
+        }
+      }
+    },
     "Tenta novamente." : {
       "localizations" : {
         "ar" : {
@@ -25696,6 +26944,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点周期可输入运营商提供的总用量。短横线表示没有读数。所有数据仅保存在本机。1 GB 等于 1000 MB。"
+          }
+        }
+      }
+    },
+    "Todas as células" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جميع الخلايا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব সেল"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All cells"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las celdas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les cellules"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी सेल"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as células"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有小区"
           }
         }
       }

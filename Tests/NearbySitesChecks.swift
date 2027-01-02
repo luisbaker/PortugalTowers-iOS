@@ -36,6 +36,8 @@ struct NearbySitesChecks {
     }
 
     static func main() async throws {
+        checkHeading()
+        checkCompass()
         let here = CLLocation(latitude: 38, longitude: -9)
         let now = Date()
         func fix(_ age: Double, speed: Double = 0, accuracy: Double = 5) -> CLLocation {
@@ -145,6 +147,66 @@ struct NearbySitesChecks {
         await model.update(for: CLLocation(latitude: 91, longitude: -9))
         precondition(!model.hasLoaded && model.sites.isEmpty)
         print("GPS OK · operador, torres partilhadas, tecnologias, distâncias, deslocação e revogação durante a pesquisa")
+    }
+
+    private static func checkHeading() {
+        for invalid in [Double.nan, .infinity, -1, 360] {
+            precondition(CompassHeading(reading: invalid, previous: 12) == nil)
+        }
+        let start = CompassHeading(reading: 359.8, previous: nil)!
+        precondition(start.displayed == 359.8 && start.displayed == start.target)
+        for noise in [0.1, 359.5, 0.6, 359.1] {
+            let sample = CompassHeading(reading: noise, previous: start.displayed)!
+            precondition(sample.displayed == start.displayed && sample.target == noise)
+        }
+        let clockwise = CompassHeading(reading: 2, previous: 359)!
+        let reverse = CompassHeading(reading: 359, previous: 2)!
+        precondition((0..<2).contains(clockwise.displayed) && clockwise.target == 2)
+        precondition((0..<2).contains(reverse.displayed) && reverse.target == 359)
+        precondition(CompassHeading(reading: 4, previous: 356)!.displayed == 4)
+        precondition(CompassHeading(reading: 240, previous: 4)!.displayed == 240)
+        precondition(CompassHeading(reading: 242, previous: nil)!.displayed == 242)
+        var current = 0.0
+        for step in Array(1...720) + Array(stride(from: 719, through: -360, by: -1)) {
+            let raw = Double((step % 360 + 360) % 360)
+            let sample = CompassHeading(reading: raw, previous: current)!
+            precondition((0..<360).contains(sample.displayed) && sample.target == raw)
+            precondition(abs((sample.displayed - raw).remainder(dividingBy: 360)) < 1.5)
+            current = sample.displayed
+        }
+        print("Rumo OK · oscilação ao andar, cruzamento do norte, viragens, reinício e rumo final")
+    }
+
+    private static func checkCompass() {
+        precondition(Formatters.compassReading(nil) == "—")
+        precondition(Formatters.compassReading(.nan) == "—")
+        precondition(Formatters.compassReading(359.49) == "359° N")
+        precondition(Formatters.compassReading(359.5) == "0° N")
+        precondition(Formatters.compassReading(360) == "0° N")
+        precondition(Formatters.compassReading(44.7) == "45° NE")
+        precondition(Formatters.compassReading(270) == "270° O")
+        func angle(_ heading: Double?, _ bearing: Double = 25) -> CompassAngle {
+            CompassAngle(bearing: bearing, heading: heading)
+        }
+        let before = angle(359)
+        let after = angle(1).continuing(from: before)
+        precondition(after.degrees == before.degrees - 2)
+        precondition(angle(359).continuing(from: after) == before)
+        precondition(angle(nil).continuing(from: after) == angle(nil))
+        precondition(angle(359).continuing(from: angle(nil)) == before)
+        precondition(angle(80, 1).continuing(from: angle(80, 359)).degrees == 281)
+        precondition(angle(1, 359).continuing(from: angle(359, 1)).degrees == -362)
+        for bearing in [0.0, 25.0, 359.0] {
+            var displayed = angle(0, bearing)
+            for step in Array(1...1080) + Array(stride(from: 1079, through: -1080, by: -1)) {
+                let heading = Double((step % 360 + 360) % 360)
+                let next = angle(heading, bearing).continuing(from: displayed)
+                precondition(next.degrees == bearing - Double(step))
+                precondition(abs(next.degrees - displayed.degrees) == 1)
+                displayed = next
+            }
+        }
+        print("Bússola OK · norte, voltas consecutivas, inversão de sentido, alvo móvel e perda de rumo")
     }
 }
 #endif

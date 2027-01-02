@@ -5,18 +5,26 @@ struct SiteDetailView: View {
     let site: Site
     /// Falso quando a ficha abre por cima do próprio mapa (não repetir o mapa).
     var showsMap = true
+    private var onStations: (([SiteRadio.MapStation]) -> Void)?
     @Environment(SiteDirectory.self) private var directory
     @State private var detail: SiteDetail?
+    @State private var sectors: [Sector] = []
+    @State private var sectorRetry = 0
+    @State private var sectorFailed = false
+    @State private var loadingSectors = true
     @State private var photos: [CommunityPhoto] = []
+    @State private var previewPhoto: CommunityPhoto?
     @State private var photoLoad: PhotoLoad = .loading
     @State private var photoRetry = 0
     @State private var error: String?
     @State private var photoSource: SitePhotoSource?
     @State private var uploadState: SitePhotoStatus = .idle
 
-    init(site: Site, showsMap: Bool = true) {
+    init(site: Site, showsMap: Bool = true, sectors: [Sector] = [], onStations: (([SiteRadio.MapStation]) -> Void)? = nil) {
+        _sectors = State(initialValue: sectors)
         self.site = site
         self.showsMap = showsMap
+        self.onStations = onStations
     }
 
     /// A Comunidade já precisou de obter a ficha para conhecer as coordenadas.
@@ -27,11 +35,12 @@ struct SiteDetailView: View {
 
     var body: some View {
         let cells = allCells
+        let radio = SiteRadio(site: detail?.site ?? site, cells: cells, sectors: sectors)
         let technologies = Set((cells.map(\.technology) + site.technologies).map { $0.uppercased() }).sorted()
         List {
             Section {
                 if showsMap {
-                    SiteMapPreview(site: site)
+                    SiteMapPreview(site: site, stations: radio.mapStations)
                         .id(site.id)
                         .listRowInsets(EdgeInsets())
                 }
@@ -44,7 +53,7 @@ struct SiteDetailView: View {
                     if let place = placeLine {
                         Text(place).font(.subheadline).foregroundStyle(.secondary)
                     }
-                    FlowChips(ops: site.knownOperators, technologies: technologies, ranSharing: site.ranSharing)
+                    FlowChips(ops: radio.networks.compactMap(\.op), technologies: technologies, ranSharing: site.ranSharing)
                 }
                 .accessibilityIdentifier("site.detail.\(site.id)")
                 .padding(.top, 6)
@@ -53,8 +62,8 @@ struct SiteDetailView: View {
             }
 
             SiteDirectionSection(site: site, height: detail?.heightM, count: cells.count)
+            cellsSection(radio)
             photosSection
-            cellsSection(cells)
             contributorsSection
 
             Section {
@@ -72,23 +81,26 @@ struct SiteDetailView: View {
             }
         }
         .sensoryFeedback(.success, trigger: uploadState == .sent)
+        .onChange(of: radio.mapStations, initial: true) { _, stations in onStations?(stations) }
         .task(id: site.id) { if detail?.site.id != site.id { await load() } }
         .task(id: "\(site.id)-\(photoRetry)") { await loadPhotos() }
+        .task(id: "\(site.id)-\(sectorRetry)") { await loadSectors() }
+        .sheet(item: $previewPhoto) { photo in
+            CommunityPhotoViewer(photo: photo) { previewPhoto = nil }
+        }
         .modifier(SitePhotoPicker(siteID: site.id, source: $photoSource, status: $uploadState))
     }
 
     private var shareURL: URL { URL(string: "https://portugaltowers.eu/torre/\(site.id)")! }
 
-    /// Ações principais logo debaixo do título, como nas fichas do Mapas, em Liquid Glass:
-    /// a principal com vidro tingido da cor de destaque, as outras com vidro neutro.
+    /// As três ações usam o mesmo vidro neutro.
     private var actionBar: some View {
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
                 SiteDirectionsMenu(site: site) {
                     ActionLabel(title: "Itinerário", symbol: "arrow.triangle.turn.up.right.diamond.fill")
                 }
-                .buttonStyle(.glassProminent)
-                .tint(Palette.accent)
+                .buttonStyle(.glass)
 
                 photoMenu {
                     ActionLabel(title: uploadState.progressTitle ?? "Fotografar", symbol: "camera.fill")
@@ -146,18 +158,24 @@ struct SiteDetailView: View {
                     .accessibilityLabel("Adicionar fotografia")
 
                     ForEach(photos) { photo in
-                        SitePhotoThumbnail(url: photo.url)
-                            .frame(width: 110, height: 140)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(alignment: .bottomLeading) {
-                                if let nick = photo.nickname {
-                                    Text(nick).font(.caption2.weight(.medium))
-                                        .padding(.horizontal, 7).padding(.vertical, 3)
-                                        .glassEffect(.regular, in: .capsule)
-                                        .padding(6)
+                        Button { previewPhoto = photo } label: {
+                            SitePhotoThumbnail(url: photo.url)
+                                .frame(width: 110, height: 140)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(alignment: .bottomLeading) {
+                                    if let nick = photo.nickname {
+                                        Text(nick).font(.caption2.weight(.medium)).lineLimit(1)
+                                            .padding(.horizontal, 7).padding(.vertical, 3)
+                                            .glassEffect(.regular, in: .capsule)
+                                            .padding(6)
+                                    }
                                 }
-                            }
-                            .accessibilityLabel(photo.nickname.map { Text("Fotografia de \($0)") } ?? Text("Fotografia anónima"))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(photo.url == nil)
+                        .accessibilityLabel(photo.caption)
+                        .accessibilityIdentifier("site.photo.\(photo.id)")
                     }
                 }
                 .padding(.vertical, 4)
@@ -197,28 +215,10 @@ struct SiteDetailView: View {
     // MARK: Células
 
     @ViewBuilder
-    private func cellsSection(_ cells: [SiteCell]) -> some View {
-        if !cells.isEmpty {
-            ForEach(operatorGroups(cells), id: \.op) { group in
-                Section {
-                    ForEach(sectorGroups(group.cells), id: \.sector) { sg in
-                        DisclosureGroup {
-                            ForEach(sg.cells, id: \.key) { CellRow(cell: $0) }
-                        } label: {
-                            SectorHeader(sector: sg.sector, cells: sg.cells)
-                        }
-                    }
-                } header: {
-                    HStack(spacing: 8) {
-                        if let op = group.op { OperatorBadge(op: op, size: 20) }
-                        group.op.map { Text($0.rawValue) } ?? Text("Operador desconhecido")
-                        Spacer()
-                        Text(enbLine(group.cells)).monospacedDigit()
-                    }
-                    .textCase(nil)
-                }
-            }
-        } else if detail != nil {
+    private func cellsSection(_ radio: SiteRadio) -> some View {
+        if radio.networks.contains(where: { !$0.stations.isEmpty }) {
+            SiteSectorsView(radio: radio, loading: loadingSectors)
+        } else if detail != nil && !loadingSectors {
             Section("Células") {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Ainda sem células confirmadas", systemImage: "antenna.radiowaves.left.and.right.slash")
@@ -236,14 +236,12 @@ struct SiteDetailView: View {
                 HStack(spacing: 10) { ProgressView(); Text("A carregar…").foregroundStyle(.secondary) }
             }
         }
-    }
-
-    private struct SectorGroup { let sector: Int?; let cells: [SiteCell] }
-
-    private func sectorGroups(_ cells: [SiteCell]) -> [SectorGroup] {
-        Dictionary(grouping: cells, by: \.sector)
-            .map { SectorGroup(sector: $0.key, cells: $0.value) }
-            .sorted { ($0.sector ?? 99) < ($1.sector ?? 99) }
+        if sectorFailed {
+            Section {
+                Text("Não foi possível carregar os setores.").font(.subheadline)
+                Button("Tentar novamente") { sectorRetry += 1 }
+            }
+        }
     }
 
     @ViewBuilder
@@ -261,34 +259,33 @@ struct SiteDetailView: View {
         }
     }
 
-    private struct OperatorGroup { let op: Operator?; let cells: [SiteCell] }
-
-    private func operatorGroups(_ cells: [SiteCell]) -> [OperatorGroup] {
-        Dictionary(grouping: cells, by: \.op)
-            .map { OperatorGroup(op: $0.key, cells: $0.value.sorted { ($0.technology, $0.bandMHz ?? 0, $0.cid) < ($1.technology, $1.bandMHz ?? 0, $1.cid) }) }
-            .sorted { ($0.op?.rawValue ?? "~") < ($1.op?.rawValue ?? "~") }
-    }
-
-    private func enbLine(_ cells: [SiteCell]) -> String {
-        ["4G", "5G"].compactMap { technology -> String? in
-            let ids = Set(cells.filter { $0.technology == technology }.compactMap(\.enb)).sorted()
-            guard !ids.isEmpty else { return nil }
-            return (technology == "5G" ? "gNB" : "eNB") + " " + ids.map(String.init).joined(separator: ", ")
-        }.joined(separator: " · ")
-    }
-
     // MARK: Dados
 
     private enum PhotoLoad { case loading, loaded, failed }
 
+    private func loadSectors() async {
+        sectorFailed = false
+        loadingSectors = true
+        do {
+            // O mapa pode ter filtros. Pedir as faces de todos os operadores desta torre.
+            let box = BoundingBox(center: site.coordinate, radius: 250)
+            let faces = try await APIClient.shared.sectors(in: box)
+            guard !Task.isCancelled else { return }
+            sectors = faces.filter { $0.siteID == site.id }
+        } catch {
+            guard !Task.isCancelled else { return }
+            sectorFailed = true
+        }
+        loadingSectors = false
+    }
+
     private func loadPhotos() async {
-        photoLoad = .loading
-        photos = []
+        if photos.isEmpty { photoLoad = .loading }
         do {
             let result = try await APIClient.shared.photos(siteID: site.id)
             guard !Task.isCancelled else { return }
             var seen = Set<Int>()
-            photos = result.filter { seen.insert($0.id).inserted }
+            photos = result.filter { $0.siteID == site.id && seen.insert($0.id).inserted }
             photoLoad = .loaded
         } catch {
             if !Task.isCancelled { photoLoad = .failed }
@@ -299,6 +296,7 @@ struct SiteDetailView: View {
         do {
             let result = try await APIClient.shared.site(id: site.id)
             guard !Task.isCancelled else { return }
+            guard result.site.id == site.id else { throw APIError.decoding }
             detail = result
             error = nil
         } catch {
@@ -308,44 +306,7 @@ struct SiteDetailView: View {
 
 }
 
-struct SiteDirectionsMenu<Content: View>: View {
-    let site: Site
-    var address: String? = nil
-    @ViewBuilder let label: () -> Content
-    @Environment(\.openURL) private var openURL
-    @State private var failed = false
-
-    var body: some View {
-        Menu {
-            ForEach(SiteDirections.allCases, id: \.self) { app in
-                Button { open(app) } label: { Text(verbatim: app.rawValue) }
-            }
-        } label: {
-            label()
-        }
-        .menuOrder(.fixed)
-        .menuIndicator(.hidden)
-        .alert("Não foi possível abrir o itinerário.", isPresented: $failed) {
-            Button("Fechar", role: .cancel) {}
-        }
-    }
-
-    private func open(_ app: SiteDirections) {
-        switch app.destination(for: site.coordinate) {
-        case .mapItem(let point):
-            let item = MKMapItem(location: CLLocation(latitude: point.latitude, longitude: point.longitude), address: nil)
-            item.name = address ?? String(localized: "Antena \(site.id)")
-            failed = !item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
-        case .link(let url):
-            openURL(url) { accepted in failed = !accepted }
-        case nil:
-            failed = true
-        }
-    }
-}
-
-/// As leituras da bússola mudam várias vezes por segundo. Só esta secção
-/// precisa de acompanhar o rumo e a posição do telefone.
+/// A posição e o rumo podem mudar sem atualizar o resto da ficha.
 private struct SiteDirectionSection: View {
     let site: Site
     let height: Double?
@@ -355,25 +316,22 @@ private struct SiteDirectionSection: View {
     var body: some View {
         if let here = location.location?.coordinate {
             Section {
-                HStack(spacing: 16) {
-                    CompassDial(bearing: here.bearing(to: site.coordinate), heading: location.heading,
-                                distance: here.distance(to: site.coordinate), size: 104)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(Formatters.relativeDirection(bearing: here.bearing(to: site.coordinate), heading: location.heading))
-                            .font(.headline)
-                        if let h = height, h > 0 {
-                            Label("\(Formatters.height(h)) de altura", systemImage: "arrow.up.and.down")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        if count > 0 {
-                            Label("\(count) células confirmadas",
-                                  systemImage: "antenna.radiowaves.left.and.right")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
+                SiteDirectionReadings(bearing: here.bearing(to: site.coordinate),
+                                      distance: here.distance(to: site.coordinate)) {
+                    if let h = height, h > 0 {
+                        Label("\(Formatters.height(h)) de altura", systemImage: "arrow.up.and.down")
+                            .font(.caption).foregroundStyle(SectorStyle.muted)
+                    }
+                    if count > 0 {
+                        Label("\(count) células confirmadas",
+                              systemImage: "antenna.radiowaves.left.and.right")
+                            .font(.caption).foregroundStyle(SectorStyle.muted)
                     }
                 }
                 .padding(.vertical, 6)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("site.direction")
+                .listRowBackground(SectorStyle.card)
             } header: {
                 Text("Onde fica")
             }
@@ -405,75 +363,6 @@ private struct FlowChips: View {
     @ViewBuilder private var techChips: some View {
         ForEach(technologies, id: \.self) { TechBadge(text: $0) }
         if ranSharing { TechBadge(text: String(localized: "RAN partilhada")) }
-    }
-}
-
-private struct CellRow: View {
-    let cell: SiteCell
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(cell.bandMHz.map { "\(cell.technology) · \($0) MHz" } ?? cell.technology)
-                    .font(.body.weight(.medium))
-                Spacer()
-                (cell.measurementCount > 0 ? Text("\(cell.measurementCount) medições") : Text("base offline"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 2) {
-                GridRow {
-                    label("CID"); label("LCID"); label("PCI"); label("TAC"); label("ARFCN")
-                }
-                GridRow {
-                    value(cell.cid); value(cell.localCellId); value(cell.pci); value(cell.tac); value(cell.arfcn)
-                }
-            }
-        }
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func label(_ text: String) -> some View {
-        Text(text).font(.caption2).foregroundStyle(.secondary)
-    }
-
-    private func value(_ number: Int?) -> some View {
-        Text(number.map(String.init) ?? "—").font(.footnote.monospacedDigit())
-    }
-}
-
-/// Cabeçalho de um setor: "S1" num círculo, bandas e PCIs do setor.
-private struct SectorHeader: View {
-    let sector: Int?
-    let cells: [SiteCell]
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Text(sector.map { "S\($0)" } ?? "—")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Palette.accent))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(bands).font(.body.weight(.medium))
-                Text(pcis).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(sector.map { Text("Setor \($0), \(bands), \(pcis)") } ?? Text("Setor desconhecido, \(bands), \(pcis)"))
-    }
-
-    private var bands: String {
-        let b = Set(cells.compactMap(\.bandMHz)).sorted().map { "\($0)" }
-        let techs = Set(cells.map(\.technology)).sorted().joined(separator: "/")
-        return b.isEmpty ? techs : "\(techs) · \(b.joined(separator: ", ")) MHz"
-    }
-
-    private var pcis: String {
-        let p = Set(cells.compactMap(\.pci)).sorted().map(String.init)
-        let n = String(localized: "\(cells.count) células")
-        return p.isEmpty ? n : "\(n) · PCI \(p.joined(separator: ", "))"
     }
 }
 

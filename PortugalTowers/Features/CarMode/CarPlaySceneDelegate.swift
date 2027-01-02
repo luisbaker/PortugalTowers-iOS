@@ -267,9 +267,11 @@ private struct CarPlayNavigationMap: View {
                 guard model.visible else { return }
                 model.radio.refresh()
                 model.gps.start()
-                for await fix in Observations({ model.position }) {
-                    guard !Task.isCancelled, model.visible else { return }
-                    await model.nearby.update(for: fix)
+                await CarModeModel.observeTowerRefresh {
+                    for await fix in Observations({ model.position }) {
+                        guard !Task.isCancelled, model.visible else { return }
+                        await model.nearby.update(for: fix, allowNetwork: CarModeModel.allowsTowerRefresh)
+                    }
                 }
             }
             .task(id: model.visible ? OperatorDetector.Request(radio: model.radio, settings: model.settings) : nil) {

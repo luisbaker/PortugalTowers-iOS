@@ -12,11 +12,12 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private var session: CLServiceSession?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored private var settleHeadingTask: Task<Void, Never>?
 
     override init() {
         super.init()
         manager.delegate = self
-        manager.headingFilter = 3
+        manager.headingFilter = 1
         authorization = manager.authorizationStatus
     }
 
@@ -53,7 +54,13 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         updatesTask = nil
         session?.invalidate()
         session = nil
+        stopHeading()
+    }
+
+    private func stopHeading() {
         manager.stopUpdatingHeading()
+        settleHeadingTask?.cancel()
+        settleHeadingTask = nil
         heading = nil
     }
 
@@ -66,8 +73,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         if authorization != current { authorization = current }
         if !isAuthorized {
             location = nil
-            heading = nil
-            manager.stopUpdatingHeading()
+            stopHeading()
         } else if updatesTask != nil && CLLocationManager.headingAvailable() {
             manager.startUpdatingHeading()
         }
@@ -76,11 +82,20 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         guard newHeading.headingAccuracy >= 0 else { return }
         let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
-        Task { @MainActor in
-            guard self.updatesTask != nil, self.isAuthorized else { return }
-            // A bússola oscila sempre um pouco: ignorar variações abaixo de 3°.
-            if let current = self.heading, abs(current - value) < 3 { return }
-            self.heading = value
+        Task { @MainActor [weak self] in
+            guard let self, self.updatesTask != nil, self.isAuthorized,
+                  let sample = CompassHeading(reading: value, previous: self.heading) else { return }
+            self.settleHeadingTask?.cancel()
+            self.settleHeadingTask = nil
+            if self.heading != sample.displayed { self.heading = sample.displayed }
+            guard sample.displayed != sample.target else { return }
+            // Só a última amostra de uma sequência pode acertar o rumo em repouso.
+            self.settleHeadingTask = Task { @MainActor [weak self] in
+                do { try await Task.sleep(for: .milliseconds(160)) } catch { return }
+                guard !Task.isCancelled, let self, self.updatesTask != nil, self.isAuthorized else { return }
+                self.heading = sample.target
+                self.settleHeadingTask = nil
+            }
         }
     }
 

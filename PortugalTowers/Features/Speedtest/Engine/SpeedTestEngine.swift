@@ -35,14 +35,17 @@ nonisolated final class SpeedTestEngine: Sendable {
     private let config: SpeedTestConfig
     private let onWiFi: Bool
     private let abortReason: @Sendable () -> CellularGuard.Reason?
+    private let traffic: SpeedTestTraffic?
     private let measuredPingMs = OSAllocatedUnfairLock(initialState: 45.0)
     private let downloadPool: ServerPool
     private let uploadPool: ServerPool
 
-    init(config: SpeedTestConfig, onWiFi: Bool, abortReason: @escaping @Sendable () -> CellularGuard.Reason?) {
+    init(config: SpeedTestConfig, onWiFi: Bool, abortReason: @escaping @Sendable () -> CellularGuard.Reason?,
+         traffic: SpeedTestTraffic? = nil) {
         self.config = config
         self.onWiFi = onWiFi
         self.abortReason = abortReason
+        self.traffic = traffic
         downloadPool = ServerPool(all: Self.unique([config.downloadURL] + config.extraDownloadURLs), primary: config.downloadURL)
         uploadPool = ServerPool(all: Self.unique([config.uploadURL] + config.extraUploadURLs), primary: config.uploadURL)
     }
@@ -190,7 +193,8 @@ nonisolated final class SpeedTestEngine: Sendable {
 
         return try await withThrowingTaskGroup(of: Void.self) { group in
             for index in 0..<streams {
-                let stream = TransferStream(counter: shared.counter, firstByte: shared.firstByte, allowsCellular: !onWiFi, shouldContinue: shouldContinue)
+                let stream = TransferStream(counter: shared.counter, firstByte: shared.firstByte,
+                                            allowsCellular: !onWiFi, traffic: traffic, shouldContinue: shouldContinue)
                 shared.register(stream)
                 group.addTask {
                     await Self.runWorker(index: index, pool: pool, stream: stream, shared: shared,

@@ -50,6 +50,13 @@ nonisolated enum SiteMapItem: Identifiable, Sendable {
 nonisolated extension Sector {
     /// O mesmo eNB pode aparecer em mais de um local.
     var mapID: String { "\(siteID):\(id)" }
+
+    /// Validar antes de deduplicar. A chave da face não inclui o país nem a tecnologia.
+    var isPortugueseLTEFace: Bool {
+        (mcc ?? 268) == 268 && Operator(apiName: operatorName)?.mnc == mnc
+            && (0..<(1 << 20)).contains(enb) && (1...3).contains(face)
+            && (0..<360).contains(azimuth) && CellIdentity.generation(technology ?? "4G") == "4G"
+    }
 }
 
 private nonisolated extension BoundingBox {
@@ -231,7 +238,7 @@ final class SitesMapModel {
         var unique = Set<String>()
         for sector in sectors {
             guard shown.contains(sector.siteID), CLLocationCoordinate2DIsValid(sector.coordinate),
-                  (0...360).contains(sector.azimuth), (sector.rangeMeters ?? 1) > 0,
+                  sector.isPortugueseLTEFace, (sector.rangeMeters ?? 1) > 0,
                   operators.isEmpty || Operator(apiName: sector.operatorName).map(operators.contains) == true,
                   unique.insert(sector.mapID).inserted else { continue }
             faces[sector.siteID, default: []].append(sector)

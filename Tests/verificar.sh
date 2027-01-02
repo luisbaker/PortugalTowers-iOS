@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$(mktemp -d "${TMPDIR:-/tmp}/portugaltowers.XXXXXXXX")"
-trap 'rm -f "$out"/{plans,panel,network,servers,directory,sites,counts,refresh,operators,ophttp,reader,usage,jpeg,api,community,map}; rmdir "$out"' EXIT
+trap 'rm -f "$out"/{plans,panel,network,history,servers,directory,sites,counts,refresh,operators,ophttp,reader,usage,jpeg,api,community,map,site-radio}; rmdir "$out"' EXIT
 
 swiftc -default-isolation MainActor PortugalTowers/{API/Models,API/APIConfig,Theme/Operator,App/AppSettings,Radio/OperatorDetector,Radio/SIMSlots}.swift Tests/OperatorDetectionChecks.swift -o "$out/operators"
 "$out/operators"
@@ -23,6 +23,9 @@ swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme
 swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Features/Map/SitesMapModel,Features/CarMode/CarModeMapExplorer}.swift Tests/SitesMapChecks.swift -o "$out/map"
 "$out/map"
 
+swiftc -default-isolation MainActor PortugalTowers/{API/{Models,APIConfig},Theme/Operator,Features/Site/SiteRadio,Features/Site/CellLabelLayout}.swift Tests/SiteRadioChecks.swift -o "$out/site-radio"
+"$out/site-radio"
+
 swiftc PortugalTowers/Features/Usage/CellularByteReader.swift Tests/CellularReaderChecks.swift -o "$out/reader"
 "$out/reader"
 
@@ -37,6 +40,9 @@ swiftc PortugalTowers/Features/Speedtest/{SpeedTestPlan,SpeedTestPanel}.swift Te
 
 swiftc PortugalTowers/Radio/CellularGuard.swift PortugalTowers/Features/Speedtest/Engine/*.swift Tests/SpeedTestNetworkChecks.swift -o "$out/network"
 "$out/network"
+
+swiftc -default-isolation MainActor PortugalTowers/Theme/Operator.swift PortugalTowers/Features/Speedtest/{SpeedTestPlan,SpeedTestHistory}.swift Tests/SpeedTestHistoryChecks.swift -o "$out/history"
+"$out/history"
 
 swiftc PortugalTowers/Features/Speedtest/Engine/SpeedTestServers.swift Tests/SpeedTestServerChecks.swift -o "$out/servers"
 "$out/servers"

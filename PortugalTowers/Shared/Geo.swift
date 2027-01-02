@@ -34,7 +34,62 @@ extension CLLocationCoordinate2D {
     }
 }
 
+/// Atenua a oscilação do rumo ao andar. O sensor pode deixar de enviar leituras
+/// assim que se pára, por isso conservamos também o valor final exato.
+nonisolated struct CompassHeading {
+    let displayed: Double
+    let target: Double
+
+    init?(reading: Double, previous: Double?) {
+        guard (0..<360).contains(reading) else { return nil }
+        target = reading
+        guard let previous else {
+            displayed = reading
+            return
+        }
+        let delta = (reading - previous).remainder(dividingBy: 360)
+        let distance = abs(delta)
+        if distance < 1 {
+            displayed = previous
+        } else if distance >= 8 {
+            // Uma viragem intencional segue imediatamente para a animação do mostrador.
+            displayed = reading
+        } else {
+            let weight = 0.30 + 0.70 * distance / 8
+            let next = previous + weight * delta
+            displayed = (next + 360).truncatingRemainder(dividingBy: 360)
+        }
+    }
+}
+
+/// Ângulo para o desenho de uma bússola. Só a vista acumula voltas.
+/// O rumo do sensor e os azimutes geográficos continuam no intervalo 0..<360.
+nonisolated struct CompassAngle: Equatable {
+    private(set) var degrees: Double
+    let hasHeading: Bool
+
+    init(bearing: Double, heading: Double?) {
+        degrees = bearing - (heading ?? 0)
+        hasHeading = heading != nil
+    }
+
+    func continuing(from previous: Self) -> Self {
+        guard previous.hasHeading == hasHeading else { return self }
+        var next = self
+        // A partir de 359°, o destino 1° corresponde a 361°, mesmo após várias voltas.
+        next.degrees = previous.degrees + (degrees - previous.degrees).remainder(dividingBy: 360)
+        return next
+    }
+}
+
 enum Formatters {
+    /// Arredondar só para a legenda. Após 359,5° já se lê 0° N.
+    static func compassReading(_ degrees: Double?) -> String {
+        guard let degrees, (0...360).contains(degrees) else { return "—" }
+        let value = Int(degrees.rounded()) % 360
+        return "\(value)° \(compass(Double(value)))"
+    }
+
     /// Metros abaixo de 1 km, quilómetros com uma casa decimal acima, com os separadores
     /// e as abreviaturas da língua do iPhone ("850 m", "1,2 km", "1.2 km").
     static func distance(_ meters: CLLocationDistance) -> String {

@@ -1,5 +1,24 @@
 import Foundation
+import Synchronization
 import os
+
+/// Corpos HTTP observados em todos os fluxos e tentativas da série, incluindo o aquecimento.
+/// O total é independente da janela de Mbps e dos contadores móveis do sistema.
+nonisolated final class SpeedTestTraffic: Sendable {
+    private let total = Atomic<Int64>(0)
+    var bytes: Int64 { total.load(ordering: .relaxed) }
+
+    fileprivate func add(_ count: Int64) {
+        guard count > 0 else { return }
+        total.wrappingAdd(count, ordering: .relaxed)
+    }
+
+    /// Num cancelamento pode faltar a última notificação de progresso.
+    func reconcile(sent: Int64, received: Int64, reportedSent: Int64, reportedReceived: Int64) {
+        if sent > reportedSent { add(sent - reportedSent) }
+        if received > reportedReceived { add(received - reportedReceived) }
+    }
+}
 
 /// Uma ligação do teste: uma URLSession só sua (uma ligação TCP própria, com a sua janela de
 /// congestão) e o delegate que conta os bytes à medida que chegam.
@@ -10,6 +29,7 @@ import os
 /// - Quando a janela fecha (`shouldContinue` falso) o pedido é cancelado a meio.
 nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     let counter: AtomicInt64
+    private let traffic: SpeedTestTraffic?
     private let firstByte: FirstByteLatch
     private let shouldContinue: @Sendable () -> Bool
     private let lock = OSAllocatedUnfairLock(initialState: State())
@@ -26,13 +46,16 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
         var countsDownload = false
         var expectedUpload: Int64 = 0
         var sent: Int64 = 0
+        var received: Int64 = 0
         var status = 0
         var continuation: CheckedContinuation<Bool, Error>?
         var nextUploadBytes = SpeedTestTuning.minUploadChunkBytes
     }
 
-    init(counter: AtomicInt64, firstByte: FirstByteLatch, allowsCellular: Bool, shouldContinue: @escaping @Sendable () -> Bool) {
+    init(counter: AtomicInt64, firstByte: FirstByteLatch, allowsCellular: Bool, traffic: SpeedTestTraffic? = nil,
+         shouldContinue: @escaping @Sendable () -> Bool) {
         self.counter = counter
+        self.traffic = traffic
         self.firstByte = firstByte
         self.shouldContinue = shouldContinue
         super.init()
@@ -82,6 +105,7 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
                     state.countsDownload = countsDownload
                     state.expectedUpload = expectedUpload
                     state.sent = 0
+                    state.received = 0
                     state.status = 0
                     state.continuation = continuation
                     return makeTask(session)
@@ -120,28 +144,41 @@ nonisolated final class TransferStream: NSObject, URLSessionDataDelegate, @unche
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard lock.withLock({ $0.countsDownload }) else { return }
+        let size = Int64(data.count)
+        let countsDownload = lock.withLock { state in
+            state.received += size
+            return state.countsDownload
+        }
+        // A resposta de um POST também consome dados, mas não mede o débito da descarga.
+        traffic?.add(size)
+        guard countsDownload else { return }
         firstByte.mark()
-        counter.add(Int64(data.count))
+        counter.add(size)
         if !shouldContinue() { dataTask.cancel() }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
                     totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
-        lock.withLock { $0.sent = totalBytesSent }
+        let previous = lock.withLock { state in
+            defer { state.sent = totalBytesSent }
+            return state.sent
+        }
+        traffic?.add(totalBytesSent >= previous ? totalBytesSent - previous : bytesSent)
         firstByte.mark()
         if !shouldContinue() { task.cancel() }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let (continuation, status, countsDownload, sent, expected) = lock.withLock { state in
+        let (continuation, status, countsDownload, sent, expected, received) = lock.withLock { state in
             defer { state.continuation = nil }
-            return (state.continuation, state.status, state.countsDownload, state.sent, state.expectedUpload)
+            return (state.continuation, state.status, state.countsDownload, state.sent, state.expectedUpload, state.received)
         }
         guard let continuation else { return }
+        let sentBytes = max(sent, task.countOfBytesSent)
+        traffic?.reconcile(sent: sentBytes, received: task.countOfBytesReceived, reportedSent: sent, reportedReceived: received)
         continuation.resume(with: Result {
             try Self.accepted(status: status, countsDownload: countsDownload, error: error,
-                              sent: max(sent, task.countOfBytesSent), expected: expected)
+                              sent: sentBytes, expected: expected)
         })
     }
 

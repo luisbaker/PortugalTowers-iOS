@@ -23,6 +23,14 @@ nonisolated struct SpeedTestPlan: Equatable, Sendable {
         (2 * secondsPerPhase + 5) * count + (count - 1) * interval
     }
 
+    /// Mbps decimais. A latência e as pausas acrescentam tempo, sem tráfego de medição.
+    func estimatedBytes(secondsPerPhase: Int, downloadMbps: Double, uploadMbps: Double) -> Int64? {
+        guard secondsPerPhase > 0, downloadMbps > 0, uploadMbps > 0 else { return nil }
+        let bytes = (downloadMbps + uploadMbps) * 125_000 * Double(secondsPerPhase) * Double(count)
+        guard bytes.isFinite, bytes >= 1, bytes < Double(Int64.max) else { return nil }
+        return Int64(bytes.rounded())
+    }
+
     init(count: Int, interval: Int) {
         self.count = min(max(count, 1), Self.seriesCounts.upperBound)
         self.interval = self.count > 1 && Self.intervals.contains(interval) ? interval : 0

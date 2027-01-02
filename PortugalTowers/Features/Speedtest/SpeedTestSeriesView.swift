@@ -18,13 +18,6 @@ struct SpeedTestSeriesSheet: View {
     private var selectedServer: SpeedTestServer? {
         SpeedTestServers.chosen(tag: settings.speedTestServerHost)
     }
-    private var estimate: String {
-        guard let plan else { return "—" }
-        let seconds = plan.estimatedSeconds(secondsPerPhase: secondsPerPhase)
-        return Duration.seconds(seconds).formatted(.units(allowed: [.days, .hours, .minutes, .seconds],
-                                                           width: .abbreviated, maximumUnitCount: 3))
-    }
-
     private var startTitle: LocalizedStringKey {
         guard let count else { return "Iniciar" }
         return "Iniciar \(count) testes"
@@ -64,7 +57,8 @@ struct SpeedTestSeriesSheet: View {
                             }
                         }
                     }
-                    LabeledContent("Duração estimada", value: estimate)
+                    SpeedTestEstimate(plan: plan, secondsPerPhase: secondsPerPhase)
+                        .padding(.vertical, 4)
                     Button { editingCount = false; showServers = true } label: {
                         HStack(spacing: 10) {
                             Text("Servidor")
@@ -195,6 +189,8 @@ struct SpeedTestRunControls: View {
                     .fixedSize()
                     .accessibilityLabel(model.plan.isSeries ? "Parar série" : "Parar teste")
             }
+            Divider()
+            SpeedTestUsageView()
             if model.secondsUntilNext != nil {
                 Divider()
                 ViewThatFits(in: .horizontal) {

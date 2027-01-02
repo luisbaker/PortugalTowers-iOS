@@ -140,11 +140,21 @@ struct SitesMapChecks {
                    uncertainty: nil, rangeMeters: nil, measured: true, lat: lat, lon: -9)
         }
         api.offline = false
-        api.faces = [face(1, lat: 100), face(1, azimuth: .nan), face(1), face(1), face(9000), face(3)]
+        // A face nacional tem de prevalecer mesmo que a primeira com a mesma chave
+        // seja de outro país ou de uma portadora 5G NSA.
+        var foreign = face(1, azimuth: 110)
+        foreign.mcc = 214
+        var nr = face(9000, azimuth: 150)
+        nr.technology = "5G NSA"
+        var lte = face(1)
+        lte.technology = " lte-a "
+        api.faces = [foreign, nr, face(1, lat: 100), face(1, azimuth: .nan), face(1, azimuth: 360),
+                     lte, face(1), face(9000), face(3)]
         move(38, 0.01)
         try await wait { map.visibleSectors.count == 2 }
         precondition(Set(map.visibleSectors.map(\.mapID)).count == 2 && map.items.count == 2)
         precondition(map.visibleSectors.allSatisfy { $0.lat == 38 && $0.azimuth == 30 })
+        precondition(Set(map.visibleSectors) == [lte, face(9000)])
         move(39, .nan)
         precondition(map.items.count == 2)
 

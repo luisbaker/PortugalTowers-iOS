@@ -101,11 +101,16 @@ struct CarModeView: View {
 
     // MARK: Mapa
 
+    private var explorationNetwork: Operator? {
+        guard !camera.followsUserLocation, CarModeModel.allowsTowerRefresh else { return nil }
+        return model.currentOperator
+    }
+
     private var map: some View {
         let likely = model.likelyTower
         let likelyID = likely?.id
         let network = model.currentOperator
-        let filter = camera.followsUserLocation ? nil : network
+        let filter = explorationNetwork
         let markers = exploration.items(for: filter) ?? model.operatorSites.map { SiteMapItem.site($0.site) }
         return Map(position: $camera, scope: mapScope) {
             UserAnnotation()
@@ -141,7 +146,7 @@ struct CarModeView: View {
         .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
         .mapControls { }
         .onMapCameraChange(frequency: .onEnd) { context in
-            exploration.update(region: context.region, network: camera.followsUserLocation ? nil : model.currentOperator)
+            exploration.update(region: context.region, network: explorationNetwork)
         }
         .onChange(of: filter) { _, network in
             exploration.update(network: network)
@@ -190,8 +195,29 @@ struct CarModeView: View {
 
     // MARK: Topo
 
+    private func technologyTitle(badgeSize: CGFloat) -> some View {
+        let op = model.currentOperator
+        return Text(model.technology.rawValue)
+            .font(.largeTitle.weight(.heavy))
+            .fontDesign(.rounded)
+            .foregroundStyle(Self.color(for: model.technology))
+            .contentTransition(.numericText())
+            .minimumScaleFactor(0.35)
+            .accessibilityIdentifier("car.technology")
+            // Reservar o mesmo espaço dos dois lados para o símbolo não desviar o texto.
+            .padding(.horizontal, op == nil ? 0 : badgeSize + 6)
+            .overlay(alignment: .leading) {
+                if let op {
+                    OperatorBadge(op: op, size: badgeSize)
+                        .accessibilityLabel(op.rawValue)
+                }
+            }
+    }
+
     private var topBar: some View {
-        HStack(spacing: 10) {
+        // Dar a mesma largura aos controlos laterais centra também o cartão em retrato.
+        let sideWidth: CGFloat = 66
+        return HStack(spacing: 10) {
             Button("Sair do modo carro", systemImage: "xmark") { dismiss() }
                 .labelStyle(.iconOnly)
                 .font(.title3.weight(.semibold))
@@ -199,18 +225,13 @@ struct CarModeView: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .controlSize(.large)
+                .frame(width: sideWidth)
 
             Button { showChanges = true } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        if let op = model.currentOperator {
-                            OperatorBadge(op: op, size: 30)
-                                .accessibilityLabel(op.rawValue)
-                        }
-                        Text(model.technology.rawValue)
-                            .font(.system(size: 34, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Self.color(for: model.technology))
-                            .contentTransition(.numericText())
+                VStack(spacing: 4) {
+                    ViewThatFits(in: .horizontal) {
+                        technologyTitle(badgeSize: 30).fixedSize(horizontal: true, vertical: false)
+                        technologyTitle(badgeSize: 22)
                     }
                     if let change = model.changes.first {
                         HStack(spacing: 4) {
@@ -228,13 +249,17 @@ struct CarModeView: View {
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
                 .padding(.vertical, 8)
                 .frame(minHeight: 74)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .glassEffect(.regular, in: .rect(cornerRadius: 22))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("car.networkCard")
             .accessibilityInputLabels(["Trocas de rede"])
             .accessibilityHint("Mostra todas as trocas de rede")
 
@@ -245,7 +270,9 @@ struct CarModeView: View {
                     .contentTransition(.numericText())
                 Text("km/h").font(.caption2).foregroundStyle(.secondary)
             }
-            .frame(width: 74, height: 74)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: sideWidth, height: 74)
             .glassEffect(.regular, in: .rect(cornerRadius: 22))
             .accessibilityElement(children: .combine)
         }
@@ -256,22 +283,7 @@ struct CarModeView: View {
     private var towerCard: some View {
         HStack(spacing: 10) {
             if let tower = model.likelyTower {
-                let reference = model.referenceHeading
-                Image(systemName: "location.north.fill")
-                    .font(.title)
-                    .foregroundStyle(Color(light: 0x167248, dark: 0x68EB9D))
-                    .rotationEffect(.degrees(reference.map { tower.bearing - $0 } ?? tower.bearing))
-                    .animation(.smooth, value: tower.bearing)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Formatters.distance(tower.distance))
-                        .font(.title2.weight(.bold))
-                        .monospacedDigit()
-                    Text("Antena provável · \(Formatters.relativeDirection(bearing: tower.bearing, heading: reference))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                }
+                CarTowerDirection(model: model, tower: tower)
             } else {
                 Image(systemName: "antenna.radiowaves.left.and.right").font(.title2).foregroundStyle(.secondary)
                 Text(towerStatus)
@@ -288,6 +300,30 @@ struct CarModeView: View {
         .frame(maxWidth: .infinity)
         .padding(compact ? 10 : 14)
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
+    }
+
+    /// O rumo muda a cada grau. Só esta vista precisa de o observar, sem refazer o mapa e o trajeto.
+    private struct CarTowerDirection: View {
+        let model: CarModeModel
+        let tower: NearbySitesModel.Nearby
+
+        var body: some View {
+            let reference = model.referenceHeading
+            Image(systemName: "location.north.fill")
+                .font(.title)
+                .foregroundStyle(Color(light: 0x167248, dark: 0x68EB9D))
+                .compassRotation(bearing: tower.bearing, heading: reference)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Formatters.distance(tower.distance))
+                    .font(.title2.weight(.bold))
+                    .monospacedDigit()
+                Text("Antena provável · \(Formatters.relativeDirection(bearing: tower.bearing, heading: reference))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+            }
+        }
     }
 
     private var towerStatus: LocalizedStringKey {

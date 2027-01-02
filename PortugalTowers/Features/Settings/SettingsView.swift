@@ -88,41 +88,7 @@ struct SettingsView: View {
     private var simSection: some View {
         Section {
             ForEach(1...max(2, radio.sims.count), id: \.self) { slot in
-                // A seleção é a escolha manual: nil = Automático. Mostrar aqui o operador efetivo
-                // (manual ou detetado) impedia que "Automático" ficasse escolhido.
-                Picker(selection: Binding(
-                    get: { settings.manualOperator(slot: slot) },
-                    set: { settings.setOperator($0, slot: slot) }
-                )) {
-                    (settings.detectedOperator(slot: slot).map { Text("Automático (\($0.rawValue))") } ?? Text("Automático"))
-                        .tag(Operator?.none)
-                    ForEach(Operator.allCases) { op in
-                        // O Picker também apresenta a opção selecionada na linha do formulário.
-                        Text(op.rawValue).tag(Optional(op))
-                    }
-                } label: {
-                    HStack(spacing: 12) {
-                        if let op = settings.operatorFor(slot: slot) {
-                            OperatorBadge(op: op, size: 28)
-                                .accessibilityHidden(true)
-                        } else {
-                            Image(systemName: "simcard")
-                                .font(.title3)
-                                .foregroundStyle(.secondary)
-                                .frame(width: 28, height: 28)
-                                .accessibilityHidden(true)
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("SIM \(slot)")
-                            Text(operatorSource(slot: slot))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(.secondary)
-                .accessibilityIdentifier("settings.operator.\(slot)")
+                SettingsOperatorRow(slot: slot, source: operatorSource(slot: slot))
             }
             if let sim = radio.sims.first(where: \.carriesData), settings.manualOperator(slot: sim.slot) == nil {
                 Button("Voltar a detetar o operador") {
@@ -258,6 +224,43 @@ struct SettingsView: View {
     private var versionText: String {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         return build.map { "\(APIConfig.appVersion) (\($0))" } ?? APIConfig.appVersion
+    }
+}
+
+private struct SettingsOperatorRow: View {
+    let slot: Int
+    let source: LocalizedStringKey
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        SIMOperatorMenu(slot: slot, context: .settings) { choice in
+            HStack(spacing: 12) {
+                if let op = settings.operatorFor(slot: slot) {
+                    OperatorBadge(op: op).accessibilityHidden(true)
+                } else {
+                    Image(systemName: "simcard")
+                        .font(.title3).foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28).accessibilityHidden(true)
+                }
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                    : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("SIM \(slot)")
+                        Text(source).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 4) {
+                        choice
+                        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.medium))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
     }
 }
 

@@ -568,7 +568,7 @@ private struct RecentCellRow: View {
             if let op = cell.op { OperatorBadge(op: op, size: 28) }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(cell.enb.map { "\(cell.technology == "5G" ? "gNB" : "eNB") \($0.formatted())" } ?? "CID \(cell.cid)")
+                    Text(cell.nodeLabel ?? "CID \(cell.cid)")
                         .font(.body.weight(.medium).monospacedDigit())
                     TechBadge(text: cell.bandMHz.map { "\(cell.technology) · \($0)" } ?? cell.technology)
                 }

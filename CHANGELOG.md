@@ -1,5 +1,16 @@
 # Changelog — Portugal Towers iOS
 
+## 0.4.0 (compilação 35)
+
+Melhorias de Gustavo Encarnação.
+
+- Na ficha da antena, escolhe o operador e a estação. A bússola mostra os setores com direção conhecida. Toca num setor para filtrar as células ou no centro para voltar a ver todas.
+- No mapa da ficha, os números acompanham os contornos das células ao arrastar e ampliar. Toca num número para realçar a célula sem mover o mapa. A lista permite ver cada contorno isoladamente.
+- Os contornos ligam os pontos registados pela comunidade. A distância apresentada vai da antena ao ponto mais afastado do contorno. Não representa um limite de cobertura.
+- A bússola de orientação acompanha a rotação do iPhone de forma mais suave. Os filtros do mapa ocupam menos espaço e podes ampliar as fotografias da antena.
+- Antes do teste de velocidade, consulta a duração prevista e, quando há histórico comparável, o consumo estimado. No fim, vê a duração e os dados transferidos durante o teste.
+- No Modo carro, a tecnologia da rede fica centrada no cartão, em ambas as orientações do iPhone.
+
 ## 0.4.0 (compilação 34)
 
 Melhorias de Gustavo Encarnação.

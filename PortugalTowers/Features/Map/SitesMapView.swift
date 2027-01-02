@@ -4,126 +4,207 @@ import MapKit
 struct SitesMapView: View {
     @Binding var showSettings: Bool
     @State private var model = SitesMapModel()
-    @State private var position: MapCameraPosition = .userLocation(fallback: .region(.portugal))
+    @State private var position: MapCameraPosition = {
+        #if DEBUG
+        if UserDefaults.standard.integer(forKey: "captureSite") > 0 { return .region(.portugal) }
+        #endif
+        return .userLocation(fallback: .region(.portugal))
+    }()
     @State private var selection: Site?
+    @State private var siteDetent: PresentationDetent = .fraction(0.4)
+    @State private var lastCamera: MapCamera?
+    @State private var mapHeading = 0.0
+    @State private var selectedStations: [SiteRadio.MapStation] = []
+    #if DEBUG
+    @State private var captureHandled = false
+    #endif
     @AppStorage("mapStyle") private var style: MapStyleChoice = .standard
     @Namespace private var mapScope
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         NavigationStack {
-            Map(position: $position, scope: mapScope) {
-                UserAnnotation()
-                // Cada setor é um traço na cor do operador, do mastro para onde a face aponta, com um
-                // ponto branco na ponta; tracejado quando o azimute ainda é estimado.
-                ForEach(model.visibleSectors, id: \.mapID) { sector in
-                    let tint = Operator(apiName: sector.operatorName)?.color ?? .gray
-                    let tip = SectorWedge.tip(for: sector)
-                    MapPolyline(coordinates: [sector.coordinate, tip])
-                        .stroke(tint, style: StrokeStyle(lineWidth: 3.5, lineCap: .round,
-                                                         dash: sector.measured ? [] : [6, 5]))
-                    Annotation("", coordinate: tip, anchor: .center) {
-                        Circle()
-                            .fill(.white)
-                            .frame(width: 9, height: 9)
-                            .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
-                            .allowsHitTesting(false)
+            ZStack {
+                if let selection {
+                    GeometryReader { proxy in
+                        SiteMapPreview(site: selection, stations: selectedStations,
+                                       aboveSheet: true, style: style)
+                            .id(selection.id)
+                            .frame(height: proxy.size.height * 0.60 + proxy.safeAreaInsets.bottom * 0.45)
                     }
-                    .annotationTitles(.hidden)
-                }
-                ForEach(model.items) { item in
-                    switch item {
-                    case .site(let site):
-                        Annotation("", coordinate: site.coordinate, anchor: .center) {
-                            // A ficha e as fotografias em edição sobrevivem à remoção do marcador
-                            // quando se desloca o mapa ou se volta a agrupar as antenas.
-                            let selected = selection?.id == site.id
-                            Button { selection = site } label: {
-                                SitePin(site: site, selected: selected, compact: model.isCompact && !selected)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .annotationTitles(.hidden)
-                    case .cluster(let cluster):
-                        Annotation("", coordinate: cluster.coordinate, anchor: .center) {
-                            Button {
-                                withAnimation(.smooth) { position = .region(cluster.region) }
-                            } label: {
-                                ClusterPin(cluster: cluster)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .annotationTitles(.hidden)
-                    }
+                } else {
+                    browsingMap
                 }
             }
-            .mapStyle(style.mapStyle)
-            .mapControls { }
-            .onMapCameraChange(frequency: .onEnd) { context in
-                model.regionChanged(context.region)
-            }
-            .overlay(alignment: .top) {
-                VStack(spacing: 10) {
-                    filterBar
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            TowerLegendButton(mode: .map)
-                            MapScaleView(scope: mapScope)
-                                .allowsHitTesting(false)
-                        }
-                        Spacer(minLength: 4)
-                        sideControls
-                    }
-                    .padding(.horizontal, 16)
-                }
-            }
-            .overlay(alignment: .bottom) { statusBanner }
-            .mapScope(mapScope)
-            #if DEBUG
-            // Capturas do GitHub Actions: o mapa perto do Saldanha, para se verem os setores.
-            .task {
-                if UserDefaults.standard.string(forKey: "captureScreen") == "map" {
-                    position = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 38.7369, longitude: -9.1427),
-                                                          span: MKCoordinateSpan(latitudeDelta: 0.014, longitudeDelta: 0.014)))
-                }
-            }
-            #endif
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selection) { site in
                 NavigationStack {
-                    SiteDetailView(site: site, showsMap: false)
-                        .id(site.id)
+                    SiteDetailView(site: site, showsMap: false,
+                                   sectors: model.visibleSectors.filter { $0.siteID == site.id }) { stations in
+                        guard selection?.id == site.id else { return }
+                        selectedStations = stations.filter {
+                            (model.operators.isEmpty || model.operators.contains($0.op)) &&
+                            (model.technologies.isEmpty || model.technologies.contains($0.technology.lowercased()))
+                        }
+                    }
+                    .id(site.id)
                 }
-                .presentationDetents([.fraction(0.4), .large])
+                .presentationDetents([.fraction(0.4), .fraction(0.73), .large], selection: $siteDetent)
                 .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.4)))
             }
         }
+        #if DEBUG
+        // Uma captura por arranque. Nunca substituir um gesto ou uma ficha já aberta.
+        .task {
+            guard !captureHandled, UserDefaults.standard.string(forKey: "captureScreen") == "map" else { return }
+            let id = UserDefaults.standard.integer(forKey: "captureSite")
+            if id > 0 {
+                guard let result = try? await APIClient.shared.site(id: id), !Task.isCancelled,
+                      result.site.id == id, CLLocationCoordinate2DIsValid(result.site.coordinate),
+                      !position.positionedByUser, selection == nil else { return }
+                captureHandled = true
+                position = .region(MKCoordinateRegion(center: result.site.coordinate,
+                                                       span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)))
+                if !UserDefaults.standard.bool(forKey: "captureMapOnly") {
+                    lastCamera = nil
+                    open(result.site)
+                }
+                return
+            }
+            #if targetEnvironment(simulator)
+            captureHandled = true
+            // Só as capturas automáticas do simulador usam o Saldanha como cenário.
+            position = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 38.7369, longitude: -9.1427),
+                                                   span: MKCoordinateSpan(latitudeDelta: 0.014, longitudeDelta: 0.014)))
+            #endif
+        }
+        #endif
+    }
+
+    private func open(_ site: Site) {
+        // A ficha tem a sua própria câmara. Ao voltar, manter até o zoom e a rotação do mapa.
+        if let lastCamera { position = .camera(lastCamera) }
+        selectedStations = []
+        siteDetent = .fraction(0.4)
+        selection = site
+    }
+
+    private var browsingMap: some View {
+        let byTower = Dictionary(grouping: model.visibleSectors, by: \.siteID)
+        return Map(position: $position, scope: mapScope) {
+            UserAnnotation()
+            ForEach(model.items) { item in
+                switch item {
+                case .site(let site):
+                    Annotation("", coordinate: site.coordinate, anchor: .center) {
+                        // A ficha e as fotografias em edição sobrevivem à remoção do marcador
+                        // quando se desloca o mapa ou se volta a agrupar as antenas.
+                        Button {
+                            open(site)
+                        } label: {
+                            SitePin(site: site, compact: model.isCompact)
+                                .background {
+                                    if let faces = byTower[site.id] {
+                                        AzimuthMarks(faces: faces, heading: mapHeading)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("map.site.\(site.id)")
+                    }
+                    .annotationTitles(.hidden)
+                case .cluster(let cluster):
+                    Annotation("", coordinate: cluster.coordinate, anchor: .center) {
+                        Button {
+                            withAnimation(.smooth) { position = .region(cluster.region) }
+                        } label: {
+                            ClusterPin(cluster: cluster)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .annotationTitles(.hidden)
+                }
+            }
+        }
+        .mapStyle(style.mapStyle)
+        .mapControls { }
+        .onMapCameraChange(frequency: .continuous) { context in
+            if mapHeading != context.camera.heading { mapHeading = context.camera.heading }
+        }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            lastCamera = context.camera
+            model.regionChanged(context.region)
+        }
+        .overlay(alignment: .top) {
+            VStack(spacing: 10) {
+                filterBar
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        TowerLegendButton(mode: .map)
+                        MapScaleView(scope: mapScope)
+                            .allowsHitTesting(false)
+                    }
+                    Spacer(minLength: 4)
+                    sideControls
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+        .overlay(alignment: .bottom) { statusBanner }
+        .mapScope(mapScope)
     }
 
     // MARK: Filtros (inspirado no GeoRadio: operador + tecnologia sempre à mão)
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            GlassEffectContainer(spacing: 8) {
-                HStack(spacing: 8) {
-                    ForEach(Operator.allCases) { op in
-                        FilterChip(title: op.rawValue, color: op.color, isOn: model.operators.contains(op)) {
-                            model.operators.formSymmetricDifference([op])
-                        }
-                    }
-                    ForEach(["4g", "5g"], id: \.self) { tech in
-                        FilterChip(title: tech.uppercased(), color: Palette.accent, isOn: model.technologies.contains(tech)) {
-                            model.technologies.formSymmetricDifference([tech])
-                        }
-                    }
-                    FilterChip(title: String(localized: "Partilhadas", comment: "Filtro do mapa: antenas partilhadas por vários operadores"), color: Operator.sharedColor, isOn: model.sharedOnly) {
-                        model.sharedOnly.toggle()
-                    }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { operatorFilters; otherFilters(compact: false) }
+            HStack(spacing: 8) { operatorFilters; otherFilters(compact: true) }
+            VStack(spacing: 6) { operatorFilters; otherFilters(compact: false) }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+    }
+
+    private var operatorFilters: some View {
+        HStack(spacing: 0) {
+            ForEach(Operator.allCases) { op in
+                FilterChip(title: op.rawValue, isOn: model.operators.contains(op)) {
+                    model.operators.formSymmetricDifference([op])
+                } label: {
+                    OperatorBadge(op: op, size: 28)
                 }
-                .padding(.horizontal, 16)
+                .accessibilityIdentifier("map.filter.\(op.mnc)")
             }
         }
-        .padding(.vertical, 6)
+        .glassEffect(.regular, in: .capsule)
+    }
+
+    private func otherFilters(compact: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach(["4g", "5g"], id: \.self) { tech in
+                FilterChip(title: tech.uppercased(), isOn: model.technologies.contains(tech)) {
+                    model.technologies.formSymmetricDifference([tech])
+                } label: {
+                    Text(verbatim: tech.uppercased())
+                }
+                .accessibilityIdentifier("map.filter.\(tech)")
+            }
+            Divider().frame(height: 18)
+            let shared = String(localized: "Partilhadas", comment: "Filtro do mapa: antenas partilhadas por vários operadores")
+            FilterChip(title: shared, isOn: model.sharedOnly) {
+                model.sharedOnly.toggle()
+            } label: {
+                if compact {
+                    Image(systemName: "person.2.fill")
+                } else {
+                    Text(verbatim: shared).padding(.horizontal, 12)
+                }
+            }
+            .accessibilityIdentifier("map.filter.shared")
+        }
+        .font(.subheadline.weight(.semibold))
+        .glassEffect(.regular, in: .capsule)
     }
 
     private var sideControls: some View {
@@ -184,23 +265,27 @@ struct SitesMapView: View {
     }
 }
 
-private struct FilterChip: View {
+private struct FilterChip<Label: View>: View {
     let title: String
-    let color: Color
     let isOn: Bool
     let action: () -> Void
+    @ViewBuilder let label: () -> Label
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Circle().fill(color).frame(width: 8, height: 8)
-                Text(title).font(.subheadline.weight(.medium))
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            label()
+                .frame(minWidth: 44, minHeight: 44)
+                .background {
+                    if isOn {
+                        Capsule().fill(Palette.accent.opacity(0.16))
+                            .overlay(Capsule().strokeBorder(Palette.accent, lineWidth: 2))
+                            .padding(2)
+                    }
+                }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .glassEffect(isOn ? .regular.tint(color.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+        .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -393,36 +478,31 @@ extension MKCoordinateRegion {
     )
 }
 
-/// Leque de uma face no mapa, como nas apps de rádio: ±30° à volta do azimute (as três faces
-/// ficam separadas por um vão) e um raio curto, porque o alcance real tapava o mapa todo.
-nonisolated enum SectorWedge {
-    static let halfAngle = 30.0
-    static let radiusMeters = 260.0
+/// Símbolos de orientação presos ao pino. O seu tamanho em pontos é independente
+/// da escala do mapa. Só na ficha aberta se representam distâncias geográficas.
+private struct AzimuthMarks: View {
+    let faces: [Sector]
+    let heading: Double
 
-    static func coordinates(for sector: Sector) -> [CLLocationCoordinate2D] {
-        let center = sector.coordinate
-        let radius = min(radiusMeters, sector.rangeMeters ?? radiusMeters)
-        let metersPerDegreeLat = 111_320.0
-        let metersPerDegreeLon = metersPerDegreeLat * max(cos(center.latitude * .pi / 180), 0.2)
-        let arc = stride(from: sector.azimuth - halfAngle, through: sector.azimuth + halfAngle, by: 6).map { bearing in
-            let radians = bearing * .pi / 180
-            return CLLocationCoordinate2D(latitude: center.latitude + radius * cos(radians) / metersPerDegreeLat,
-                                          longitude: center.longitude + radius * sin(radians) / metersPerDegreeLon)
+    var body: some View {
+        Canvas { context, size in
+            let origin = CGPoint(x: size.width / 2, y: size.height / 2)
+            for face in faces {
+                let angle = (face.azimuth - heading) * .pi / 180
+                let end = CGPoint(x: origin.x + 37 * sin(angle), y: origin.y - 37 * cos(angle))
+                let color = Operator(apiName: face.operatorName)?.color ?? .gray
+                var path = Path()
+                path.move(to: origin)
+                path.addLine(to: end)
+                context.stroke(path, with: .color(color),
+                               style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: face.measured ? [] : [4, 4]))
+                let dot = Path(ellipseIn: CGRect(x: end.x - 3, y: end.y - 3, width: 6, height: 6))
+                context.fill(dot, with: .color(.white))
+                context.stroke(dot, with: .color(color))
+            }
         }
-        return [center] + arc + [center]
-    }
-
-    /// Ponta do traço de um setor: na direção do azimute, a ~200 m do mastro (menos se o alcance
-    /// medido for mais curto).
-    static let lineMeters = 200.0
-
-    static func tip(for sector: Sector) -> CLLocationCoordinate2D {
-        let center = sector.coordinate
-        let length = min(lineMeters, sector.rangeMeters ?? lineMeters)
-        let radians = sector.azimuth * .pi / 180
-        let metersPerDegreeLat = 111_320.0
-        let metersPerDegreeLon = metersPerDegreeLat * max(cos(center.latitude * .pi / 180), 0.2)
-        return CLLocationCoordinate2D(latitude: center.latitude + length * cos(radians) / metersPerDegreeLat,
-                                      longitude: center.longitude + length * sin(radians) / metersPerDegreeLon)
+        .frame(width: 84, height: 84)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

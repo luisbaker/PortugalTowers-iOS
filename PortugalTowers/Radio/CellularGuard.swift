@@ -52,6 +52,13 @@ nonisolated final class CellularGuard: Sendable {
 
     var abortReason: Reason? { state.withLock { $0 } }
 
+    /// O CoreTelephony pode omitir o serviço durante uma passagem entre 4G e 5G.
+    /// A ausência momentânea de uma das leituras não prova uma troca de SIM.
+    static func changedSIM(from initial: String?, to current: String?) -> Bool {
+        guard let initial, !initial.isEmpty, let current, !current.isEmpty else { return false }
+        return initial != current
+    }
+
     func checkpoint() throws {
         if let reason = abortReason { throw SpeedTestAborted(reason: reason) }
     }

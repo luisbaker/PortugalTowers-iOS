@@ -104,15 +104,13 @@ struct NetworkView: View {
 
     private func heroSection(sim: RadioStatus.SimLine, op: Operator?, primary: NearbySitesModel.Nearby?) -> some View {
         Section {
-            SimHeader(sim: sim, op: op, manual: settings.manualOperator(slot: sim.slot),
-                      detected: settings.detectedOperator(slot: sim.slot)) { choice in
-                settings.setOperator(choice, slot: sim.slot)
-            }
+            SimHeader(sim: sim, op: op)
             if let op, let likely = primary {
                 NavigationLink(value: likely.site) {
-                    HeroCard(title: "Antena provável", item: likely, heading: location.heading,
-                             detail: likely.subtitle(for: op, catalog: directory.info))
+                    HeroCard(item: likely, detail: likely.subtitle(for: op, catalog: directory.info))
+                        .id(likely.site.id)
                 }
+                .accessibilityIdentifier("network.direction.\(sim.slot)")
                 .siteContextMenu(likely.site, address: directory.address(for: likely.site.id))
             } else if op == nil {
                 Text(sim.carriesData ? operatorDetector.state.message
@@ -219,145 +217,58 @@ private struct NearbyListRoute: Hashable { let slot: Int }
 
 // MARK: - Destaque
 
-/// Mostrador que aponta para a antena, com a distância ao centro.
+/// A indicação é uma estimativa com base na proximidade e tecnologia.
 private struct HeroCard: View {
-    let title: LocalizedStringResource
     let item: NearbySitesModel.Nearby
-    let heading: Double?
     let detail: String
 
     var body: some View {
-        HStack(spacing: 16) {
-            CompassDial(bearing: item.bearing, heading: heading, distance: item.distance)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title)
-                    .textCase(.uppercase)
-                    .font(.caption.weight(.semibold))
-                    .tracking(0.5)
-                    .foregroundStyle(.secondary)
-                SiteAddress(site: item.site, font: .headline, lines: 3)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                Text(directionText)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(heading == nil ? .secondary : Palette.accent)
+        VStack(alignment: .leading, spacing: 6) {
+            SectionLabel("Antena provável")
+            SiteAddress(site: item.site, font: .headline, lines: 3)
+                .fixedSize(horizontal: false, vertical: true)
+            SiteDirectionReadings(bearing: item.bearing, distance: item.distance) {
+                Text(verbatim: detail).font(.caption).foregroundStyle(SectorStyle.muted)
             }
         }
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
-
-    private var directionText: String {
-        Formatters.relativeDirection(bearing: item.bearing, heading: heading)
-    }
 }
 
-/// Anel com marcas de bússola; o triângulo azul aponta para a antena e o "N" para norte.
-struct CompassDial: View {
-    let bearing: Double
-    let heading: Double?
-    let distance: Double
-    var size: CGFloat = 124
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let rotation = heading ?? 0
-        ZStack {
-            Circle().fill(.quaternary.opacity(0.5))
-            // Marcas a cada 10°, maiores a cada 90°.
-            ForEach(0..<36) { tick in
-                Capsule()
-                    .fill(tick % 9 == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
-                    .frame(width: tick % 9 == 0 ? 2 : 1, height: tick % 9 == 0 ? 9 : 5)
-                    .offset(y: -size / 2 + 9)
-                    .rotationEffect(.degrees(Double(tick) * 10 - rotation))
-            }
-            // No mostrador pequeno o "N" chocava com a distância: aí a marca de 0° chega.
-            if size >= 120 {
-                Text("N")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .offset(y: -size / 2 + 24)
-                    .rotationEffect(.degrees(-rotation))
-            }
-            Triangle()
-                .fill(Palette.accent)
-                .frame(width: 16, height: 14)
-                .offset(y: -size / 2 + 2)
-                .rotationEffect(.degrees(bearing - rotation))
-            VStack(spacing: 0) {
-                Text(Formatters.distance(distance))
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text(Formatters.compass(bearing))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 18)
-        }
-        .frame(width: size, height: size)
-        .animation(reduceMotion ? nil : .spring(duration: 0.35), value: heading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(Formatters.distance(distance)), \(Formatters.towards(bearing))"))
-    }
-}
-
-private struct Triangle: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { p in
-            p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-            p.closeSubpath()
-        }
-    }
-}
-
-/// Cabeçalho de cada cartão SIM: operador (escolhido pelo utilizador) e tecnologia atual.
+/// Cabeçalho de cada cartão SIM: operador efetivo e tecnologia atual.
 private struct SimHeader: View {
     let sim: RadioStatus.SimLine
-    /// Operador efetivo (manual ou detetado), para o logótipo e o nome.
     let op: Operator?
-    /// Escolha manual: é a seleção do menu, nil = Automático.
-    let manual: Operator?
-    let detected: Operator?
-    let onPick: (Operator?) -> Void
+    @Environment(AppSettings.self) private var settings
 
     var body: some View {
         HStack(spacing: 12) {
-            Menu {
-                Picker("Operador", selection: Binding(get: { manual }, set: onPick)) {
-                    (detected.map { Text("Automático (\($0.rawValue))") } ?? Text("Automático")).tag(Operator?.none)
-                    ForEach(Operator.allCases) { Text($0.rawValue).tag(Optional($0)) }
-                }
-            } label: {
+            SIMOperatorMenu(slot: sim.slot, context: .network) { _ in
                 HStack(spacing: 10) {
                     if let op {
-                        OperatorBadge(op: op, size: 32)
+                        OperatorBadge(op: op, size: 32).accessibilityHidden(true)
                     } else {
                         Image(systemName: "simcard").font(.title3).frame(width: 32, height: 32)
+                            .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         (sim.carriesData ? Text("SIM \(sim.slot) · cartão de dados") : Text("SIM \(sim.slot)"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         HStack(spacing: 4) {
-                            (op.map { Text($0.rawValue) } ?? Text("Escolher operador")).font(.headline)
-                            if manual == nil && op != nil {
+                            (op.map { Text(verbatim: $0.rawValue) } ?? Text("Escolher operador")).font(.headline)
+                            if settings.manualOperator(slot: sim.slot) == nil && op != nil {
                                 Text("Auto").font(.caption).foregroundStyle(.secondary)
                             }
-                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                         }
                     }
                 }
+                .frame(minHeight: 44)
             }
-            .tint(.primary)
-            .accessibilityIdentifier("network.operator.\(sim.slot)")
             Spacer()
             if sim.technology != .unknown { TechBadge(text: sim.technology.rawValue) }
         }
@@ -494,7 +405,7 @@ extension View {
     /// Menu de contexto comum às antenas (HIG: ações relacionadas com o conteúdo).
     func siteContextMenu(_ site: Site, address: String?) -> some View {
         contextMenu {
-            SiteDirectionsMenu(site: site, address: address) {
+            SiteDirectionsMenu(site: site, address: address, inContextMenu: true) {
                 Label("Obter itinerário", systemImage: "arrow.triangle.turn.up.right.diamond")
             }
             if let address {

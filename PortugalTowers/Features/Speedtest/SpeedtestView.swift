@@ -53,7 +53,18 @@ struct SpeedtestView: View {
                     if model.phase != .idle {
                         PhaseSteps(phase: model.phase, progress: model.phaseProgress)
                     }
-                    if model.secondsUntilNext == nil { metrics }
+                    if model.phase == .idle {
+                        SpeedTestEstimate(plan: .single, secondsPerPhase: model.durationSeconds)
+                            .padding(14)
+                            .background(Palette.surface, in: .rect(cornerRadius: 22))
+                    } else {
+                        if model.secondsUntilNext == nil { metrics }
+                        if !model.isBusy {
+                            SpeedTestUsageView()
+                                .padding(14)
+                                .background(Palette.surface, in: .rect(cornerRadius: 22))
+                        }
+                    }
                     if model.phase.isRunning && !model.liveSamples.isEmpty { liveChart }
                     if model.phase == .done && !model.isBusy { resultCard }
                     statusCard
@@ -663,6 +674,12 @@ struct SpeedTestHistoryRow: View {
                 Text(record.date, format: .relative(presentation: .named))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let elapsed = record.elapsedSeconds, let bytes = record.transferBytes {
+                    Text(verbatim: "\(SpeedTestUnits.time(elapsed)) · \(SpeedTestUnits.data(bytes))")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("speed.history.usage")
+                }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

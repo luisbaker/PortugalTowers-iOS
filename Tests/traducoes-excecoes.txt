@@ -9,6 +9,8 @@
 CID ¤
 eNB
 gNB
+eNB ¤
+gNB ¤
 LCID ¤
 PCI ¤
 S¤
@@ -57,3 +59,14 @@ Waze
 Google Maps
 Apple Maps
 ¤%%2C¤
+
+# Formatos técnicos da ficha da antena
+Polygon
+%03d-%02d
+Cell ID
+NR-ARFCN
+EARFCN
+4G+
+LTE-A
+¤ · eNB ¤
+S¤ · ¤

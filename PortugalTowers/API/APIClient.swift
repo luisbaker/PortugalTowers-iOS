@@ -46,6 +46,16 @@ nonisolated struct APIClient: Sendable {
         return response.setores
     }
 
+    /// Contornos das medições de cada célula de um operador nesta torre.
+    @concurrent func coverage(siteID: Int, op: Operator) async throws -> [CoverageCell] {
+        guard siteID > 0 else { return [] }
+        let response: CoverageResponse = try await get("/api/coverage/cells", query: [
+            .init(name: "operator", value: op.rawValue), .init(name: "site", value: String(siteID))
+        ])
+        try Task.checkCancellation()
+        return response.cells(siteID: siteID, op: op)
+    }
+
     func site(id: Int) async throws -> SiteDetail {
         try await get("/api/sites/\(id)")
     }

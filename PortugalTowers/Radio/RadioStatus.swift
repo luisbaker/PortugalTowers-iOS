@@ -46,6 +46,8 @@ final class RadioStatus: NSObject, CTTelephonyNetworkInfoDelegate {
 
     private(set) var sims: [SimLine] = []
     private(set) var dataPath: DataPath = .none
+    // O teste precisa de ver também uma troca A → B → A entre dois desenhos da interface.
+    @ObservationIgnored var onDataService: ((String) -> Void)?
 
     @ObservationIgnored private let telephony = CTTelephonyNetworkInfo()
     @ObservationIgnored private var slots = SIMSlots()
@@ -104,6 +106,9 @@ final class RadioStatus: NSObject, CTTelephonyNetworkInfoDelegate {
             AppServices.settings.dataServiceDidChange()
         }
         MobileTraffic.observe(id: active?.id, slot: active?.slot)
+        if let active, active.id != sims.first(where: \.carriesData)?.id {
+            onDataService?(active.id)
+        }
         if fresh != sims { sims = fresh }
     }
 

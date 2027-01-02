@@ -54,6 +54,9 @@ nonisolated struct Sector: Identifiable, Hashable, Sendable, Decodable {
     let measured: Bool
     let lat: Double
     let lon: Double
+    // As primeiras respostas de /setores só continham as faces LTE nacionais.
+    var mcc: Int? = nil
+    var technology: String? = nil
 
     var id: String { "\(mnc)-\(enb)-\(face)" }
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
@@ -61,11 +64,103 @@ nonisolated struct Sector: Identifiable, Hashable, Sendable, Decodable {
     enum CodingKeys: String, CodingKey {
         case siteID = "site_id", operatorName = "operador", mnc, enb, face = "cara", azimuth = "azimute"
         case uncertainty = "incerteza", rangeMeters = "alcance_m", measured = "medido", lat, lon
+        case mcc, technology = "tecnologia"
     }
 }
 
 nonisolated struct SectorsResponse: Decodable, Sendable {
     let setores: [Sector]
+}
+
+/// Envolvente dos pontos medidos. Não garante cobertura em toda a área interior.
+nonisolated struct CoverageCell: Identifiable, Sendable {
+    let op: Operator
+    let siteID: Int
+    let cid: Int
+    let enb: Int
+    let technology: String
+    let pci: Int?
+    /// O campo `sector` desta API é o CID local, não o número da face S1/S2/S3.
+    let localID: Int?
+    let count: Int
+    let outline: [CLLocationCoordinate2D]
+
+    var id: String { "\(op.mnc):\(siteID):\(technology):\(enb):\(cid)" }
+}
+
+nonisolated struct CoverageResponse: Decodable, Sendable {
+    private struct Polygon: Decodable, Sendable {
+        let type: String
+        let coordinates: [[[Double]]]
+
+        var outline: [CLLocationCoordinate2D]? {
+            // Uma envolvente convexa tem um único anel fechado, em ordem longitude, latitude.
+            guard type == "Polygon", coordinates.count == 1, let ring = coordinates.first,
+                  ring.count >= 4, ring.first == ring.last else { return nil }
+            var points: [CLLocationCoordinate2D] = []
+            var area = 0.0
+            for pair in ring {
+                guard pair.count == 2 else { return nil }
+                let point = CLLocationCoordinate2D(latitude: pair[1], longitude: pair[0])
+                guard CLLocationCoordinate2DIsValid(point) else { return nil }
+                if let origin = points.first, let previous = points.last {
+                    area += (previous.longitude - origin.longitude) * (point.latitude - origin.latitude)
+                          - (point.longitude - origin.longitude) * (previous.latitude - origin.latitude)
+                }
+                points.append(point)
+            }
+            return area.isFinite && area != 0 ? points : nil
+        }
+    }
+
+    private struct Row: Decodable, Sendable {
+        let siteID, cid, enb, count: Int
+        let pci, localID, mcc, mnc: Int?
+        let technology: String
+        let operatorName: String?
+        let hull: Polygon
+
+        enum CodingKeys: String, CodingKey {
+            case siteID = "site_id", localID = "sector", count = "n", operatorName = "operator"
+            case cid, enb, pci, mcc, mnc, technology, hull
+        }
+    }
+
+    private enum Keys: String, CodingKey { case cells, operatorName = "operator" }
+    private let operatorName: String?
+    private let rows: [Row]
+
+    init(from decoder: Decoder) throws {
+        let root = try decoder.container(keyedBy: Keys.self)
+        operatorName = try root.decodeIfPresent(String.self, forKey: .operatorName)
+        var cells = try root.nestedUnkeyedContainer(forKey: .cells)
+        var valid: [Row] = []
+        while !cells.isAtEnd {
+            // Consumir um elemento por vez para que uma geometria malformada não apague as outras.
+            let item = try cells.superDecoder()
+            if let row = try? Row(from: item) { valid.append(row) }
+        }
+        rows = valid
+    }
+
+    func cells(siteID: Int, op: Operator) -> [CoverageCell] {
+        if let operatorName, Operator(apiName: operatorName) != op { return [] }
+        var seen = Set<String>()
+        return rows.compactMap { row in
+            guard row.siteID == siteID, row.count > 0, (row.mcc ?? 268) == 268,
+                  (row.mnc ?? op.mnc) == op.mnc else { return nil }
+            if let name = row.operatorName, Operator(apiName: name) != op { return nil }
+            let rat = CellIdentity.generation(row.technology)
+            guard let local = CellIdentity.localCellId(cid: row.cid, enb: row.enb, technology: rat),
+                  rat != "4G" || row.cid >> 8 == row.enb,
+                  row.localID == nil || row.localID == local,
+                  (0..<(rat == "4G" ? 504 : 1008)).contains(row.pci ?? 0),
+                  let outline = row.hull.outline else { return nil }
+            let cell = CoverageCell(op: op, siteID: siteID, cid: row.cid, enb: row.enb, technology: rat,
+                                    pci: row.pci, localID: row.localID, count: row.count, outline: outline)
+            return seen.insert(cell.id).inserted ? cell : nil
+        }
+    }
 }
 
 /// Uma célula confirmada, do array `cells` de `GET /api/sites/{id}`.
@@ -84,6 +179,7 @@ nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
     let tac: Int?
     let measurementCount: Int
     let status: String?
+    let fromOfflineDirectory: Bool
 
     var op: Operator? { mnc.flatMap(Operator.init(mnc:)) }
 
@@ -108,6 +204,7 @@ nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
         tac = try? c.decodeIfPresent(Int.self, forKey: .tac)
         measurementCount = (try? c.decode(Int.self, forKey: .measurementCount)) ?? 0
         status = try? c.decodeIfPresent(String.self, forKey: .status)
+        fromOfflineDirectory = false
     }
 
     /// Célula lida da base offline (.pto).
@@ -115,10 +212,14 @@ nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
         self.id = cid; self.cid = cid; self.enb = enb; self.technology = technology
         self.mcc = mcc; self.mnc = mnc; self.pci = pci; self.arfcn = arfcn; self.bandMHz = bandMHz; self.tac = tac
         self.measurementCount = 0; self.status = nil
+        self.fromOfflineDirectory = true
     }
 
     var localCellId: Int? { CellIdentity.localCellId(cid: cid, enb: enb, technology: technology) }
-    var sector: Int? { localCellId.flatMap(CellIdentity.sector) }
+    var sector: Int? {
+        guard mcc == 268 else { return nil }
+        return CellIdentity.sector(localCellId: localCellId, technology: technology, op: op)
+    }
 
     /// O CID só é único dentro de uma tecnologia e de uma rede. O id da tabela
     /// no servidor também não corresponde ao id usado pela base offline.
@@ -129,7 +230,7 @@ nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
         let cid: Int
     }
 
-    var key: Key { Key(mcc: mcc, mnc: mnc, technology: technology, cid: cid) }
+    var key: Key { Key(mcc: mcc, mnc: mnc, technology: CellIdentity.generation(technology), cid: cid) }
 
     static func merged(online: [Self], offline: [Self]) -> [Self] {
         var known = Set<Key>()
@@ -140,15 +241,26 @@ nonisolated struct SiteCell: Identifiable, Hashable, Sendable, Decodable {
 
 /// Regras partilhadas pela ficha da antena e pelas células recentes da Comunidade.
 nonisolated enum CellIdentity {
+    /// O NCI da portadora NSA pertence a NR. A âncora LTE conserva outra chave.
+    static func generation(_ value: String) -> String {
+        let rat = value.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        switch rat.replacingOccurrences(of: "-", with: " ") {
+        case "4G+", "4G", "LTE", "4G LTE", "LTE A": return "4G"
+        case "5G", "NR", "5G NSA", "5G SA", "5G NR", "NR NSA", "NR SA": return "5G"
+        default: return rat
+        }
+    }
+
     /// Local cell id: o que sobra da identidade da célula depois do eNB/gNB.
     static func localCellId(cid: Int, enb: Int?, technology: String) -> Int? {
         guard cid >= 0 else { return nil }
-        if technology.hasPrefix("4") || technology.hasPrefix("LTE") {
+        let rat = generation(technology)
+        if rat == "4G" {
             return cid < (1 << 28) ? cid & 0xFF : nil
         }
         // O número de bits do gNB varia. Só inferir o CID local se a ficha
         // identificar o gNB e o prefixo do NCI coincidir (22 a 32 bits).
-        guard technology.hasPrefix("5") || technology.hasPrefix("NR"),
+        guard rat == "5G",
               cid < (1 << 36), let enb, enb > 0 else { return nil }
         for shift in 4...14 where cid >> shift == enb {
             return cid & ((1 << shift) - 1)
@@ -156,14 +268,13 @@ nonisolated enum CellIdentity {
         return nil
     }
 
-    /// Setor físico S1/S2/S3 (regra comum aos 4 operadores portugueses; ver SectorLabel.kt no Android):
-    /// último dígito do local cell id 0,1,4,7 → S1 · 2,5,8 → S2 · 3,6,9 → S3.
-    static func sector(localCellId id: Int) -> Int? {
-        guard id >= 0 else { return nil }
-        switch id % 10 {
-        case 0, 1, 4, 7: return 1
-        case 2, 5, 8: return 2
-        default: return 3
+    /// Estimativa LTE pelo último algarismo do CID local, como em SectorIndex.matches.
+    static func sector(localCellId: Int?, technology: String, op: Operator?) -> Int? {
+        guard generation(technology) == "4G", let id = localCellId, (0...255).contains(id), let op else { return nil }
+        let digit = id % 10
+        switch op {
+        case .digi, .nos: return digit == 0 ? 1 : (digit - 1) % 3 + 1
+        case .meo, .vodafone: return (1...3).contains(digit) ? digit : nil
         }
     }
 }
@@ -409,8 +520,15 @@ nonisolated struct RecentCell: Identifiable, Hashable, Sendable, Decodable {
     var id: String { "\(operatorName ?? "")-\(technology)-\(cid)" }
     var op: Operator? { operatorName.flatMap(Operator.init(apiName:)) }
     var localCellId: Int? { CellIdentity.localCellId(cid: cid, enb: enb, technology: technology) }
-    /// Setor físico 1/2/3, igual à ficha da antena (nunca o local cell id em bruto).
-    var sector: Int? { localCellId.flatMap(CellIdentity.sector) }
+    var sector: Int? { CellIdentity.sector(localCellId: localCellId, technology: technology, op: op) }
+    var nodeLabel: String? {
+        guard let enb else { return nil }
+        switch CellIdentity.generation(technology) {
+        case "4G": return "eNB \(enb.formatted())"
+        case "5G": return "gNB \(enb.formatted())"
+        default: return nil
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
         case enb, technology, pci
